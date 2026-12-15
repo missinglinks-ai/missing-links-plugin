@@ -7,16 +7,17 @@
  "abilities": [
   {
    "id": "start",
-   "what": "Read the person's Missing Links first in every chat",
+   "what": "Start from the person's words, using only approved sources",
    "skills": [
     "missing-links"
    ],
-   "connectors": [
+   "connectors": [],
+   "probe": "Only sources explicitly selected by the person are consulted. Chat works on its own.",
+   "on_missing": "Use the chat and offer a plain text record. Ask for storage only if the person wants to save it.",
+   "optional_connectors": [
     "atlas",
     "missing-links"
-   ],
-   "probe": "Only sources explicitly selected by the person are consulted. Chat works on its own.",
-   "on_missing": "use the missing-links skill's start steps and say the connector is not connected"
+   ]
   },
   {
    "id": "onboarding",
@@ -46,7 +47,7 @@
    ],
    "status": "decided direction (setup installs Atlas, decided 10 Dec); how a founder gets the installer and licence is open",
    "probe": "atlas_index answers; manifest.json atlas.waves_done lists the waves; three spot searches find what was read",
-   "on_missing": "stop"
+   "on_missing": "Skip desktop Library tasks. Continue in chat."
   },
   {
    "id": "setup",
@@ -58,7 +59,7 @@
     "storage"
    ],
    "probe": "/setup reaches references/setup.md and the record folder holds manifest.json",
-   "on_missing": "stop and ask for the one storage connector"
+   "on_missing": "Use the chat and offer a plain text record. Ask for storage only if the person wants to save it."
   },
   {
    "id": "find-missing-link",
@@ -174,7 +175,7 @@
     "ml_fetch"
    ],
    "probe": "a tool from the connector named `missing-links` is in the tool list (the Atlas app's own connector also has atlas_* tools, so a tool name alone does not say which one answered)",
-   "on_missing": "carry on from the record; say once it is one tap to connect"
+   "on_missing": "Start with what the person shares in chat. Offer sign-in for hosted storage."
   },
   "exa-decisions": {
    "kind": "connector",
@@ -193,7 +194,7 @@
    "what": "OneDrive or Google Drive, the person's own",
    "required": true,
    "probe": "the Missing Links folder with manifest.json opens",
-   "on_missing": "stop and ask for the one storage connector"
+   "on_missing": "Use the chat and offer a plain text record. Ask for storage only if the person wants to save it."
   },
   "notion": {
    "kind": "connector",
@@ -314,7 +315,7 @@
   ".claude-plugin/plugin.json": "d7aa3924b30e598c37450989c94f26e0c5e2dd8bd5f8868a5249c2cada959c26",
   ".mcp.json": "56dfc4a647e3a3989d53600ba33e16d9e7e817518c151c31665b3cdd9d188902",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "README.md": "41f051497cb1fcf51f55666ed796f811a8ffc096c2443ac5a7319c46d51649b9",
+  "README.md": "dbd0f4743420e509d6c4acb12975f94cce33291db24698a0762033bda1189c64",
   "commands/setup.md": "2f7d65196fe88f3276f9b69ce5277f6958bc285f6be3ec001bc28b34b45e7874",
   "skills/atlas-context-discovery/JIT-CONTEXT.md": "fc627f7e97353cb15f98b93ff30c1d07412422fb13d7eb2d06fb16e787e0f7c1",
   "skills/atlas-context-discovery/README.md": "a8866347d7594332885fc54624f9639fc118d50cd788368ed0deea5467bb7b16",
@@ -329,11 +330,11 @@
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
   "skills/missing-links/references/atlas-setup.md": "35fd1ed256701d393d16bcfac47eb7367938748a70d86d067858535cf38837c8",
   "skills/missing-links/references/bayes.md": "b3d513659ddd311eca78905b6442ba7115010bbe267ee2ad488ac350acdb3340",
-  "skills/missing-links/references/boot-pack-r5.md": "9a61e3c1dedff1837aa7983dc992cd316d03a2b9b1c0b9175d943d9c362a23fe",
+  "skills/missing-links/references/boot-pack-r5.md": "a77297ff71017926adcecb76b2a03399c3b7ad2f88ab91db22ddf60dfbecd953",
   "skills/missing-links/references/onboarding.md": "1815950825cb35e4aa06abb3a7a7b4ea633976a1913782d385bf07938c75c1ba",
   "skills/missing-links/references/plain-words.md": "05d7f80ac8c5291e7d82a0f81843a1932f8713e957c78675b4081c5e0b57c1ea",
   "skills/missing-links/references/report.md": "4f665f0abcc2132e32d4cec6821d531b4c68953bd19d15cb21cf9609171bb7dd",
-  "skills/missing-links/references/setup.md": "130b2df2bdfc40958118231423b23a8306208086955b94d34a7111e3566ae22d",
+  "skills/missing-links/references/setup.md": "a0e4d2ae699f0e064a3cf26e7eb87ea23348dc376375d9c7b8c50f938d0c2144",
   "skills/missing-links/references/words.md": "51cb92fb2d5d3faf19a9604ed3b87b1ef78c9f52933d6fe2fcb45f2c1b2e3494",
   "skills/missing-links-pages/SKILL.md": "53c6c33afcadf078f0a76b2fb4ab171caf57af48eac095852b9a8a9efaeadb21",
   "skills/missing-links-pages/assets/design-system/README.md": "6254ca40e283aab48827139fbc4a3f3fa46702c5d2bd1739e41b027ae27678a2",

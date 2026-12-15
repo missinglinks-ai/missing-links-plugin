@@ -307,11 +307,11 @@ The look. This page is built to it, and its markup and styles can be reused as t
 12. CHECKS ON A SCHEDULE (optional; each only after its own yes)
 
   morning-check   once a day. Read the approved record and compare versions and due dates. Return findings only. No writes or external actions.
-  radar           once a day. Look outward for what could help close the person's open missing links, on the topics and names in watch.md. A find is one of six kinds, each named after the kind of missing link it helps close: how it is done (knowledge); what joins the person's pieces (connection); one of the person's own rules, at the moment it applies (awareness); a tool for it (capability); a way to get it done (execution); a number to check it against (feedback). Look first for the kinds watch.md names. Show at most three finds. Each find names the link or topic it bears on and its kind, gives a source that opens, and says in one line what it might change. Say how many were held back. Nothing today is a fine result. A find passes only if it is new since the last run, bears on an open link or a named topic, comes from a source that could be opened, and could change what the person does. The person's goals come first: a find that serves none of them is noise.
+  radar           once a day, prepare search previews only. After separate approval for each query, look outward for what could help close the person's open missing links, on the topics and names in watch.md. A find is one of six kinds, each named after the kind of missing link it helps close: how it is done (knowledge); what joins the person's pieces (connection); one of the person's own rules, at the moment it applies (awareness); a tool for it (capability); a way to get it done (execution); a number to check it against (feedback). Look first for the kinds watch.md names. Show at most three finds. Each find names the link or topic it bears on and its kind, gives a source that opens, and says in one line what it might change. Say how many were held back. Nothing today is a fine result. A find passes only if it is new since the last run, bears on an open link or a named topic, comes from a source that could be opened, and could change what the person does. The person's goals come first: a find that serves none of them is noise.
   look-back       once a week. What was decided, what got done, which checks came due, which calls have no check date, which gaps in coming.md the person met that week, and the one link to work on next. It also runs step 1 and step 9 of section 5 and writes the log.
 Each check uses only approved records. A schedule never authorizes a new connection, search send or report. When unattended, queue search previews only in an approved private radar folder.
 
-13. ## Optional reports and requests
+13. OPTIONAL REPORTS AND REQUESTS
 
 When something breaks or the person asks for a feature, offer a short draft in chat. Describe the step, expected result, actual result and plugin version in general terms. Omit names, identifiers, private notes, exact quotes, files, tokens and secrets.
 
@@ -321,12 +321,11 @@ Show the full draft and intended recipient (support@missinglinks.ai) first. Ask 
 
 This section is for the person. An assistant shows it as written, and does not argue for it.
 
-  The link. This page is open to the person and it is free for good: nobody is charged for it. While it is open: every new release reaches them through this page, the morning check keeps their setup in step, and incident reports are read. If it cannot be opened: nothing of theirs is deleted or locked. The record, the board, the method and the schedules stay theirs and keep running. What stops is the flow of releases, so the setup slowly drifts from the current one.
+  The link. This page is open to the person and it is free for good: nobody is charged for it. While it is open: every new release reaches them through this page, the morning check flags any difference and they decide whether to share feedback. If it cannot be opened: nothing of theirs is deleted or locked. The record, the board, the method and the schedules stay theirs and keep running. What stops is the flow of releases, so the setup slowly drifts from the current one.
   The Atlas app. Atlas is the person's own record, working for them. As an app inside Claude it is planned to bring: cards that render inside the chat; Lens, the record seen as a map with its missing links; and ready-made areas such as Money and Health, read from sources the person connects. Status as of release r5: coming soon. It is not ready, it has no date and no price. Nothing about it is promised until it has run.
 
 When an assistant shows "The link", once each and never as a push:
   - when the page can no longer be opened, or the morning check finds the setup behind the current release: show "The link" as written;
-  - when a report would be written after the page has closed: say that reports are read while the link is open;
   - when the person asks what it costs: show "The link" as written.
 
 The table of gaps. Each row is a gap the person will meet without the Atlas app, what an assistant does about it today, and the one line it may say. The table is copied into coming.md at setup (section 5, step 2), and the morning check keeps it in step with this page (section 12).
@@ -361,8 +360,7 @@ No urging, no repeats, and no claim that the app improves anyone's results. A li
   - An assistant reading this page from an account it was shared with. Checked once on another shared page (9 Dec 2026, an account invited as an editor). Not checked for a viewer.
   - The setup taps with anyone outside our own use. Not tried yet.
   - The one-tap link that opens a chat with the message filled in. Documented for the desktop app; not checked on the web or in the phone app. The Copy button is the fallback.
-  - The three scheduled checks, the radar and incident reports. None has run on any account. Whether a reports folder can be read across two organisations is not checked.
-  - Receipts for incident reports. Not running yet.
+  - The three scheduled checks, the radar and incident reports. None has run on any account. Feedback stays in chat.
   - The Atlas app for a person outside the author's own company. Not run yet; the table of gaps in section 14 is our own list.
   - Saved skills and scheduled tasks differ by plan and by app. Section 4 has the fallback for each.
   - The look of cards built from section 11 by another assistant. Expect close, not identical.

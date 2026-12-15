@@ -6,7 +6,7 @@ The goal is a full setup in one sitting. The person should be impressed by how l
 This is the setup check in section 5 of `boot-pack-r5.md` (beside this file), with three changes that save taps:
 
 1. **The method is already on hand.** The plugin installed it, so skip step 5. Never ask the person to save a skill or paste a line.
-2. **One yes covers a named list.** Show every change on one card: what it is, where it goes, and how to undo it. The card has "Yes to all" and a "not this one" next to each line. Consent stays explicit for each named change, but it costs one tap. Anything that sends, shares, buys or publishes still gets its own yes.
+2. **Offer choices separately.** Show every change on one card: what it is, where it goes, and how to undo it. Give each line a separate choice. Consent stays explicit for each named change, but it costs one tap. Anything that sends, shares, buys or publishes still gets its own yes.
 3. **Say back what you know; don't ask it.** Use the person's first message, a setup block (pack section 6), or what they have already told you, and say their setup back on one card. Change only what they correct. Ask only what is truly unknown, and at most three questions in the whole setup.
 
 Skip all folder and file steps without permission for the named destination. In chat-only mode keep the plan and result in the conversation.

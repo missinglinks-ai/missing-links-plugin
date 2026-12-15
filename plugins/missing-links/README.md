@@ -33,7 +33,7 @@ Nothing. Missing Links is free for good, and nothing of yours is locked. The Atl
 ## What's included: connectors, skills, commands, hooks
 
 - **Connectors** (on this plugin's Connectors tab; each person signs in with their own account):
-  - **Missing Links** (`https://mcp.missinglinks.ai/mcp`): your own Library. Claude searches it before asking you about yourself. Sign-in is per person, so nobody sees anyone else's Library.
+  - **Missing Links** (`https://mcp.missinglinks.ai/mcp`): your own Library. Choose what Claude may search. Saved items live in your own hosted space.
   - **Exa Decisions** (optional): typed probabilities from web evidence, used as one source among others. It needs an Exa sign-in.
   - **Helpers** (optional, each with its own sign-in): **Notion** for notes and plans, **Asana** to turn a decided call into a dated task, **HubSpot** for the people and deals behind a decision. Claude's own Gmail, Google Calendar, Google Drive and Microsoft 365 connectors help too; they are in Claude's settings, not in this plugin. Claude offers a helper only when an open missing link needs it, and connects nothing without your yes.
 - **Skills**:
@@ -46,7 +46,7 @@ Nothing. Missing Links is free for good, and nothing of yours is locked. The Atl
   - **missing-links-pages**: builds your pages (the board, decision cards) in your own Claude, from the page kit and the Missing Links design system carried here.
   - **missing-links-reconcile**: keeps your setup in step with this plugin. It compares what this version declares with your setup, shows each difference, and fixes it on your yes.
 - **Onboarding**: the start-here journey, spelled out as tap cards in chat (`skills/missing-links/references/onboarding.md`): ten taps about how you like things, where your notes live, what you want, and your radar topics. Skip any round.
-- **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), the radar (daily) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
+- **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), a radar preview (daily, with approval required for each search) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
 - **Commands**: `/setup` runs the setup.
 - **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.
 - **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 18 acceptance tests on the probability code.

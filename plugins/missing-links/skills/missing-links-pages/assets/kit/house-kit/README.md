@@ -7,8 +7,8 @@ Why: on 2 Dec a new thread built a page from a blank file and lost the approved 
 ## What's here
 | File | What it is |
 |---|---|
-| `exemplars/audit-storyboard.html` | The storyboard deck to copy: top bar, swipe slides, Yes/Change taps, Approve, atlas-ring (every tap reaches Claude), plain-text article for later reads. Replace the SLIDES array and the article; keep everything else. |
-| `exemplars/` | Pages the author approved, as files. Look at them before you design. `labelling-storyboard.html` (approved 17:29), `funnel-storyboard.html` (approved 15:52), `free-page.html` (the buyer's free page), `audit-storyboard.html` (approved 21:10, rebuilt on this kit). |
+| `../storyboard/template.html` | The storyboard deck every build starts from, filled with a fictional sample: top bar, swipe slides, Yes/Change taps, Approve, atlas-ring (every tap reaches Claude), plain-text article for later reads. Replace the SLIDES array and the article; keep everything else. |
+| `EXEMPLARS.md` | The approved patterns and what to copy from each. Read it before you design. |
 | `check.js` | The polish check. `node check.js <page.html> deck` (storyboards) or `steps` (free page). Gate G0 fails anything not built from this kit. PASS required. |
 | `../atlas-close/` | Closing button says "Do the next round with my feedback" until every slide is yes; only then "Approve" (the author 3 Dec 04:25Z). |
 | `ROUNDS.md` | Change notes are reworked at once but staged; the closing tap publishes round 2; never move him mid-round (the author 3 Dec 04:27Z). |
@@ -26,11 +26,11 @@ Ink on parchment: navy ink, paper, one vermilion seal for what matters, green fo
 
 ## Steps for any thread
 **Storyboards (3 Dec 08:50Z): use kit/storyboard/build.js instead of steps 1 to 3. It builds from the current decision-card template and runs every check in one command.**
-1. Copy `exemplars/audit-storyboard.html` (or an exemplar closer to your job) into `working/kit/<your-topic>/`.
+1. Copy `../storyboard/template.html` into `working/kit/<your-topic>/`.
 2. Change only the content: title, header name, SLIDES, article, the atlas-ring label and your own poke-only scheduled task.
 3. Run `node /mnt/project-files/kit/house-kit/check.js <file> deck` until it passes, then take one phone screenshot and look at it. Wire Send per SEND.md.
 4. Publish with the SEND.md capabilities, run send-check.js on the stored declaration (PASS required), then tell the person it is published.
 
-When the author approves a new page, add it to `exemplars/` with its date. If a kit change helps every page, fix it here, not in one page.
+When a new look is approved, describe its pattern in `EXEMPLARS.md`; never add the page itself, its link or its approval record. If a kit change helps every page, fix it here, not in one page.
 
 **Decision card versions:** read `DECISION-CARD.md`. Every page with Decide cards declares `<meta name="atlas-decision-card" content="v1.4">` and calls `KindDots(dots,SLIDES,ans)`; check.js G0 fails a missing or older version (the author 3 Dec 06:41Z, START-PACK 23).

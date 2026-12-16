@@ -28,4 +28,4 @@ Where code cannot run, build the page by hand from the design system's component
 
 ## Where the kit still speaks of its author
 
-The kit was made for its author's own project. Some check messages say "his" and name a Drive folder for the sealed guess; for this person, read those as their own record (`calls/` in the Missing Links folder). Nothing in the kit holds the author's data.
+The kit was made for its author's own project. Some check messages say "his" and name a Drive folder for the sealed guess; for this person, read those as their own record (`calls/` in the Missing Links folder). Some notes quote the author on why a rule exists. The sample content is fictional. Share a built page only when the person asks, after they confirm who gets it and what it shows.

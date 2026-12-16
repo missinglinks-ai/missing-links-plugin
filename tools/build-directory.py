@@ -83,8 +83,6 @@ SWAPS = {
     'README.md': [
         ('- `scripts/bayes.py` is the hardened version:',
          '- `references/bayes.md` holds the hardened version, as code to save as `bayes.py`:'),
-        ('- A written privacy policy is not published yet. This section covers what the plugin does on your side.',
-         '- The privacy policy is at https://missinglinks.ai/privacy. This section covers what the plugin does on your side.'),
         ('- **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n',
          '- **Hooks**: none in this edition. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n'),
         ('`tests/regression.py` runs the 18 acceptance tests on the probability code.',

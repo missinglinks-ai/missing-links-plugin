@@ -1,5 +1,5 @@
-<title>What Makes You You, Grown Up</title>
-<meta name="atlas-house-kit" content="v1; template-sha256=da47779fffcf0352f1779b61aa67f2f07e8fe91acedd6509625b13c668ccbd65">
+<title>Sample storyboard: Robin, day one</title>
+<meta name="atlas-house-kit" content="v1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="atlas-decision-card" content="v2.4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
@@ -167,7 +167,7 @@ svg .ink.p0{stroke:var(--c0);fill:color-mix(in srgb,var(--c0) 13%,transparent)}s
 
 <div class="app">
   <div class="bar">
-    <h1>Day one</h1>
+    <h1>Sample</h1>
     <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
     <span class="sndslot" id="sndslot"></span>
     <button class="nav" id="prev" aria-label="Previous slide">‹</button>
@@ -177,14 +177,14 @@ svg .ink.p0{stroke:var(--c0);fill:color-mix(in srgb,var(--c0) 13%,transparent)}s
 </div>
 
 <article id="plain-text" hidden aria-hidden="true" data-for="Atlas readers: plain text of every slide, kept in step with the script">
-<h2>What Makes You You, Grown Up. Plain text</h2>
-<p>3 Dec 2026. Round 4. Sources: the author's words 06:56Z, 06:57Z, card 3 comment 07:17Z, cover comment 07:24Z; profile answers.json/profile.json; kit/flow tally; backend note 2026-12-03-1010Z (seven methods, chapter 8 test, profiling rule). Nothing sent or spent. Taps: db review/&lt;slide&gt;.</p>
-<section><h3>Our method: your Tuning Compass</h3><p>Round 4, after "Can you just show me that method? Where is that method at the moment?" (07:24Z). 15 two-sided picture taps from Big Five, MBTI and VARK (not named on screen); answers made profile v1 and rules F1-F9.</p></section>
-<section><h3>Your answers, as dials</h3><p>picture 94, big picture 90, polished 10, gently 10, alone first 10, waiting gets to me 90, feel and people 90.</p></section>
-<section><h3>Your answers became nine rules</h3><p>F1-F9 in profile.json.</p></section>
-<section><h3>Every tap tunes it</h3><p>Flow tally 3 Dec: 40 of 45 agreed; knows you after 20 to 30 rounds.</p></section>
-<section><h3>Three homes, one gap</h3><p>profile folder, You page, flow log; Big Five score not on file (2019 BFAS result not found).</p></section>
-<section><h3>Day one, built on the Compass?</h3><p>A three Compass taps, page 1 How to work with me (our pick, shown); B one tap best at (round 3); C all fifteen in Continue tuning; D own words.</p></section>
+<h2>Sample storyboard: Robin, day one. Plain text</h2>
+<p>Fictional sample. Robin does not exist, and every answer, score and count here is made up to show the layout. A build replaces all of it.</p>
+<section><h3>The method: a Tuning Compass</h3><p>Fifteen two-sided picture taps, based on the Big Five, MBTI and VARK (not named on screen). The answers make a profile and its rules.</p></section>
+<section><h3>Robin's answers, as dials</h3><p>picture 35, big picture 60, polished 75, gently 55, alone first 80, waiting gets to me 25, feel and people 40.</p></section>
+<section><h3>The answers become nine rules</h3><p>Words first, big picture first, full story, two options and yours, polish before sending, say it kindly, show the source, a draft before a talk, numbers settle ties.</p></section>
+<section><h3>Every tap tunes it</h3><p>Made-up count: 6 of 10 agreed.</p></section>
+<section><h3>Three homes, one gap</h3><p>Profile, You page, tap log; no goal number set yet.</p></section>
+<section><h3>Day one, built on the Compass?</h3><p>A three Compass taps, then page 1, How to work with me (our pick); B one tap, best at; C all fifteen in Continue tuning; D own words.</p></section>
 <section><h3>Did this land?</h3></section>
 </article>
 
@@ -237,7 +237,7 @@ window.AtlasRing=(function(){
   return {config:function(c){for(var k in c)cfg[k]=c[k];if(classic())setTimeout(load,0)/* read kept taps early, so the closing tap sends without waiting */},send:send,receipt:receipt,held:function(){return held.slice()}};
 })();
 
-AtlasRing.config({label:'What Makes You You, Grown Up',trigger:'trig_01CARsr8KYuwcQW7jp8rrWKY'});
+AtlasRing.config({label:'Sample storyboard',trigger:null});
 
 /* ---- drawing kit: ink strokes draw themselves, labels fade in after their stroke ---- */
 const P=(d,t,c='')=>`<path class="ink ${c}" pathLength="1" d="${d}" style="--d:${t}s"/>`;
@@ -302,63 +302,63 @@ const AHA=s=>{const a=s.aha;if(!a)return '';const gap=!!a.gap;const who={we:'We 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ahapair]');if(!b)return;const s=SLIDES.find(x=>x.id===b.dataset.ahapair);if(!s||!s.aha)return;b.textContent='Sending…';AtlasRing.send({kind:'aha candidate',text:(s.aha.links||[]).join(' ↔ '),data:{pair:s.aha.links,bridge:s.aha.bridge||null,slide:s.id},el:b}).then(r=>{b.textContent=r&&(r.told||r.saved)?'Sent to explore ✓':'Not sent'})});
 (()=>{const c=document.createElement('style');c.textContent='.aha{margin:6px 0;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--gold,#c9a227) 14%,var(--card,#fffdf6));border:1.5px solid var(--gold,#c9a227)}.aha summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font:400 15px/1.25 var(--display,serif);color:var(--ink,#222)}.aha summary svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gold,#c9a227);stroke-width:2;stroke-linecap:round}.aha p{margin:6px 0 0;font-size:13.5px;line-height:1.4}.aha .bibgo{display:inline-block;margin-top:8px}';document.head.appendChild(c)})();
 const SLIDES=[
-{id:'cover',kind:'learn',moved:{because:'"Can you just show me that method?"',what:'shown first'},tie:{why:'Day one starts from this. Card 6 asks how.',sure:'Sure it exists and is yours: you answered it on 2 Dec. Less sure fifteen questions read a person well.',ifwrong:'If people say it does not sound like them, we see it in Start again taps; we add or swap questions, not new jargon.'},eb:'Round 4 · our method, shown',t:'Our method: your Tuning Compass.',
- why:'Fifteen two-sided picture taps, 2 Dec. They made your profile and nine rules.',
+{id:'cover',kind:'learn',tie:{why:'Day one starts from this. Card 6 asks how.',sure:'Sample text: say how sure you are and what backs it.',ifwrong:'If people say it does not sound like them, we see it in Start again taps; we add or swap questions, not new jargon.'},eb:'Sample · the method, shown',t:'The method: a Tuning Compass.',
+ why:'Fifteen two-sided picture taps. They make a profile and its rules.',
  deep:'Behind the taps: the Big Five, MBTI and VARK, never named on screen. Tell me on any card what you liked or did not like about being tuned.',
  full:()=>`<div class="mapbox">${svg('0 0 360 186',
    O(180,93,26,0)+T(180,97,'you',.2,{z:12,c:'h'})
   +[['picture','words',0],['big picture','detail',45],['good enough','polished',90],['straight','gently',135]].map(([a,b,deg],i)=>{const r=deg*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),t=.5+i*.3;return P(`M${(180-dx*30).toFixed(0)} ${(93-dy*30).toFixed(0)} L${(180-dx*66).toFixed(0)} ${(93-dy*66).toFixed(0)} M${(180+dx*30).toFixed(0)} ${(93+dy*30).toFixed(0)} L${(180+dx*66).toFixed(0)} ${(93+dy*66).toFixed(0)}`,t,'th')+T(180-dx*112,93-dy*84+3,a,t+.15,{z:9,c:'h'})+T(180+dx*112,93+dy*84+3,b,t+.2,{z:9})}).join('')
   ,'The Compass: you in the middle, four of the two-sided questions as spokes: picture or words, big picture or detail, good enough or polished, straight or gently')}${RP}</div>`},
 
-{id:'dials',kind:'learn',tie:{why:'Page 1 for anyone is their dials in plain words. Card 6 builds on that.',sure:'Your answers, saved 2 Dec. They are working preferences, not a test score.',ifwrong:'If a dial is off, you will keep overriding it on cards; the flow log shows that and we retune.'},eb:'Your answers, 2 Dec',t:'Your answers, as dials.',
- why:'These steer every page we make for you. Picture first, big picture first, good enough, straight talk.',
- deep:'working/person/profile/answers.json and profile.json, saved 2 Dec 2026 09:45 Bangkok from the Compass page.',
+{id:'dials',kind:'learn',tie:{why:'Page 1 for anyone is their dials in plain words. Card 6 builds on that.',sure:'Made-up answers for a fictional person. Real ones are working preferences, not a test score.',ifwrong:'If a dial is off, the person keeps overriding it on cards; the tap log shows that and we retune.'},eb:'Sample · fictional answers',t:'Robin\'s answers, as dials.',
+ why:'These steer every page made for Robin. Words first, big picture first, polished, time to think.',
+ deep:'Robin is fictional. On a real page these come from the person\'s own taps.',
  full:()=>`<div class="mapbox">${svg('0 0 360 186',
-   DIAL(10,'words','picture',94,0,'c1')+DIAL(34,'detail','big picture',90,.3,'c3')+DIAL(58,'good enough','polished',10,.6,'c6')+DIAL(82,'straight','gently',10,.9,'c4')
-  +DIAL(106,'talk it out','alone first',10,1.2,'c2')+DIAL(130,'waiting: fine','gets to me',90,1.5,'c4')+DIAL(154,'logic','feel, people',90,1.8,'c2')
-  ,'Seven dials: picture 94 of 100; big picture 90; polished 10, so good enough; gently 10, so straight; alone first 10, so talk it out; waiting gets to you 90; feel and people 90')}${RP}</div>`},
+   DIAL(10,'words','picture',35,0,'c1')+DIAL(34,'detail','big picture',60,.3,'c3')+DIAL(58,'good enough','polished',75,.6,'c6')+DIAL(82,'straight','gently',55,.9,'c4')
+  +DIAL(106,'talk it out','alone first',80,1.2,'c2')+DIAL(130,'waiting: fine','gets to me',25,1.5,'c4')+DIAL(154,'logic','feel, people',40,1.8,'c2')
+  ,'Seven sample dials: picture 35 of 100, so words; big picture 60; polished 75; gently 55; alone first 80; waiting gets to me 25, so it is fine; feel and people 40')}${RP}</div>`},
 
-{id:'rules',kind:'learn',tie:{why:'These rules shape how her page talks to her, not only how we talk to you.',sure:'Sure for you: your words. For others, a starting guess.',ifwrong:'If a rule misfires for someone, their own taps replace it; the rule is per person.'},eb:'From answers to rules',t:'Your answers became nine rules.',
- why:'Every page, card and round is checked against them before you see it.',
- deep:'profile.json filter F1 to F9; check.js and the decision card enforce several of them.',
+{id:'rules',kind:'learn',tie:{why:'These rules shape how every page talks to the person.',sure:'Sample text: sure where the person said it, a starting guess where they did not.',ifwrong:'If a rule misfires for someone, their own taps replace it; the rule is per person.'},eb:'From answers to rules',t:'The answers become nine rules.',
+ why:'Every page, card and round is checked against them before the person sees it.',
+ deep:'Nine made-up rules for Robin. Each one follows from a dial on card 2 or a line in the person\'s own words.',
  full:()=>`<div class="mapbox">${svg('0 0 360 186',
-   ['picture first','big picture first','few lines, rest ready','three options + yours','good enough, move on','disagree, with reasons','build on giants','never make you wait','people tip close calls'].map((l,i)=>{const x=6+(i%3)*118,y=8+Math.floor(i/3)*60,t=i*.15;return B(x,y,112,52,t,['p1','p3','p0','p2','p6','p4','p5','p4','p2'][i])+T(x+56,y+20,(i+1)+'',t+.1,{z:10,c:'h'})+T(x+56,y+38,l,t+.15,{z:8.5})}).join('')
-  ,'Nine tiles: picture first; big picture first; few lines, rest ready; three options plus yours; good enough, move on; disagree with reasons; build on giants; never make you wait; people tip close calls')}${RP}</div>`},
+   ['words first','big picture first','full story','two options + yours','polish, then send','say it kindly','show the source','draft, then talk','numbers settle ties'].map((l,i)=>{const x=6+(i%3)*118,y=8+Math.floor(i/3)*60,t=i*.15;return B(x,y,112,52,t,['p1','p3','p0','p2','p6','p4','p5','p4','p2'][i])+T(x+56,y+20,(i+1)+'',t+.1,{z:10,c:'h'})+T(x+56,y+38,l,t+.15,{z:8.5})}).join('')
+  ,'Nine tiles: words first; big picture first; full story; two options + yours; polish, then send; say it kindly; show the source; draft, then talk; numbers settle ties')}${RP}</div>`},
 
-{id:'rounds',kind:'learn',tie:{why:'Agreement rate is how we know the method works. It feeds your flow meter.',sure:'The count is real, from the log. Whether 20 to 30 rounds is enough is your guess, untested.',ifwrong:'If agreement stays high but you feel unknown, the rate is measuring politeness; picking first (blind) fixes that.'},eb:'Tuning never stops',t:'Every tap tunes it.',
- why:'Every card you answer is logged. Today you took our pick on 40 of 45.',
- deep:'kit/flow tally, 3 Dec 2026 about 07:30Z: 45 cards, 40 agreed (89%), 5 differed. Your words, 2 Dec 09:49.',
+{id:'rounds',kind:'learn',tie:{why:'Agreement rate is one sign of whether the method works.',sure:'The count is made up. A real one comes from the person\'s tap log.',ifwrong:'If agreement stays high but the person feels unknown, the rate is measuring politeness; picking first (blind) fixes that.'},eb:'Tuning never stops',t:'Every tap tunes it.',
+ why:'Every card answered is logged. In this sample, Robin took our pick on 6 of 10.',
+ deep:'Sample tally: 10 cards, 6 agreed (60%), 4 differed.',
  full:()=>`<div class="mapbox">${svg('0 0 360 160',
-   O(110,78,56,0,'th')+`<circle class="ink" pathLength="1" cx="110" cy="78" r="56" style="stroke:var(--c6);stroke-width:9;stroke-dasharray:.89 1;--d:.3s"/>`+T(110,82,'40 of 45',.9,{z:13,c:'h'})+T(110,100,'your pick = ours',1.0,{z:8.5})
-  +B(208,30,140,40,1.2,'p4')+T(278,54,'5 misses: we learn',1.4,{z:9.5})
-  +B(208,86,140,40,1.6,'p6')+T(278,110,'20 to 30 rounds: knows you',1.8,{z:9})
-  ,'A ring 89 percent full: 40 of 45 times your pick matched ours; five misses we learn from; after 20 to 30 rounds it knows you')}${RP}</div>`},
+   O(110,78,56,0,'th')+`<circle class="ink" pathLength="1" cx="110" cy="78" r="56" style="stroke:var(--c6);stroke-width:9;stroke-dasharray:.6 1;--d:.3s"/>`+T(110,82,'6 of 10',.9,{z:13,c:'h'})+T(110,100,'your pick = ours',1.0,{z:8.5})
+  +B(208,30,140,40,1.2,'p4')+T(278,54,'4 misses: we learn',1.4,{z:9.5})
+  +B(208,86,140,40,1.6,'p6')+T(278,110,'more rounds: knows you',1.8,{z:9})
+  ,'A ring 60 percent full: in this sample 6 of 10 picks matched ours; four misses we learn from; more rounds and it knows you')}${RP}</div>`},
 
-{id:'where',kind:'fyi',eb:'Where it is today',t:'Three homes, one gap.',
- why:'Your answers and rules sit in your profile folder. The Compass page folded into your You page. Taps go to the flow log. The gap: no full Big Five score.',
- t2:'Five questions give Big Five leanings, not a test score. The Big Five Aspects test you bought in 2019 has no result on file.',
+{id:'where',kind:'fyi',eb:'Sample · where it is kept',t:'Three homes, one gap.',
+ why:'Answers and rules sit in the profile. The Compass sits on the You page. Taps go to the tap log. The gap: no goal number yet.',
+ t2:'A goal number is what would show Robin that the goal was met.',
  full:()=>`<div class="mapbox">${svg('0 0 360 160',
    B(8,20,108,64,0,'p0')+T(62,46,'profile',.2,{z:10,c:'h'})+T(62,64,'answers + rules',.35,{z:8.5})
   +B(126,20,108,64,.5,'p6')+T(180,46,'You page',.7,{z:10,c:'h'})+T(180,64,'the Compass',.85,{z:8.5})
-  +B(244,20,108,64,1.0,'p3')+T(298,46,'flow log',1.2,{z:10,c:'h'})+T(298,64,'every tap',1.35,{z:8.5})
-  +B(100,108,160,40,1.6,'p4')+T(180,124,'gap: Big Five score',1.8,{z:9.5,c:'h'})+T(180,140,'not on file',1.9,{z:8.5,c:'sx'})
-  ,'Three homes: profile, answers and rules; You page, the Compass; flow log, every tap. Below, the gap: Big Five score not on file')}${RP}</div>`},
+  +B(244,20,108,64,1.0,'p3')+T(298,46,'tap log',1.2,{z:10,c:'h'})+T(298,64,'every tap',1.35,{z:8.5})
+  +B(100,108,160,40,1.6,'p4')+T(180,124,'gap: goal number',1.8,{z:9.5,c:'h'})+T(180,140,'not set yet',1.9,{z:8.5,c:'sx'})
+  ,'Three homes: profile, answers and rules; You page, the Compass; tap log, every tap. Below, the gap: goal number not set yet')}${RP}</div>`},
 
-{id:'dayone',kind:'decide',whydo:{why:'Her first page should come from our method.',ifdrop:'Day one stays the one tap from round 3, and our method stays hidden.',gain:'People get a page that tells others how to work with them.'},eb:'Your call · small, easy to undo',t:'Day one, built on the Compass?',
+{id:'dayone',kind:'decide',whydo:{why:'The first page should come from the method.',ifdrop:'Day one stays a single tap, and the method stays hidden.',gain:'People get a page that tells others how to work with them.'},eb:'Sample call · small, easy to undo',t:'Day one, built on the Compass?',
  why:'Three Compass taps, then the fun ones. Page 1: "How to work with me".',
- deep:'Your round 3 note: stories and parables are fine, like Wink and Grow Rich; people learn through stories. So each page 1 line can open a two-line story, one tap away. Our words still stay off her page (you said yes).',
+ deep:'Each page 1 line can open a two-line story, one tap away.',
  full:()=>`<div class="mapbox">${svg('0 0 360 150',
    B(6,20,70,48,0,'p1')+T(41,48,'picture?',.2,{z:9})+B(84,20,70,48,.3,'p4')+T(119,48,'straight?',.5,{z:9})+B(162,20,70,48,.6,'p3')+T(197,48,'big picture?',.8,{z:8.5})
   +AR(236,44,256,1.0)
   +B(260,6,94,128,1.1,'p6')+T(307,26,'page 1',1.3,{z:10,c:'h'})+T(307,44,'how to work',1.4,{z:8.5})+T(307,56,'with me',1.45,{z:8.5})
-  +T(307,82,'picture first',1.6,{z:8})+T(307,98,'tell me straight',1.7,{z:8})+T(307,114,'big picture first',1.8,{z:8})
+  +T(307,82,'words first',1.6,{z:8})+T(307,98,'say it kindly',1.7,{z:8})+T(307,114,'big picture first',1.8,{z:8})
   +T(119,100,'then the fun ones',1.9,{z:9,c:'m'})
-  ,'Three taps: picture, straight, big picture; arrow to page 1, how to work with me: picture first, tell me straight, big picture first; then the fun ones')}${RP}</div>`,
+  ,'Three taps: picture, straight, big picture; arrow to page 1, how to work with me: words first, say it kindly, big picture first; then the fun ones')}${RP}</div>`,
  choices:[
   ['A','Three Compass taps',()=>B(10,14,30,36,0,'p1')+B(45,14,30,36,.1,'p4')+B(80,14,30,36,.2,'p3')],
-  ['B','One tap: best at (round 3)',()=>B(42,14,36,36,0,'p0')],
+  ['B','One tap: best at',()=>B(42,14,36,36,0,'p0')],
   ['C','All fifteen, in Continue tuning',()=>[0,1,2,3,4].map(i=>B(8+i*22,20,18,24,i*.05,'p6')).join('')]],
- rec:'A',why_rec:'it is the method you already have, in two-picture taps, and page 1 tells people how to work with her.'},
+ rec:'A',why_rec:'it is the method itself, in two-picture taps, and page 1 tells people how to work with Robin.'},
 
 {id:'signoff',kind:'decide',eb:'Your call',t:'Did this land?',final:true}
 ];
@@ -369,8 +369,8 @@ SLIDES.forEach(cutChoices);
 
 const deck=document.getElementById('deck'),dots=document.getElementById('dots');
 const ans={}; let db=null;
-const ROUND_FROM='2026-12-03T07:28';
-const REDONE={cover:'2026-12-03T07:28'};
+const ROUND_FROM='';
+const REDONE={};
 
 /* card-kinds v1 (kit/house-kit/card-kinds.js). The author 3 Dec 2026 05:34Z asked for board-game-style card categories; picked at 05:39Z
    (Drawn Decisions round 3, all on our pick A): every card carries a top band with its kind and mark, on every storyboard from the next one.
@@ -765,10 +765,10 @@ async function save(id,v,words,el){
   const at=new Date().toISOString();
   ans[id]={v,words:words||'',at};paintAll();
   const st=document.getElementById('st-'+id);
-  if(db){try{await db.doc('review/'+id).set({verdict:v,words:words||'',at,slide:id,round:4})}catch(e){}}
+  if(db){try{await db.doc('review/'+id).set({verdict:v,words:words||'',at,slide:id,round:1})}catch(e){}}
   if((v==='change'||v==='comment')&&!words){if(st)st.textContent=v==='comment'?'Type your comment, then Send.':'Type what should change, then Send.';return}
   if(v==='got'){if(st)st.textContent='Noted';return}
-  await AtlasRing.send({kind:v==='yes'?'yes':v==='change'?'change':v==='comment'?'comment':'pick '+v,text:'Slide '+id+(words?': '+words:''),data:{slide:id,verdict:v,round:4,outcome:(window.BlindPick&&BlindPick.outcome(id,v))||null},el,statusEl:st});
+  await AtlasRing.send({kind:v==='yes'?'yes':v==='change'?'change':v==='comment'?'comment':'pick '+v,text:'Slide '+id+(words?': '+words:''),data:{slide:id,verdict:v,round:1,outcome:(window.BlindPick&&BlindPick.outcome(id,v))||null},el,statusEl:st});
 }
 deck.addEventListener('click',e=>{
   if(e.target.closest('[data-replay]')){play(e.target.closest('.slide'));return}
@@ -794,9 +794,9 @@ document.getElementById('approve').onclick=async()=>{
   const words=document.getElementById('apw').value.trim();const btn=document.getElementById('approve');const st=document.getElementById('apst');
   btn.textContent='Sending…';
   const taps=Object.fromEntries(Object.entries(ans).map(([k,a])=>[k,a.v]));
-  if(db){try{await db.doc('review/approve').set({verdict:AtlasClose.kind(),words,at:new Date().toISOString(),slide:'approve',taps,round:4})}catch(e){}}
+  if(db){try{await db.doc('review/approve').set({verdict:AtlasClose.kind(),words,at:new Date().toISOString(),slide:'approve',taps,round:1})}catch(e){}}
   const k=AtlasClose.kind();
-  const r=await AtlasRing.send({kind:k,text:(k==='approve'?document.title+': all yes':'Next round, with my feedback')+(words?': '+words:''),data:{taps,round:4},el:btn,statusEl:st,close:true});
+  const r=await AtlasRing.send({kind:k,text:(k==='approve'?document.title+': all yes':'Next round, with my feedback')+(words?': '+words:''),data:{taps,round:1},el:btn,statusEl:st,close:true});
   btn.textContent=r.told||r.saved?(k==='approve'?'Approved':'Next round sent'):'Do the next round with my feedback';if(r.told||r.saved){btn.classList.add('done');const fs=btn.closest('.slide,section');if(fs&&window.KindBand&&KindBand.set)KindBand.set(fs,'thrown');const fh=fs&&fs.querySelector('h2');if(fh&&k==='approve')fh.textContent='Approved. The ball is with us.'}
 };
 /* atlas-close v4.1 = decision card v2.4: looks like a real receipt (work order struck through, RECEIPT watermark, BUILT stamp, cost line for later), and every line's main action is Try it now, straight to the built place. paint() no longer draws over it (v4 bug: a db reload repainted the review over the receipt).
@@ -1069,7 +1069,7 @@ window.Reflect2=function(s,k,sec,tap,rb){if(s.rubric&&window.Rubric)return Rubri
 (()=>{const c=document.createElement('style');c.textContent='.reflect{margin:10px 0 4px;padding:12px;border-radius:14px;border:1.5px solid var(--seal,#c2412d);background:var(--card,#fffdf6);display:grid;gap:9px}.rft{margin:0;font:400 17px/1.25 var(--display,serif)}.rfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rfc{border:1px solid var(--rule,#d8ccb4);border-radius:12px;padding:9px;background:var(--paper,#fbf7ee)}.rfh{margin:0 0 4px;font:700 11.5px/1.3 var(--text,system-ui);letter-spacing:.04em;color:var(--ink2,#666)}.rfh b{color:var(--ink,#222)}.rfc .trr{grid-template-columns:1fr;gap:1px;font-size:13px}.rfw{margin:0;font-size:13.5px;line-height:1.4}.rfq{margin:2px 0 0;font:700 15px var(--text,system-ui)}.rfr{display:flex;flex-wrap:wrap;gap:6px}.rfr button{all:unset;cursor:pointer;font:600 13px var(--text,system-ui);padding:8px 11px;border-radius:999px;border:1.5px solid var(--rule,#d8ccb4);background:var(--paper,#fbf7ee)}.rfr button.on{background:var(--ink,#222);color:var(--paper,#fbf7ee);border-color:var(--ink,#222)}.rfi{font:15px var(--text,system-ui);padding:9px 12px;border-radius:999px;border:1.5px solid var(--gold,#a7741a);background:var(--paper,#fbf7ee);color:var(--ink,#222)}.rfb{display:flex;gap:8px;flex-wrap:wrap}.rfb button{all:unset;cursor:pointer;font:700 14px var(--text,system-ui);padding:10px 15px;border-radius:999px}.rfb .rfk{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.rfb .rfs{border:1.5px solid var(--ok,#3f6b4a);color:var(--ok,#3f6b4a);padding:8.5px 13.5px}.rfst{margin:0;font-size:12.5px;color:var(--ink2,#666)}.rfst:empty{display:none}.rfr button:focus-visible,.rfb button:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}';document.head.appendChild(c)})();
 if(window.Rubric)Rubric.init(SLIDES);BlindPick.init({deck,slides:SLIDES});
 AtlasFit.init({deck,slides:SLIDES});
-AtlasPlace.init({deck,dots,ids:SLIDES.map(s=>s.id),key:'wmyy-grown-up',news:{id:'cover',ver:'r4',say:'Round 4: our method, your Tuning Compass, shown whole',el:'#s-cover .mapbox'}});
+AtlasPlace.init({deck,dots,ids:SLIDES.map(s=>s.id),key:'sample-day-one',news:{id:'cover',ver:'sample',say:'Sample page: the Tuning Compass, shown whole',el:'#s-cover .mapbox'}});
 
 /*VOICE*/
 

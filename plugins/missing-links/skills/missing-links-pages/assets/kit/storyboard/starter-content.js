@@ -18,12 +18,12 @@ module.exports={
  eb:'Learn',t:'One idea, in a few words.',
  why:'One line of teaching.',
  deep:'The longer reasons, behind Go deeper.',
- aha:{who:'we',bridge:'backend/bridges/REPLACE.json',/* or his_words:'...' ; gap:true when the bridge file has a gap (shows as a question) */links:['the A2A card','your Tuning Compass'],saw:'Card 3 of "Atlas to Atlas" and your 2 Dec Compass both ask the same thing: what may the other side see?',worth:'one shared privacy dial for people and agents',go:'decide1'},  // optional, only when it is a real new connection
+ aha:{who:'we',bridge:'backend/bridges/REPLACE.json',/* or his_words:'...' ; gap:true when the bridge file has a gap (shows as a question) */links:['the first thing','the second thing'],saw:'Card 3 of "ANOTHER PAGE" and this card both ask the same thing: say what it is.',worth:'what it could lead to, in one line',go:'decide1'},  // optional, only when it is a real new connection
  sources:[{t:'Where this idea comes from',where:'Atlas',date:'3 Dec',show:'The exact sentence that backs the claim on this card.',link:'https://claude.ai/artifact/REPLACE#the-passage'},{t:'The card it feeds',go:'decide1'}],
  t2:'Shown when the screen opens wider (open Fold): one more useful line.',t3:'Shown on the widest screens: the source, with its date.',
  full:()=>\`<div class="mapbox">\${svg('0 0 360 150',B(40,30,120,80,0,'p1')+T(100,74,'before',.3,{z:11})+AR(170,70,200,.8)+B(210,30,120,80,1,'p6')+T(270,74,'after',1.3,{z:11}),'Before, an arrow, after')}\${RP}</div>\`},
 
-{id:'decide1',kind:'decide',whydo:{why:'You said "why are we doing this again?" (07:46Z): name the job it unblocks and since when.',ifdrop:'What actually happens if we drop it.',gain:'The gain.'},
+{id:'decide1',kind:'decide',whydo:{why:'You said "THEIR WORDS" (date): name the job it unblocks and since when.',ifdrop:'What actually happens if we drop it.',gain:'The gain.'},
  eb:'Your call · small, easy to undo',t:'Verb-first question, about twelve words?',
  why:'One line of context.',
  deep:'More, one tap away.',

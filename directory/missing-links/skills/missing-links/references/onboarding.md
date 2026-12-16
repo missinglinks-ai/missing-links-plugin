@@ -79,7 +79,7 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
 
 ## After the taps · decided unless marked
 
-1. **The plan card**. Offer optional storage, selected reads, boards and schedules one by one. Start in chat if declined.
+1. **The plan card**. Offer optional storage, selected reads, boards and schedules one by one. Before they choose storage, name each destination as in "What stays yours" below. Start in chat if declined.
 2. **Schedules**, from `missing-links-reconcile/references/declared.json`, each offered word for word for the person to press Schedule:
    - Morning check, daily: says in chat what is due and where the setup differs from this plugin's declared state (new versions arrive through the plugin's own update sync). It changes nothing. The author calls this one the most important.
    - Radar, daily: prepares an `atlas-radar` preview from `watch.md` and the open links; each search runs only after the person approves it. Needs Exa Decisions for scores.
@@ -91,10 +91,12 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
 
 ## What stays yours (say this before round 1)
 
-- Your record sits where you choose: in your private space on the Missing Links connector, or in your own storage. Your notes are read where they are, never edited, never moved.
+- You can stay in chat and save nothing. To keep a record, you choose where: your own storage, such as Google Drive or OneDrive, or your private space on the Missing Links service, which Missing Links hosts on Microsoft Azure in Singapore.
+- When Claude calls the Missing Links service, the service receives the information in that request. It stores the items you choose to save. Details and deletion: https://missinglinks.ai/privacy.
+- Your notes are read where they are, never edited, never moved.
 - Nothing is sent, shared, bought or connected without your yes.
 - Feedback is an optional draft in chat. You choose whether to deliver it.
-- Stop any time: uninstall the plugin. Your saved work stays until you choose to delete it: your hosted space with `space_delete` (or ask Missing Links support), and the "Missing Links" folder in your own storage if you made one (nothing else).
+- Stop any time: disconnect the service or uninstall the plugin. Your saved work stays until you choose to delete it: your hosted space with `space_delete` (or ask Missing Links support), and the "Missing Links" folder in your own storage if you made one (nothing else).
 
 ## Sources
 

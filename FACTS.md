@@ -1,6 +1,6 @@
 # Missing Links: facts for the website and the directory listing
 
-This page is the source of truth for what the Missing Links plugin and connector do with people's data. The privacy, terms and docs pages at missinglinks.ai should say the same thing. Updated 15 December 2026.
+This page is the source of truth for what the Missing Links plugin and connector do with people's data. The privacy, terms and docs pages at missinglinks.ai should say the same thing. Updated 16 December 2026.
 
 ## What it is
 
@@ -18,6 +18,7 @@ This page is the source of truth for what the Missing Links plugin and connector
 ## What the server stores
 
 - The server identifies spaces with a keyed fingerprint of issuer and user ID. It needs no email or name for that lookup. Text saved by a person can contain personal data.
+- When Claude calls the connector, the server receives the information in that request. Disconnecting the connector leaves saved items in place.
 - The hosted space holds saved pages, boards, decisions, outcomes, taps and words. This is separate from optional user-selected storage and the local Atlas Library.
 - The application uses IP addresses in memory for rate limits. Verify platform diagnostics separately before making a broader promise.
 - Application logs exclude arguments, messages, tokens and email. The target is tool, timing and outcome only with 30-day retention. Verify deployed fields and retention before publication.

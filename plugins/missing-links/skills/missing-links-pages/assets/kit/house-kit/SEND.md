@@ -6,7 +6,7 @@ Same failure on 2 Dec 23:59Z (Video Storyboards v1: "not sending in artifact").
 **Cause both times:** the page showed Send, but the publish did not declare the trigger fallback (`mcp`), or the page had no trigger id (`trigger:null`). The comment hop alone is not reliable on his phone, so the tap was only saved, never delivered.
 
 ## The four steps, every page, every publish
-1. **Your own scheduled task.** `create_trigger` (poke-only, no schedule, bound to your own session), prompt: "the author tapped on <page>. Read the fired text and the page db (review, taps), act, reply in the thread." Never reuse another thread's trigger id (the template's id rings the audit thread; check.js fails it).
+1. **Your own scheduled task.** `create_trigger` (poke-only, no schedule, bound to your own session), prompt: "the author tapped on <page>. Read the fired text and the page db (review, taps), act, reply in the thread." Never reuse another thread's trigger id. The template starts with `trigger:null`.
 2. **Wire it.** `AtlasRing.config({label:'<page>', trigger:'trig_<yours>'})`. check.js G0 fails `trigger:null` or a missing trigger.
 3. **Publish with exactly these capabilities** on the first publish (later publishes carry them forward):
    ```json

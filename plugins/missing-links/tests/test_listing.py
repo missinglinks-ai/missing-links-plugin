@@ -389,5 +389,68 @@ class ReleaseBoundaries(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((edition / path).read_bytes()).hexdigest(), expected, path)
 
 
+class NoPrivateDataInThePackage(unittest.TestCase):
+    """Both editions are public. Pages, scheduled tasks and answers of the people who built the kit stay out of them."""
+
+    PUBLIC_START_PAGE = "skills/missing-links-pages/assets/design-system/assets/StartHere/start-here.json"
+    UPDATE_URL = "https://claude.ai/artifact/RTK5bMPY3Lr4cnLXLHkE1t"
+    PRIVATE_REFERENCES = {
+        "link to a published page": re.compile(r"claude\.ai/artifact/(?=[A-Za-z]*[0-9])[A-Za-z0-9]{12,}"),
+        "link to a Claude session": re.compile(r"claude\.ai/(?:code/session_|chat/|share/)[A-Za-z0-9-]{8,}"),
+        "fixed scheduled task": re.compile(r"trig_[A-Za-z0-9]{8,}"),
+        "message to a fixed chat": re.compile(r"a2a_send"),
+    }
+    DATED_RECORD = re.compile(r"\b\d{1,2}:\d{2}|\b(?:19|20)\d{2}\b|\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b")
+
+    def private_references(self, text, rel=None):
+        if rel == self.PUBLIC_START_PAGE:
+            text = re.sub(re.escape(self.UPDATE_URL) + r"(?![A-Za-z0-9_-])", "", text, count=1)
+        return sorted(kind for kind, pattern in self.PRIVATE_REFERENCES.items() if pattern.search(text))
+
+    def test_no_file_points_at_a_private_page_task_or_chat(self):
+        found = []
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            for path in sorted(edition.rglob("*")):
+                rel = path.relative_to(edition).as_posix()
+                if not path.is_file() or path.suffix in (".png", ".pyc") or rel == "tests/test_listing.py":
+                    continue
+                found += ["%s: %s" % (path.relative_to(PLUGIN.parents[1]), kind)
+                          for kind in self.private_references(path.read_text(encoding="utf-8"), rel)]
+        self.assertEqual(found, [])
+
+    def test_only_the_update_link_is_allowed_on_the_start_page(self):
+        text = self.UPDATE_URL + " https://claude.ai/artifact/" + "Ab3" * 7
+        self.assertEqual(self.private_references(text, self.PUBLIC_START_PAGE), ["link to a published page"])
+
+    def test_the_reference_patterns_tell_real_ids_from_placeholders(self):
+        for text in ["https://claude.ai/artifact/" + "Ab3" * 7, "claude.ai/code/session_" + "Ab3" * 7,
+                     "trigger:'trig_" + "Ab3" * 7 + "'", "a2a_send to a chat"]:
+            self.assertEqual(len(self.private_references(text)), 1, text)
+        for text in ["https://claude.ai/artifact/REPLACE#the-passage", "https://claude.ai/artifact/...",
+                     "trigger:'trig_...'", "trigger:'trig_<yours>'"]:
+            self.assertEqual(self.private_references(text), [], text)
+
+    def test_the_page_template_carries_only_a_labelled_sample(self):
+        template = (PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/template.html").read_text(encoding="utf-8")
+        sample = {}
+        for part, pattern in {
+            "title": r"<title>(.*?)</title>",
+            "article": r'<article id="plain-text"[^>]*>(.*?)</article>',
+            "send": r"\nAtlasRing\.config\((\{[^}]*\})\);",
+            "slides": r"\nconst SLIDES=\[(.*?)\n\];\n",
+            "round": r"\nconst ROUND_FROM=([^;]*);",
+            "redone": r"\nconst REDONE=([^;]*);",
+            "place": r"\nAtlasPlace\.init\((.*?)\);\n",
+        }.items():
+            match = re.search(pattern, template, re.S)
+            self.assertIsNotNone(match, "the template has no %s" % part)
+            sample[part] = match.group(1)
+        for part in ("title", "article", "send", "slides", "place"):
+            self.assertIn("sample", sample[part].lower(), "the template's %s is not labelled as a sample" % part)
+        self.assertIn("trigger:null", sample["send"])
+        dated = {part: self.DATED_RECORD.findall(text) for part, text in sample.items() if self.DATED_RECORD.search(text)}
+        self.assertEqual(dated, {}, "dates in the template's sample come from a real page: %s" % dated)
+
+
 if __name__ == "__main__":
     unittest.main()

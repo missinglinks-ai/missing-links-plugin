@@ -77,7 +77,7 @@ const INPAGE=()=>{
 (async()=>{
   const html=fs.readFileSync(file,'utf8');
   // G0 built from the house kit (kit/house-kit/): marker, house type, drawn-in-place ink. Fail = not shown to the author.
-  const g0=[];if(!/name="atlas-house-kit"/.test(html))g0.push('no house-kit marker (start from kit/house-kit/exemplars/audit-storyboard.html)');
+  const g0=[];if(!/name="atlas-house-kit"/.test(html))g0.push('no house-kit marker (start from kit/storyboard/template.html)');
   if(!/Young\+Serif/.test(html)||!/Atkinson\+Hyperlegible/.test(html))g0.push('not the house type (Young Serif + Atkinson Hyperlegible)');
   if(!/pathLength="1"/.test(html))g0.push('no drawn-in-place ink strokes');
   if(!/@media\s*\(prefers-color-scheme:\s*dark\)/.test(html))g0.push('system dark mode lost: no @media (prefers-color-scheme:dark) block (a find-and-replace on color-scheme:dark can rewrite it)');
@@ -120,7 +120,6 @@ const INPAGE=()=>{
     else if(hasTrig&&isClassic)g0.push('Send wired two ways: AtlasRing.config has both a trigger id and classic:true. Pick one: trigger:\'trig_...\' in a session project, or classic:true (no trigger) in a classic claude.ai project. See kit/house-kit/SEND.md');
     else if(!hasTrig&&!isClassic)g0.push('Send not wired: AtlasRing.config has neither a trigger id nor classic:true. Session project: make your own poke-only scheduled task (create_trigger, bound to your session) and set trigger:\'trig_...\'. Classic claude.ai project (no scheduled tasks): set classic:true and pass close:true on the closing tap. See kit/house-kit/SEND.md');
     else if(isClassic&&!/cfg\.classic/.test(html))g0.push('classic:true is set but the pasted atlas-ring is v1, which ignores it and sends every tap: paste atlas-ring v2 (kit/atlas-ring/atlas-ring.js)');
-    else if(/trig_01H63TBYJyeD7vUgafhzdauj/.test(cfg)&&!/<title>The Day.s Ledger/.test(html))g0.push('Send rings the wrong thread: trigger is the template\'s own (audit thread). Make your own scheduled task. See kit/house-kit/SEND.md');
     if(!/fire_trigger/.test(html))g0.push('Send not wired: no fire_trigger call in the page');
   }
   if(g0.length&&!process.env.SKIP_G0){console.log('G0 not built from the house kit\n  '+g0.join('\n  '));console.log('FAIL: G0');process.exit(1)}const tmp=path.join(os.tmpdir(),'polish-'+path.basename(file));

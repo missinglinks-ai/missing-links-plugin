@@ -10,7 +10,7 @@ Now:
 3. `node kit/storyboard/build.js build working/kit/<topic>/content.js working/kit/<topic>/<page>.html` builds from `template.html` and runs the polish check and the fit check in one go (about 5 s). BUILD PASS is required.
 4. Publish per kit/house-kit/SEND.md, then run said-check.js on the message.
 
-`template.html` = the page shell on the current decision card (v2.4), filled with a fictional sample. When the decision card moves to a new version, refresh `template.html` from the first page built on it, put the fictional sample back (title, header, article, SLIDES, the atlas-ring label with `trigger:null`, ROUND_FROM, REDONE, and the place key and news), and check it with `node build.js extract template.html /tmp/c.js && node build.js build /tmp/c.js /tmp/rt.html`. Every page after that gets the new version for free.
+`template.html` = the page shell on the current decision card (v2.4), filled with a fictional sample. When the decision card moves to a new version, refresh `template.html` from the first page built on it, put the fictional sample back (title, header, article, SLIDES, the atlas-ring label with `trigger:null`, ROUND_FROM, REDONE, and the place key and news), and check it with `node build.js extract template.html /tmp/c.js && node build.js build /tmp/c.js /tmp/rt.html`; the build is expected to fail the depth gate only. Every page after that gets the new version for free.
 `extract` also pulls the content out of any existing storyboard, to move it onto the current kit.
 The rules each card must meet: the storyboard skill, kit/house-kit/DECISION-CARD.md, polish-rubric.md.
 
@@ -29,7 +29,7 @@ Every built page has a speaker in the top bar (voice.js, inlined by build). One 
 - Every Learn card (and any card with `deep`) needs `sources:[{t, where, date, link:'https://...' or go:'<slide id>'}]`. "Go deeper · N sources" shows one tappable row per source (Open › / Go ›). (10:57Z) No separate Library card: the author on it at 10:52Z, "I have no idea what the screen means". Each card's "Go deeper · where this comes from" says "Tap Open to read the source itself", and a source used elsewhere shows "Also on card N". Any card the builder adds must say in plain words what it is and what a tap does, or the build fails.
 - WHY NOW sits behind the tap with how sure / what if wrong, so the board stays at 45 words.
 - Polish gates added to check.js: G14 nothing floats over a button (the "New:" note now sits inside the card), G15 arrowheads point the way the arrow travels (AR draws either way), G16 a label keeps air from the lines around it.
-- The template's sample cards do not carry the depth fields, so `extract` + `build` of it fails depth on purpose.
+- The template's sample cards do not carry the depth fields, so `extract` + `build` of it fails the depth gate only, on purpose.
 
 ## Aha moment (the author 3 Dec 11:10Z: "another one would be an "aha moment" where we both noticed something or you noticed something... "Aha, I didn't actually see this connection." It might be an "area worth discovering"")
 Optional on any card, beside Did you know: `aha:{who:'we'|'you'|'I', links:['A','B'], saw:'the connection', worth:'area worth discovering', go or link}`. Shows as a gold "Aha moment · A ↔ B" one tap away; read aloud by the speaker. The build fails filler: two different things linked, saw 10+ words naming something real (his words, a time, a card), no "it turns out / interesting".

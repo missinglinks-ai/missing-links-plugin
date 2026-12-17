@@ -46,6 +46,24 @@ EDITION_NOTE = (
     f'`missinglinks-ai/missing-links-plugin` ({REPO}).\n\n'
 )
 
+# The directory edition ships no code, so no file of it may name a code file: in its rules, a kit code
+# file's name becomes the words for what it does. Applied after the exact swaps above, so a command
+# line can be reworded whole first. A name with its "the kit's" lead-in stays one phrase.
+CODE_NAMES = [
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?fit-check\.js\b"), "the kit's fit check"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?said-check\.js\b"), "the kit's said check"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?send-check\.js\b"), "the kit's send check"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?check\.js\b"), "the kit's check"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?build\.js\b"), "the kit's builder"),
+    (re.compile(r"(?<![A-Za-z0-9_-])card-kinds\.js `(\w+)`"), r"`\1`, the kind bands"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?card-kinds\.js\b"), "the kind bands"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?blind-pick\.js\b"), "the blind pick"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?:the kit's )?decision-slide\.css\b"), "the decision-slide pattern"),
+]
+CODE_NAME_FILES = {'README.md', 'skills/missing-links-pages/SKILL.md', K + 'START-PACK.md',
+                   K + 'house-kit/DECISION-CARD.md', K + 'house-kit/EXEMPLARS.md',
+                   K + 'house-kit/ROUNDS.md', K + 'house-kit/SEND.md', K + 'house-kit/polish-rubric.md'}
+
 # Exact text swaps, per file. Each old text must be present, so a change upstream fails loudly.
 SWAPS = {
     'skills/missing-links/SKILL.md': [
@@ -70,8 +88,8 @@ SWAPS = {
         ('`exa-decisions` connector', '`Exa` connector (Exa\'s own, from Claude\'s directory)'),
     ],
     'skills/missing-links-pages/SKILL.md': [
-        ("- `assets/kit/`: the page kit. `storyboard/build.js` builds a page from one content file and runs every check (`house-kit/check.js`, `atlas-fit/fit-check.js`); `storyboard/compose.js` builds one from a list of cards; `storyboard/starter-content.js` is the blank to fill. `house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet. `storyboard/pages.json` starts empty: it fills with this person's own pages.\n- `assets/kit-tools/`: two helpers the kit's notes name.\n",
-         "- `assets/kit/`: the page kit's rules. `house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet; `storyboard/pages.json` starts empty and fills with this person's own pages. The kit's build code is in the marketplace edition only (see the README).\n"),
+        ("- `assets/kit/`: the page kit. `storyboard/build.js` builds a page from one content file and runs every check (`kit/house-kit/check.js`, `atlas-fit/fit-check.js`); `storyboard/compose.js` builds one from a list of cards; `storyboard/starter-content.js` is the blank to fill. `kit/house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet. `storyboard/pages.json` starts empty: it fills with this person's own pages.\n- `assets/kit-tools/`: two helpers the kit's notes name.\n",
+         "- `assets/kit/`: the page kit's rules. `kit/house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet; `storyboard/pages.json` starts empty and fills with this person's own pages. The kit's build code is in the marketplace edition only (see the README).\n"),
         ("2. Write the content file from `starter-content.js`, with the person's own words and the cards from the method (missing-links skill, pack section 11).\n3. Run `node ${CLAUDE_SKILL_DIR}/assets/kit/storyboard/build.js build <content.js> <out.html>`. A failed check is a stop: fix the card and build again. The decide-card checks refuse a card without the method (rubric, sealed guess, missing link with a done-when).\n",
          "2. Write the page's content with the person's own words and the cards from the method (missing-links skill, pack section 11).\n3. Build the page from the design system's components (`components/bundle-css.md` holds the stylesheet) and check every card against `DECISION-CARD.md` and `START-PACK.md` yourself. A decide card without the method (rubric, sealed guess, missing link with a done-when) is not shown.\n"),
         ("Where code cannot run, build the page by hand from the design system's components and say that the checks did not run.\n",
@@ -80,13 +98,90 @@ SWAPS = {
          "**Which tool does what:** `Write` for the page, and an artifact to show it."),
         ('**Tools:** `Write`, `Bash` and `storage` connector.', '**Tools:** `Write` and `storage` connector.'),
     ],
+    # The kit's rules ship in this edition; its Node code does not. Each swap below turns a paste-or-run
+    # instruction that names a kit file into the rule it enforces, so no text file of this edition names a
+    # kit file it does not ship.
+    'skills/missing-links-pages/assets/kit/START-PACK.md': [
+        ("1. **Pages:** start from the kit, never a blank file:\n   - storyboard: `kit/storyboard/template.html`, filled by `kit/storyboard/build.js`\n   - public page: the free-page pattern in `kit/house-kit/EXEMPLARS.md`\n   Stamp line 2 with `<meta name=\"atlas-house-kit\" content=\"v1\">`. The patterns to copy are in `kit/house-kit/EXEMPLARS.md`.\n",
+         "1. **Pages:** build from the design system's components (`components/bundle-css.md` holds the stylesheet), never a blank file. The patterns to copy are in `kit/house-kit/EXEMPLARS.md`. Stamp line 2 with `<meta name=\"atlas-house-kit\" content=\"v1\">`.\n"),
+        ("2. **Check:** run `node kit/house-kit/check.js <file> deck|steps` until it passes (G0 = built from the kit), then take one phone screenshot and look at it. Only then does the author see the page.\n",
+         "2. **Check:** check every card against this pack and `kit/house-kit/DECISION-CARD.md` until it passes; the kit's build code and automatic checks run in the marketplace edition (see the README), so check the page's send wiring in the words of the kit's check: the page's trigger must be one the person made in this chat with `create_trigger`; never copy a trigger id from a sample, a template, an exemplar or another page; not both a trigger id and `classic:true`; not neither, unless the page is in classic mode; a `fire_trigger` call present; and the publish declares the `kit/house-kit/SEND.md` capability set. Then take one phone screenshot and look at it. Only then does the author see the page.\n"),
+        ("(`SKIP_G0=1 node check.js ...` runs only the drawing gates, for testing older pages.)",
+         "(for testing older pages, only the drawing gates apply; check them by eye.)"),
+        ("make your OWN poke-only scheduled task and put its id in `AtlasRing.config({trigger:'trig_...'})` (never another thread's id; check.js fails a page with no id, unless it is in classic mode).",
+         "make your OWN poke-only scheduled task and put its id in the page's send wiring (never another thread's id; a page with no id fails, unless it is in classic mode)."),
+        ("Then `Artifact read` the URL and run `node kit/house-kit/send-check.js <file> '<stored declaration JSON>'`. PASS required before the author sees it.",
+         "Then `Artifact read` the URL and check the page's stored declaration against what it needs, as `kit/house-kit/SEND.md` says; the marketplace edition's kit check does this automatically. PASS required before the author sees it."),
+        ("paste `kit/atlas-place/atlas-place.js` and call `AtlasPlace.init({deck,dots,ids,key})` after the deck is drawn. It reopens on his last slide and marks seen slides.",
+         "the page reopens on his last slide and marks seen slides (place memory, wired with the page's own code)."),
+        ("Before posting the update, run `node kit/house-kit/said-check.js <file> \"<your exact message>\"`: PASS needs the message to name the page as its card shows it (its `<title>`) and to use the same `say` words.",
+         "Before posting the update, read the message against the page: it must name the page as its card shows it (its `<title>`) and use the same `say` words (the marketplace edition's kit check does this automatically)."),
+        ("paste `kit/house-kit/part-colours.css` after the template :root.",
+         "set the part colours after the page's :root tokens."),
+        ("paste `kit/atlas-close/atlas-close.js` in every storyboard.",
+         "give every storyboard this close."),
+        ("CSS in `kit/house-kit/decision-slide.css`; JS = `tapHtml()` and `slideHtml()` in `kit/storyboard/template.html`.",
+         "the CSS and JS are the page's own, drawn to this pattern."),
+        ("every card or slide starts with `KindBand(kind)` from `kit/house-kit/card-kinds.js`:",
+         "every card or slide starts with a kind band (`KindBand(kind)`):"),
+        ("paste `kit/house-kit/blind-pick.js` and call `BlindPick.init({deck,slides:SLIDES})`.",
+         "wire the blind pick (`BlindPick.init({deck,slides:SLIDES})`)."),
+        ("paste `kit/atlas-fit/atlas-fit.js` and call `AtlasFit.init({deck})`.",
+         "make every page fit every screen (`AtlasFit.init({deck})`)."),
+        ("Before publishing run `node kit/atlas-fit/fit-check.js <file>` (folded 412x915, open 840x900, laptop 1280x800 until his real sizes arrive): FIT PASS required (no sideways scroll, no clipped button, same card after resize).",
+         "Before publishing, check the page at folded 412x915, open 840x900 and laptop 1280x800 yourself (until his real sizes arrive): no sideways scroll, no clipped button, the same card after a resize (the marketplace edition's kit check does this automatically)."),
+        ("Paste atlas-close v2 and call `AtlasClose.init({btn, ids:<Decide ids>, ans, slides:SLIDES, review:<element on the final slide>, head, note})`.",
+         "Wire atlas-close v2: call `AtlasClose.init({btn, ids:<Decide ids>, ans, slides:SLIDES, review:<element on the final slide>, head, note})`."),
+        ('Paste blind-pick v2 (a "Go with our pick instead" button after a differing pick; outcome `switched`).',
+         'Wire blind-pick v2 (a "Go with our pick instead" button after a differing pick; outcome `switched`).'),
+        ("Paste blind-pick v2.1: only `matters:true` cards hide our pick;",
+         "Wire blind-pick v2.1: only `matters:true` cards hide our pick;"),
+        ('Paste atlas-close v3: every review row goes to its card',
+         'Wire atlas-close v3: every review row goes to its card'),
+        ('Paste card-kinds v2 and atlas-close v3.1, and call KindDots.paint() wherever ans changes:',
+         'Wire card-kinds v2 and atlas-close v3.1, and call KindDots.paint() wherever ans changes:'),
+        ('Paste atlas-close v4. When the build is done,',
+         'Wire atlas-close v4. When the build is done,'),
+        ('Paste atlas-close v4.1. Every RECEIPT item names where to try it:',
+         'Wire atlas-close v4.1. Every RECEIPT item names where to try it:'),
+    ],
+    'skills/missing-links-pages/assets/kit/house-kit/SEND.md': [
+        ("lets every card be heard in a Claude voice (kit/storyboard/voice.js; the author 09:19Z \"At least I should be able to hear the things in voice\")",
+         "lets every card be heard in a Claude voice (the author 09:19Z \"At least I should be able to hear the things in voice\")"),
+        ("4. **Post-publish check.** `Artifact read` the URL (no path), copy the JSON inside `<artifact-stored-declaration>`, then run\n   `node /mnt/project-files/kit/house-kit/send-check.js <file> '<that JSON>'`. PASS is required before the author is told about the page.",
+         "4. **Post-publish check.** `Artifact read` the URL (no path), copy the JSON inside `<artifact-stored-declaration>`, and\n   check it against the capabilities the page needs; in the marketplace edition the kit's send-check does this automatically. PASS is required before the author is told about the page."),
+        ("Paste kit/house-kit/screen-note.js inline after atlas-ring.js and call `ScreenNote.init()` once. It puts a small \"\u270e Note\" button on every screen:",
+         "Every screen carries a small \"\u270e Note\" button:"),
+        ("Since 4 Dec 01:10Z the storyboard template (kit/storyboard/template.html) carries it already, as an inline button at the foot of each screen (never floating); check.js leaves its words out of the 45-word count.",
+         "The button sits inline at the foot of each screen (never floating); its words stay out of the 45-word count."),
+        ("1. Storyboards (build.js): in content.js set `trigger: null, classic: true`. The build writes `AtlasRing.config({label:'<title>',trigger:null,classic:true});` and the template's closing button already passes `close:true`.",
+         "1. Storyboards: declare it classic in the page's own wiring, `AtlasRing.config({label:'<title>',trigger:null,classic:true});`, with the closing button passing `close:true`."),
+        ("2. Hand-built pages: paste atlas-ring v2 (kit/atlas-ring/atlas-ring.js) and write",
+         "2. Hand-built pages: wire atlas-ring v2 and write"),
+    ],
+    'skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md': [
+        ("A storyboard starts from `kit/storyboard/template.html`, which `kit/storyboard/build.js` fills from one content file. The template's own cards are a fictional sample: a build replaces the title, the header name, SLIDES, the plain-text article, the atlas-ring label and the trigger.\n",
+         "A storyboard is built from the design system's components on the patterns below. Its cards are a sample: replace the title, the header name, the slides, the plain-text article and the send wiring.\n"),
+        ("The template carries it. check.js G0 fails any page without it.",
+         "Put it on every page you build; the kit's check fails a page without it."),
+        ("Drawn by `KindBand` in `card-kinds.js`.",
+         "Drawn by `KindBand`, the page's own code drawn to this pattern."),
+    ],
+    'skills/missing-links-pages/assets/kit/house-kit/DECISION-CARD.md': [
+        ('decision-slide.css, the decide-by-storyboard pattern',
+         'the decision-slide and decide-by-storyboard patterns'),
+    ],
+    'skills/missing-links-pages/assets/kit/house-kit/polish-rubric.md': [
+        ("Run: `node check.js <page.html> steps` (free page: walks every step) or `node check.js <page.html> deck` (storyboard: every slide). PASS is required before republish.",
+         "In the marketplace edition the kit's check runs these gates; a page built here is checked against them by eye. PASS is required before republish."),
+    ],
     'README.md': [
         ('- `scripts/bayes.py` is the hardened version:',
          '- `references/bayes.md` holds the hardened version, as code to save as `bayes.py`:'),
         ('- **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n',
          '- **Hooks**: none in this edition. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n'),
-        ('`tests/regression.py` runs the 18 acceptance tests on the probability code.',
-         'The 18 acceptance tests on the probability code (`references/bayes.md`) run in the marketplace edition.'),
+        ('`tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 37 listing tests.',
+         'The 39 acceptance tests on the probability code (`references/bayes.md`) and the 37 listing tests run in the marketplace edition.'),
         ('## What\'s included: connectors, skills, commands, hooks', '## What\'s included: connectors, skills, commands'),
         ('  - **Exa Decisions** (optional): typed probabilities from web evidence, used as one source among others. It needs an Exa sign-in.',
          '  - **Exa** (optional): typed probabilities from web evidence, used as one source among others. This edition does not carry it: add Exa\'s own connector from Claude\'s connector directory.'),
@@ -158,6 +253,9 @@ def build(dest):
             if old not in text:
                 raise SystemExit(f'build-directory: expected text not found in {rel}: {old[:70]}...')
             text = text.replace(old, new)
+        if rel in CODE_NAME_FILES:
+            for old, new in CODE_NAMES:
+                text = old.sub(new, text)
         if rel == 'README.md':
             text = re.sub(r'^(# [^\n]*\n\n)', lambda m: m.group(1) + EDITION_NOTE, text, count=1)
         if p.name in ('SKILL.md',) or rel.startswith('commands/'):

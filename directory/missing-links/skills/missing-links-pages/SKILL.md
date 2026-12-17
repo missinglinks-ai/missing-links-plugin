@@ -11,7 +11,7 @@ A published page belongs to the account that published it, so pages never travel
 
 ## What is here
 
-- `assets/kit/`: the page kit's rules. `house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet; `storyboard/pages.json` starts empty and fills with this person's own pages. The kit's build code is in the marketplace edition only (see the README).
+- `assets/kit/`: the page kit's rules. `kit/house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet; `storyboard/pages.json` starts empty and fills with this person's own pages. The kit's build code is in the marketplace edition only (see the README).
 - `assets/design-system/`: the Missing Links design system (tokens, components, the card kinds and the guides: cards, the person, the Lattice, the buttons, start here).
 
 ## How to build a page

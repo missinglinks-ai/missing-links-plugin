@@ -6,7 +6,7 @@
 //  G10 a LEARN/USE/DONE/FYI card asks Yes / Change
 //  G14 a floating note covers a button   G15 an arrowhead points backwards   G16 a label tight against a line (3 Dec 10:05Z)
 //  G7 svg text spills out of / cramped in its own shape   G8 svg label under 8.5px tall (approved exemplars sit at 9-10)   G9 label not drawn in with its strokes
-const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const os=require('os');
+const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');
 const [file,mode='steps',W='390']=process.argv.slice(2);
 const INPAGE=()=>{
   const out=[];const R=e=>e.getBoundingClientRect();
@@ -112,17 +112,21 @@ const INPAGE=()=>{
     if(!/AtlasPlace\.init\(\{[\s\S]{0,400}?news\s*:/.test(html))g0.push('AtlasPlace.init has no news: say what is new on this update ({id,ver,say}) or write news:null when nothing is new');}
   // G0 Send wiring (the author 3 Dec 03:15Z: "I can't send messages from within the artefact... I say it once and then now I have to say it over and over again"). A page with taps must ring its own thread.
   if(/AtlasRing|data-v="yes"|bigbtn/.test(html)){
-    // the real config call, not a usage example inside a /* */ comment (the full atlas-ring.js header carries examples)
-    const m=html.replace(/\/\*[\s\S]*?\*\//g,'').match(/AtlasRing\.config\(\{[^}]*\}\)/);const cfg=m?m[0]:'';
+    // the real config calls, not usage examples inside a /* */ comment (the full atlas-ring.js header carries examples): every call in the page can wire the send, and every trigger id inside each
+    const src=html.replace(/\/\*[\s\S]*?\*\//g,'');const cfg=[...src.matchAll(/AtlasRing\.config\(\{[^}]*\}\)/g)].map(m=>m[0]).join('\n');
     const hasTrig=/trigger\s*:\s*'trig_[A-Za-z0-9]+'/.test(cfg),isClassic=/classic\s*:\s*true\b/.test(cfg);
+    // every trigger id that ever appeared in this kit's own files (check.js and kit/storyboard/template.html, over the repository's history), held as the first 16 hex characters of their SHA-256: that prefix is enough to tell these ids from any other, and it keeps the line under the data floor's key pattern; no page may ring one
+    const REFUSED=['a97fa2b38f6f04c7','d5d2271b3b90eb39'];
+    const wrongThread=[...cfg.matchAll(/trigger\s*:\s*'(trig_[A-Za-z0-9]+)'/g)].some(m=>REFUSED.includes(crypto.createHash('sha256').update(m[1]).digest('hex').slice(0,16)));
     // classic mode (4 Dec 2026, SEND.md): a classic claude.ai project has no scheduled task; the ring keeps every tap and sends one comment at the closing tap
     if(!/AtlasRing\.send|window\.AtlasRing/.test(html))g0.push('no atlas-ring: taps cannot reach Claude (paste kit/atlas-ring/atlas-ring.js)');
     else if(hasTrig&&isClassic)g0.push('Send wired two ways: AtlasRing.config has both a trigger id and classic:true. Pick one: trigger:\'trig_...\' in a session project, or classic:true (no trigger) in a classic claude.ai project. See kit/house-kit/SEND.md');
     else if(!hasTrig&&!isClassic)g0.push('Send not wired: AtlasRing.config has neither a trigger id nor classic:true. Session project: make your own poke-only scheduled task (create_trigger, bound to your session) and set trigger:\'trig_...\'. Classic claude.ai project (no scheduled tasks): set classic:true and pass close:true on the closing tap. See kit/house-kit/SEND.md');
     else if(isClassic&&!/cfg\.classic/.test(html))g0.push('classic:true is set but the pasted atlas-ring is v1, which ignores it and sends every tap: paste atlas-ring v2 (kit/atlas-ring/atlas-ring.js)');
+    else if(wrongThread)g0.push('Send rings the wrong thread: trigger is one this kit\'s own files have used (an audit thread). Make your own scheduled task. See kit/house-kit/SEND.md');
     if(!/fire_trigger/.test(html))g0.push('Send not wired: no fire_trigger call in the page');
   }
-  if(g0.length&&!process.env.SKIP_G0){console.log('G0 not built from the house kit\n  '+g0.join('\n  '));console.log('FAIL: G0');process.exit(1)}const tmp=path.join(os.tmpdir(),'polish-'+path.basename(file));
+  if(g0.length&&!process.env.SKIP_G0){console.log('G0 not built from the house kit\n  '+g0.join('\n  '));console.log('FAIL: G0');process.exit(1)}const {chromium}=require('playwright');/* loaded here, after G0, so the kit gate runs wherever Node runs */const tmp=path.join(os.tmpdir(),'polish-'+path.basename(file));
   fs.writeFileSync(tmp,'<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>'+html+'</body></html>');
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:+W,height:800},reducedMotion:'reduce'});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));

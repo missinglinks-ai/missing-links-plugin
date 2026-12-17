@@ -388,43 +388,180 @@ class ReleaseBoundaries(unittest.TestCase):
             for path, expected in facts["files_sha256"].items():
                 self.assertEqual(hashlib.sha256((edition / path).read_bytes()).hexdigest(), expected, path)
 
+    def test_the_publish_capability_set_is_the_same_wherever_it_is_written(self):
+        """START-PACK step 3 and SEND.md step 3 carry one capability set in each edition, so voice (tts) and
+        screenshot (assets) attachments keep their declared capabilities wherever the builder reads the set."""
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            where = "/".join(edition.parts[-2:])
+            kit = edition / "skills/missing-links-pages/assets/kit"
+            pack = re.search(r"Publish with capabilities `([^`]*)`", (kit / "START-PACK.md").read_text(encoding="utf-8"))
+            self.assertIsNotNone(pack, "START-PACK names no capability set in %s" % where)
+            send = (kit / "house-kit/SEND.md").read_text(encoding="utf-8").split("```json", 1)
+            self.assertTrue(len(send) > 1, "SEND.md names no capability set in %s" % where)
+            self.assertEqual(json.loads(pack.group(1)), json.loads(send[1].split("```", 1)[0].strip()),
+                             "START-PACK and SEND.md disagree on the publish capability set in %s" % where)
+
+    def test_the_declared_made_date_is_the_readme_release_date(self):
+        """declared.json's made date is the day the README's changelog heading gives for the version, so a
+        manifest cannot move a version's creation date backwards."""
+        months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8,
+                  "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            where = "/".join(edition.parts[-2:])
+            declared = json.loads((edition / DECLARED.relative_to(PLUGIN)).read_text())
+            m = re.search(r"## What changed in %s \((\d{1,2}) ([A-Za-z]{3}) (\d{4})\)"
+                          % re.escape(declared["version"]), (edition / "README.md").read_text(encoding="utf-8"))
+            self.assertIsNotNone(m, "the README names no release date for %s in %s" % (declared["version"], where))
+            made = "%04d-%02d-%02d" % (int(m.group(3)), months[m.group(2).lower()], int(m.group(1)))
+            self.assertEqual(declared["made"], made,
+                             "declared.json dates %s %s, the README's changelog says %s"
+                             % (declared["version"], declared["made"], made))
+
+    def test_the_directory_step_2_lists_the_send_checks_in_words(self):
+        """The directory edition ships no build code, so its START-PACK step 2 keeps every send check
+        that the kit's check makes as a written list: the trigger is the person's own, made in this
+        chat with create_trigger and never copied from a sample, a template, an exemplar or another
+        page; not a trigger id and classic:true together; not neither outside classic mode; a
+        fire_trigger call; and the SEND.md capability set. SEND.md holds no hashes to compare a
+        trigger against, so the refusal rule stands in words. The edition ships no checker either, so
+        its pack gives no checker command."""
+        pack = (PLUGIN.parents[1] / "directory" / "missing-links" / "skills/missing-links-pages/assets/kit/START-PACK.md")
+        text = pack.read_text(encoding="utf-8")
+        step2 = next((line for line in text.splitlines()
+                      if line.startswith("2. **Check:**")), "")
+        self.assertTrue(step2, "the directory START-PACK has no step 2")
+        for phrase in ("trigger id", "create_trigger", "never copy", "classic:true", "classic mode",
+                       "fire_trigger", "capability set"):
+            self.assertIn(phrase, step2,
+                          "the directory START-PACK step 2 does not list the send check named by: %s" % phrase)
+        for command in ("node check.js", "SKIP_G0"):
+            self.assertNotIn(command, text,
+                             "the directory START-PACK gives a checker command (%s) for a checker it does not ship"
+                             % command)
+
+    def test_the_marketplace_exemplars_is_the_public_mains_copy(self):
+        """The marketplace edition's kit/house-kit/EXEMPLARS.md is byte-equal to the copy public main
+        carries at 50b7aa1 (pull 10, merged by the owner on 16 Dec 2026), the approved wording this
+        release carries into develop. Its sha256 is recorded in declared.json, the one file the gate's
+        key scan exempts for sha256 fingerprints, so no hash is written out in a test line; the test
+        reads the pin from there and holds the file to it."""
+        import hashlib
+        where = "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md"
+        recorded = json.loads(DECLARED.read_text(encoding="utf-8"))["public_copies"]["files_sha256"]
+        self.assertIn(where, recorded, "declared.json records no sha256 for the public main copy")
+        self.assertEqual(recorded[where], hashlib.sha256((PLUGIN / where).read_bytes()).hexdigest(),
+                         "the marketplace EXEMPLARS.md is not byte-equal to public main 50b7aa1's copy")
+
+    def test_only_matters_slides_hide_our_pick(self):
+        """START-PACK item 18 follows DECISION-CARD v1.8 (the author's ruling, "For a low-stakes thing
+        I think "recommended" is okay") in both editions: only slides marked matters:true hide "our
+        pick" until the tap; a DECIDE card without it shows the pick openly."""
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            where = "/".join(edition.parts[-2:])
+            pack = (edition / "skills/missing-links-pages/assets/kit/START-PACK.md").read_text(encoding="utf-8")
+            self.assertIn("Only slides marked `matters:true` hide", pack,
+                          "START-PACK item 18 does not follow DECISION-CARD v1.8 in %s" % where)
+            self.assertNotIn("DECIDE cards (and any slide with `matters:true`)", pack,
+                             "START-PACK item 18 still hides the pick on every DECIDE card in %s" % where)
+
 
 class NoPrivateDataInThePackage(unittest.TestCase):
     """Both editions are public. Pages, scheduled tasks and answers of the people who built the kit stay out of them."""
 
     PUBLIC_START_PAGE = "skills/missing-links-pages/assets/design-system/assets/StartHere/start-here.json"
-    UPDATE_URL = "https://claude.ai/artifact/RTK5bMPY3Lr4cnLXLHkE1t"
+    UPDATE_URL = "https://claude.ai/artifact/RTK5bMPY3Lr4cnLXLHkE1t"  # listing-scan: sample
     PRIVATE_REFERENCES = {
-        "link to a published page": re.compile(r"claude\.ai/artifact/(?=[A-Za-z]*[0-9])[A-Za-z0-9]{12,}"),
+        "link to a published page": re.compile(r"claude\.ai/artifact/[A-Za-z0-9]{12,}"),
         "link to a Claude session": re.compile(r"claude\.ai/(?:code/session_|chat/|share/)[A-Za-z0-9-]{8,}"),
         "fixed scheduled task": re.compile(r"trig_[A-Za-z0-9]{8,}"),
-        "message to a fixed chat": re.compile(r"a2a_send"),
+        "message to a fixed chat": re.compile(r"a2a_send"),  # listing-scan: sample
     }
     DATED_RECORD = re.compile(r"\b\d{1,2}:\d{2}|\b(?:19|20)\d{2}\b|\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b")
+    SAMPLE_MARK = "# listing-scan: sample"
 
     def private_references(self, text, rel=None):
         if rel == self.PUBLIC_START_PAGE:
             text = re.sub(re.escape(self.UPDATE_URL) + r"(?![A-Za-z0-9_-])", "", text, count=1)
         return sorted(kind for kind, pattern in self.PRIVATE_REFERENCES.items() if pattern.search(text))
 
+    def private_lines(self, text):
+        """(line number, problem) for every private reference on an unmarked line of the text, and for
+        every line marked `# listing-scan: sample` that is not the scan's own pattern or a built-up
+        sample string: this is how the scan reads its own file, which is a shipped file like any other.
+        A marked line may hold only the scan's own machinery - a private reference inside a
+        re.compile(...) pattern source, or the UPDATE_URL constant the scan allows - and must hold one
+        of those or a string built up from pieces, so a marker cannot shield anything else."""
+        found = []
+        for n, line in enumerate(text.splitlines(), 1):
+            at = line.find(self.SAMPLE_MARK)
+            if at < 0 or line[at + len(self.SAMPLE_MARK):].strip():
+                found += [(n, kind) for kind, pattern in self.PRIVATE_REFERENCES.items() if pattern.search(line)]
+                continue
+            found += self.marked_line_problems(n, line[:at])
+        return found
+
+    def marked_line_problems(self, n, body):
+        """What the scan rejects in a line marked as its own: a private reference that is not inside a
+        re.compile(...) pattern source and is not the UPDATE_URL constant, or a marked line holding no
+        pattern and no sample built up from string pieces."""
+        hits = [(kind, m) for kind, pattern in self.PRIVATE_REFERENCES.items() for m in pattern.finditer(body)]
+        problems = []
+        if not hits and not re.search(r'"\s*[+*]', body):
+            problems.append((n, "marked as the scan's own but holds no pattern and no built-up sample string"))
+        for kind, m in hits:
+            if self.UPDATE_URL.endswith(m.group(0)):
+                continue
+            at = body.rfind("re.compile(", 0, m.start())
+            end = body.find(")", at + len("re.compile(")) if at >= 0 else -1
+            if at < 0 or (end >= 0 and m.end() > end):
+                problems.append((n, "marked as the scan's own but holds %s: %s" % (kind, m.group(0))))
+        return problems
+
     def test_no_file_points_at_a_private_page_task_or_chat(self):
         found = []
         for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
             for path in sorted(edition.rglob("*")):
                 rel = path.relative_to(edition).as_posix()
-                if not path.is_file() or path.suffix in (".png", ".pyc") or rel == "tests/test_listing.py":
+                if not path.is_file() or path.suffix in (".png", ".pyc"):
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if rel == "tests/test_listing.py":
+                    found += ["%s:%s" % (path.relative_to(PLUGIN.parents[1]), problem)
+                              for problem in self.private_lines(text)]
                     continue
                 found += ["%s: %s" % (path.relative_to(PLUGIN.parents[1]), kind)
-                          for kind in self.private_references(path.read_text(encoding="utf-8"), rel)]
+                          for kind in self.private_references(text, rel)]
         self.assertEqual(found, [])
+
+    def test_the_scan_of_this_file_fails_on_an_unmarked_planted_line(self):
+        """The scan reads this file like any other shipped file: a private page link and a fixed
+        trigger planted on an unmarked line of a copy fail it, so the scan's own file is not the one
+        place a private reference can hide."""
+        text = (PLUGIN / "tests/test_listing.py").read_text(encoding="utf-8")
+        planted = "planted = %r\n" % (self.UPDATE_URL + " https://claude.ai/artifact/" + "Ab3" * 7
+                                      + " trigger:'trig_" + "Ab3" * 7 + "'")
+        problems = [problem for _, problem in self.private_lines(text + "\n" + planted)]
+        self.assertIn("link to a published page", problems)
+        self.assertIn("fixed scheduled task", problems)
+
+    def test_a_marker_shields_only_the_scans_own_lines(self):
+        """A `# listing-scan: sample` marker cannot shield anything else: a marked line holding a
+        complete private reference fails, and so does a marked line that holds no pattern and no
+        sample built up from pieces."""
+        link = "x = %r" % (self.UPDATE_URL + " https://claude.ai/artifact/" + "Ab3" * 7)
+        text = "%s  %s\nx = 1  %s\n" % (link, self.SAMPLE_MARK, self.SAMPLE_MARK)
+        problems = [problem for _, problem in self.private_lines(text)]
+        self.assertTrue(any("link to a published page" in problem for problem in problems), problems)
+        self.assertTrue(any("no pattern" in problem for problem in problems), problems)
 
     def test_only_the_update_link_is_allowed_on_the_start_page(self):
         text = self.UPDATE_URL + " https://claude.ai/artifact/" + "Ab3" * 7
         self.assertEqual(self.private_references(text, self.PUBLIC_START_PAGE), ["link to a published page"])
 
     def test_the_reference_patterns_tell_real_ids_from_placeholders(self):
-        for text in ["https://claude.ai/artifact/" + "Ab3" * 7, "claude.ai/code/session_" + "Ab3" * 7,
-                     "trigger:'trig_" + "Ab3" * 7 + "'", "a2a_send to a chat"]:
+        for text in ["https://claude.ai/artifact/" + "Ab3" * 7, "https://claude.ai/artifact/" + "Abc" * 7,
+                     "claude.ai/code/session_" + "Ab3" * 7, "trigger:'trig_" + "Ab3" * 7 + "'",
+                     "a2a_" + "send to a chat"]:
             self.assertEqual(len(self.private_references(text)), 1, text)
         for text in ["https://claude.ai/artifact/REPLACE#the-passage", "https://claude.ai/artifact/...",
                      "trigger:'trig_...'", "trigger:'trig_<yours>'"]:
@@ -448,8 +585,361 @@ class NoPrivateDataInThePackage(unittest.TestCase):
         for part in ("title", "article", "send", "slides", "place"):
             self.assertIn("sample", sample[part].lower(), "the template's %s is not labelled as a sample" % part)
         self.assertIn("trigger:null", sample["send"])
-        dated = {part: self.DATED_RECORD.findall(text) for part, text in sample.items() if self.DATED_RECORD.search(text)}
-        self.assertEqual(dated, {}, "dates in the template's sample come from a real page: %s" % dated)
+        dated = self.DATED_RECORD.findall(template)
+        self.assertEqual(dated, [], "a dated record anywhere in the template, comments included, comes from a real page: %s" % dated[:5])
+
+    def test_the_template_sample_keeps_its_review_rounds(self):
+        """The template's fictional sample stores and sends its taps at round 4 and its one declared answer at
+        round 2; those numbers are part of the sample's own record, so changing them changes what a built page
+        stores and sends, and is not part of refreshing the shell."""
+        template = (PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/template.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"round:(\d+)", template), ["4", "4", "2", "4", "4"],
+                         "the template's sample review data changed its rounds: taps at round 4, the declared "
+                         "answer at round 2")
+
+
+class KitFilesNamedInText(unittest.TestCase):
+    """A kit path written as `kit/<path>` names a file under skills/missing-links-pages/assets, and a text file of an
+    edition may only name files that edition ships. Text files are the types the directory edition carries
+    (Markdown, text, JSON, YAML); the kit's own code names its files relative to the kit root instead. A bare
+    file name - a word ending in .js, .html, .css, .md, .json or .py, not part of a longer path - is held to
+    the same rule, with the shipped Python files scanned too: the directory edition ships no code, so its rules
+    name a code file in words, not by its name."""
+
+    KIT_PATH = re.compile(r"kit/[A-Za-z0-9_./-]+")
+    BARE_NAME = re.compile(r"(?<![A-Za-z0-9_.\-/])([A-Za-z0-9_.\-]+\.(?:js|html|css|md|json|py))(?![A-Za-z0-9_.\-])")
+    # File names a shipped file may write although the edition does not carry the file, because somebody
+    # on the person's side creates it: their own record, files of their own project, the working files a
+    # page's builder and the kit's helpers write, and files that were never this plugin's to ship. Each
+    # entry says who creates the name; anything else a file names must be shipped in that edition.
+    CREATED = {
+        "manifest.json": "the person's own record, kept where they chose",
+        "register.md": "the person's own record, kept where they chose",
+        "sources.md": "the person's own record, kept where they chose",
+        "me.md": "the person's own record, kept where they chose",
+        "voices.md": "the person's own record, kept where they chose",
+        "coming.md": "the person's own record, kept where they chose",
+        "look.md": "the person's own record, kept where they chose",
+        "watch.md": "the person's own record, kept where they chose",
+        "seed.md": "the person's own record, kept where they chose",
+        "taps.json": "the person's own record, kept where they chose",
+        "links.json": "the person's own record, kept where they chose",
+        "tuning-log.md": "the person's own record, kept where they chose",
+        ".receipt.json": "the person's own record, kept where they chose",
+        ".follow-up.md": "the person's own record, kept where they chose",
+        "run-YYYY-MM-DD.json": "the radar run record, in the person's own storage",
+        "2026-12-DD-HHMM.md": "the person's own log part, read into the builder's scratch folder",
+        "AGENTS.md": "a file of the person's own project",
+        "CLAUDE.md": "a file of the person's own project",
+        "FILING-RULES.md": "a file of the person's own project",
+        "content.js": "the working file a page's builder writes",
+        "out.html": "the page a page's builder builds",
+        "page.html": "the page being built or checked",
+        "c.js": "the working file the kit's refresh check writes",
+        "rt.html": "the page the kit's refresh check builds",
+        "sample.html": "the sample page the kit's check runs on",
+        "bayes-candidate.py": "the candidate a probability change is checked with",
+        "slides.raw.js": "the working file the kit's content helper writes",
+        "article.raw.html": "the working file the kit's content helper writes",
+        "bayes.py": "saved by the person from the directory edition's bayes reference",
+        "atlas_bayes.py": "the author's own Lattice file, never shipped",
+        "project_start.py": "the design system's own start-here script, not carried by this plugin",
+        "bands.css": "the design system's own stylesheet part, not carried by this plugin",
+        "components.css": "the design system's own source file, not carried by this plugin",
+        "colors_and_type.css": "the design system's own source file, not carried by this plugin",
+    }
+    EXEMPLARS_MD = "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md"
+    EXEMPLARS_MAP = "Where another kit file names `exemplars/<name>.html`, use the pattern with that name here."
+
+    def test_every_kit_path_a_text_file_names_is_shipped_in_that_edition(self):
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            assets = edition / "skills/missing-links-pages/assets"
+            missing = []
+            for path in sorted(edition.rglob("*")):
+                if not path.is_file() or path.suffix not in (".md", ".txt", ".json", ".yaml", ".yml"):
+                    continue
+                text = path.read_text(encoding="utf-8")
+                for match in self.KIT_PATH.finditer(text):
+                    named = match.group(0).rstrip("./")
+                    if named and not (assets / named).exists():
+                        missing.append("%s: %s" % (path.relative_to(edition), match.group(0)))
+            self.assertEqual(missing, [], "kit paths named in text files but not shipped in %s: %s"
+                             % ("/".join(edition.parts[-2:]), missing))
+
+    def test_every_bare_file_name_a_text_file_names_is_shipped_in_that_edition(self):
+        """A bare file name a text file (or a shipped Python file) names must be a file that edition
+        ships, or a name somebody on the person's side creates (CREATED, each with its reason). The
+        directory edition ships no code, so this is what keeps its rules to naming code files in
+        words: a kit code file's bare name fails the test in that edition."""
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            where = "/".join(edition.parts[-2:])
+            shipped = {p.name for p in edition.rglob("*") if p.is_file()}
+            missing = []
+            for path in sorted(edition.rglob("*")):
+                if not path.is_file() or path.suffix not in (".md", ".txt", ".json", ".yaml", ".yml", ".py"):
+                    continue
+                text = path.read_text(encoding="utf-8")
+                for name in self.BARE_NAME.findall(text):
+                    if name not in shipped and name not in self.CREATED:
+                        missing.append("%s: %s" % (path.relative_to(edition), name))
+            self.assertEqual(missing, [], "file names written in %s that the edition does not ship and nobody on "
+                                           "the person's side creates: %s" % (where, missing))
+
+    def test_no_shipped_text_file_names_a_path_under_exemplars(self):
+        """The exemplar pages ship in neither edition, so no shipped text file may name a path under exemplars/;
+        EXEMPLARS.md's one mapping sentence, which points a kit file at the pattern that replaced its page, is
+        the exception."""
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            found = []
+            for path in sorted(edition.rglob("*")):
+                rel = path.relative_to(edition).as_posix()
+                if not path.is_file() or path.suffix in (".png", ".pyc") or rel == "tests/test_listing.py":
+                    continue
+                text = path.read_text(encoding="utf-8")
+                count = text.count("exemplars/")
+                if not count:
+                    continue
+                if rel == self.EXEMPLARS_MD and count == 1 and self.EXEMPLARS_MAP in text:
+                    continue
+                found.append("%s: %d" % (path.relative_to(PLUGIN.parents[1]), count))
+            self.assertEqual(found, [], "shipped files that name a path under exemplars/ (the pages are not "
+                                         "shipped; EXEMPLARS.md's one mapping sentence is the exception): %s" % found)
+
+
+class KitNodeChecks(unittest.TestCase):
+    """The kit's own check.js runs its built-from-the-kit gate (G0) under plain Node, so the wrong-thread refusal
+    can be tested here without a browser. check.js carries the trigger ids it refuses only as the first 16 hex
+    characters of their SHA-256 values; the ids themselves survive only in the repository's history (older
+    versions of check.js and of the storyboard template spelled them out), so the tests recover them from there
+    at run time and no shipped file carries their characters. The history check skips only where the checkout
+    itself cannot be read (git cannot run, the checkout is not a git repository, or it is a shallow clone; the
+    reason says which). Where the repository's full history is present, a hash with no id behind it, an id whose
+    hash check.js no longer refuses, or a git log that errors or times out, fails the tests instead of skipping
+    them, so the release check cannot pass with the protection broken."""
+
+    CHECK = PLUGIN / "skills/missing-links-pages/assets/kit/house-kit/check.js"
+    TEMPLATE = PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/template.html"
+    TRIG_ID = re.compile(r"trig_[A-Za-z0-9]+")
+    REFUSED = re.compile(r"const REFUSED=\[([^\]]*)\]")
+
+    def history(self, root=None, log_command=None, timeout=60):
+        """(ids, why): every trigger id the kit's own files carried over the repository's history, and the
+        reason this checkout cannot read them. The ids come out of the patches of every commit that
+        touched check.js or the storyboard template, so a version that spelled an id out and the change
+        that removed it both name it. It skips only where the checkout itself cannot be read: git
+        cannot run (so it is not a readable git repository), the checkout is not a git repository, or
+        it is a shallow clone; the reason says which. In a readable checkout, a git log that fails or
+        times out fails the test with the command and its error rather than skipping it."""
+        import subprocess
+        root = root or PLUGIN.parents[1]
+        try:
+            inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"],
+                                    capture_output=True, text=True, timeout=60)
+            if inside.returncode != 0 or inside.stdout.strip() != "true":
+                return set(), "the checkout is not a git repository"
+            shallow = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-shallow-repository"],
+                                     capture_output=True, text=True, timeout=60)
+            if shallow.returncode != 0 or shallow.stdout.strip() == "true":
+                return set(), "the checkout is a shallow clone"
+        except (OSError, subprocess.SubprocessError):
+            return set(), "git cannot run, so the checkout is not a readable git repository"
+        command = log_command or ["git", "-C", str(root), "log", "--all", "-p", "--format=", "--",
+                                  self.CHECK.relative_to(root).as_posix(),
+                                  self.TEMPLATE.relative_to(root).as_posix()]
+        try:
+            log = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            self.fail("the kit's own file history could not be read: %s timed out or could not run after %ss: %s"
+                      % (command, timeout, e))
+        if log.returncode != 0:
+            self.fail("the kit's own file history could not be read: %s failed with %d: %s"
+                      % (command, log.returncode, (log.stderr or log.stdout).strip()))
+        return set(self.TRIG_ID.findall(log.stdout)), None
+
+    def refused_hashes(self, check=None):
+        """The 16-hex SHA-256 prefixes check.js (or a copy of it) refuses, read from its REFUSED set."""
+        m = self.REFUSED.search((check or self.CHECK).read_text(encoding="utf-8"))
+        self.assertIsNotNone(m, "check.js no longer refuses trigger ids as a set of SHA-256 prefixes")
+        return set(re.findall(r"[0-9a-f]{16}", m.group(1)))
+
+    def assert_refused_matches_history(self, check=None):
+        """check.js (or a copy) refuses exactly the trigger ids the kit's own files ever carried: no
+        prefix without an id behind it, and no id left unrefused. It skips only where the history
+        itself is out of reach."""
+        import hashlib
+        ids, why = self.history()
+        if why:
+            self.skipTest("%s, so the ids check.js must refuse cannot be read here" % why)
+        hashes = self.refused_hashes(check)
+        of_ids = {hashlib.sha256(i.encode()).hexdigest()[:16] for i in ids}
+        self.assertEqual(hashes - of_ids, set(),
+                         "refused prefixes that no id in the repository's history produces: check.js refuses a "
+                         "hash nobody can check against a real id")
+        self.assertEqual(of_ids - hashes, set(),
+                         "ids in the repository's history whose hash prefix check.js does not refuse: a page "
+                         "copied from an old kit file could still ring one")
+
+    def ids_or_skip(self):
+        """The trigger ids from the kit's own history, or a skip naming why they cannot be read here."""
+        ids, why = self.history()
+        if why:
+            self.skipTest("%s, so the wrong-thread ids cannot be planted here" % why)
+        self.assertTrue(ids, "the repository's history names no trigger id for the kit's own files")
+        return ids
+
+    def run_check(self, trigger, title="Sample page", configs=None):
+        """Runs the kit's check on a sample page wired with the given trigger, or with the given
+        AtlasRing.config call texts (one per line, so a page can wire its ring more than once)."""
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        wiring = configs if configs is not None else ["AtlasRing.config({label:'sample', trigger:'%s'});" % trigger]
+        page = ("<title>%s</title>\n<script>\nwindow.AtlasRing={send:function(){}};\n%s\n"
+                "function fire_trigger(){}\n</script>" % (title, "\n".join(wiring)))
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "sample.html"
+            sample.write_text(page, encoding="utf-8")
+            return subprocess.run(["node", str(self.CHECK), str(sample), "deck"],
+                                  capture_output=True, text=True, timeout=60)
+
+    def test_check_js_refuses_every_id_the_kit_ever_carried(self):
+        ids = self.ids_or_skip()
+        for i, trigger in enumerate(sorted(ids), 1):
+            result = self.run_check(trigger)
+            self.assertIn("Send rings the wrong thread", result.stdout,
+                          "a trigger id from the kit's own history, number %d of %d, was not refused" % (i, len(ids)))
+            self.assertNotEqual(result.returncode, 0,
+                                "a trigger id from the kit's own history, number %d of %d, did not fail the check"
+                                % (i, len(ids)))
+
+    def test_check_js_refuses_a_refused_id_whatever_the_page_title(self):
+        """No page title exempts a page from the wrong-thread check: a page named like the ledger still fails."""
+        ids = self.ids_or_skip()
+        for i, trigger in enumerate(sorted(ids), 1):
+            result = self.run_check(trigger, title="The Day's Ledger")
+            self.assertIn("Send rings the wrong thread", result.stdout,
+                          "a refused id passed on a page titled The Day's Ledger (id number %d of %d)" % (i, len(ids)))
+            self.assertNotEqual(result.returncode, 0,
+                                "a refused id on a page titled The Day's Ledger (id number %d of %d) did not fail "
+                                "the check" % (i, len(ids)))
+
+    def test_check_js_leaves_a_fresh_trigger_id_alone(self):
+        ids = self.ids_or_skip()
+        base = sorted(ids)[-1]
+        fresh = base[:-1] + ("0" if base[-1] != "0" else "1")
+        while fresh in ids:
+            fresh += "0"
+        result = self.run_check(fresh)
+        self.assertNotIn("Send rings the wrong thread", result.stdout)
+
+    def test_check_js_refuses_a_refused_id_in_a_later_config_call(self):
+        """A page can rewire the ring with a later config call: a refused id in the second call fails
+        G0 even though the first call's id is clean (the check once read only the first matching
+        call, so a page whose later wiring routed taps to a refused thread passed)."""
+        ids = self.ids_or_skip()
+        refused = sorted(ids)[0]
+        result = self.run_check(None, configs=["AtlasRing.config({label:'first', trigger:'trig_ok'});",
+                                               "AtlasRing.config({label:'second', trigger:'%s'});" % refused])
+        self.assertIn("Send rings the wrong thread", result.stdout,
+                      "a refused id in the second config call was not refused")
+        self.assertNotEqual(result.returncode, 0,
+                            "a refused id in the second config call did not fail the check")
+
+    def test_check_js_refuses_a_refused_id_as_a_second_trigger_in_one_call(self):
+        """One config call can carry a second trigger (the later key is the one that wins when the
+        page runs): a refused id there fails G0 even though the call's first trigger is clean."""
+        ids = self.ids_or_skip()
+        refused = sorted(ids)[-1]
+        result = self.run_check(None, configs=["AtlasRing.config({label:'sample', trigger:'trig_ok', "
+                                               "trigger:'%s'});" % refused])
+        self.assertIn("Send rings the wrong thread", result.stdout,
+                      "a refused id as the second trigger in one call was not refused")
+        self.assertNotEqual(result.returncode, 0,
+                            "a refused id as the second trigger in one call did not fail the check")
+
+    def test_check_js_refuses_exactly_the_ids_the_kit_ever_carried(self):
+        self.assert_refused_matches_history()
+
+    def test_a_wrong_hash_fails_the_history_check_rather_than_skipping_it(self):
+        """A hash planted in check.js with no id behind it must fail the history check, not skip it: a skip here
+        once let the release check pass with the protection broken."""
+        import tempfile
+        self.ids_or_skip()
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "check.js"
+            one = sorted(self.refused_hashes())[0]
+            copy.write_text(self.CHECK.read_text(encoding="utf-8").replace(one, "0" * 16, 1), encoding="utf-8")
+            try:
+                self.assert_refused_matches_history(copy)
+            except unittest.SkipTest as skip:
+                self.fail("the history check skipped on a planted wrong hash instead of failing: %s" % skip)
+            except AssertionError:
+                pass
+            else:
+                self.fail("the history check passed with a hash that no id in the history produces")
+
+    def test_a_git_log_failure_fails_the_history_check_rather_than_skipping_it(self):
+        """In a readable checkout, a git log that errors or times out fails the history check with the
+        command and its error, not a skip: a skip there let the release check pass without verifying
+        the refused ids."""
+        with self.assertRaises(AssertionError) as wrong:
+            self.history(log_command=["git", "log", "--no-such-option"])
+        self.assertIn("--no-such-option", str(wrong.exception))
+        self.assertIn("failed with", str(wrong.exception))
+        with self.assertRaises(AssertionError) as slow:
+            self.history(log_command=["sleep", "3"], timeout=1)
+        self.assertIn("timed out", str(slow.exception))
+        self.assertIn("sleep", str(slow.exception))
+
+    def test_the_history_check_names_why_a_checkout_cannot_be_read(self):
+        """The skip names which of the three unreadable-checkout cases it is; a directory that is not
+        a git repository is one (git absent and a shallow clone are the other two)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as empty:
+            ids, why = self.history(root=Path(empty))
+        self.assertEqual(ids, set())
+        self.assertEqual(why, "the checkout is not a git repository")
+
+    def test_the_template_extract_build_fails_the_depth_gate_only(self):
+        """The storyboard README's refresh check for the template expects `extract` + `build` of it to fail the
+        depth gate only: extract succeeds, and the build stops at depth, not at provenance. The builder must
+        also still write a usable page: the same sample, cut to the two cards that carry no depth fields (the
+        FYI card and the closing card) and wired classic, builds a page that carries the house-kit marker and
+        passes check.js G0."""
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        build = self.TEMPLATE.parent / "build.js"
+        with tempfile.TemporaryDirectory() as tmp:
+            content, page = Path(tmp) / "c.js", Path(tmp) / "rt.html"
+            extract = subprocess.run(["node", str(build), "extract", str(self.TEMPLATE), str(content)],
+                                     capture_output=True, text=True, timeout=60)
+            self.assertEqual(extract.returncode, 0,
+                             "extract of the template failed: %s" % ((extract.stderr or extract.stdout)[-200:]))
+            built = subprocess.run(["node", str(build), "build", str(content), str(page)],
+                                   capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(built.returncode, 0,
+                                "the template's build passed, so its sample cards now carry the depth fields")
+            self.assertIn("BUILD FAIL (depth:", built.stdout)
+            self.assertNotIn("BUILD FAIL (one versioned page per topic)", built.stdout)
+            facts = json.loads(content.read_text(encoding="utf-8")[len("module.exports="):].rstrip(";\n"))
+            slides = facts["slides"]
+            where, dayone, signoff = (slides.index("{id:'where'"), slides.index("\n\n{id:'dayone'"),
+                                      slides.index("\n\n{id:'signoff'"))
+            facts["slides"] = ("\n" + slides[where:dayone].rstrip(",\n") + ",\n"
+                               + slides[signoff:].lstrip("\n"))
+            facts["classic"] = True
+            content.write_text("module.exports=" + json.dumps(facts, indent=1) + ";\n", encoding="utf-8")
+            usable = subprocess.run(["node", str(build), "build", str(content), str(page)],
+                                    capture_output=True, text=True, timeout=60)
+            self.assertTrue(page.exists(),
+                            "a depth-passing build wrote no page: %s" % ((usable.stderr or usable.stdout)[-200:]))
+            text = page.read_text(encoding="utf-8")
+            self.assertIn('<meta name="atlas-house-kit" content="v1">', text)
+            g0 = subprocess.run(["node", str(self.CHECK), str(page), "deck"],
+                                capture_output=True, text=True, timeout=60)
+            self.assertNotIn("G0 not built", g0.stdout + g0.stderr,
+                             "the built page does not pass check.js G0: %s" % ((g0.stdout or g0.stderr)[-200:]))
 
 
 if __name__ == "__main__":

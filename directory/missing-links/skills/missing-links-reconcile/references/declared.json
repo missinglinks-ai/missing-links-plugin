@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.2.10",
- "made": "2026-12-15",
+ "version": "0.2.12",
+ "made": "2026-12-16",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -326,6 +326,8 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retires the shared reports folder and the 0.2.8 wording of two schedules.",
  "changes": [
+  "0.2.12: carries the public privacy fixes; the release check runs the 37 listing tests",
+  "0.2.11: accept Exa answers rounded to four decimals (totals within 0.001 of one) instead of dropping them from the sealed guess",
   "0.2.10: retires the shared reports folder and the 0.2.8 wording of the morning check and radar (offered on a yes, files kept); reports carry nothing from the record; one procedure in the bisociation skill",
   "0.2.9: separate hosted storage from optional folders, review each outside request, keep feedback in chat and morning checks read-only",
   "0.2.8: helpers: Notion, Asana and HubSpot carried as optional connectors, Claude's own Gmail, Google Calendar, Google Drive and Microsoft 365 named; the gap skill offers one only when an open missing link needs it, and connects nothing without a yes",
@@ -339,12 +341,18 @@
   "0.2.0: Missing Links connector; four more skills; the reconcile skill and this declaration; three declared schedules; the page kit and the design system; acceptance tests; the start-here onboarding spelled out as steps (references/onboarding.md); first radar run before the first link; atlas-radar skill (from the gap-round thread); the daily morning check is a drift check; Atlas on the person's computer as a required, tested part with setup steps (atlas-setup.md)",
   "0.1.1: /setup fixed, Exa tool named, hardened Bayes core, pick and outcome sealed apart, start-of-session reminder"
  ],
+ "public_copies": {
+  "what": "Marketplace-edition files this plugin carries byte-equal from the public repository's main (github.com/missinglinks-ai/missing-links-plugin, merge 50b7aa1: pull 10, the owner's merge, 2026-12-16). Each sha256 below pins the marketplace edition's copy to that wording; the listing tests read the pin. The directory edition's own transformed copies are not pinned.",
+  "files_sha256": {
+   "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md": "d73240c10cd425eac72551359a7dfd66153f33e20786aecc419fa02d5578e199"
+  }
+ },
  "files_sha256": {
   ".claude-plugin/icon.png": "a4c5935b29b39c30247310957b486fa979c0bbdc86f6e20ff21d225f04275eb1",
-  ".claude-plugin/plugin.json": "d9f6f030755be6a822c7737bd9735bb841122860953a2fb6fb5686113db61877",
+  ".claude-plugin/plugin.json": "fd8b360361bbf6bbc113531d0ac6150fae53c2cb40288de7d32d3b854d69d9b8",
   ".mcp.json": "56dfc4a647e3a3989d53600ba33e16d9e7e817518c151c31665b3cdd9d188902",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "README.md": "bb767d2ea651c90c1adeb48f2b6a6361111eafb92c46d1560ead280fb341fee6",
+  "README.md": "077b60e73c75f3f4f7e78b8481f8ca73b81fbe8024d4870a0ef0b4b7a7b22d34",
   "commands/setup.md": "547c6e59a74b8a3bdfee991495405cc6dbd9a5c39ea29a548c7458b8db62f130",
   "skills/atlas-context-discovery/JIT-CONTEXT.md": "fc627f7e97353cb15f98b93ff30c1d07412422fb13d7eb2d06fb16e787e0f7c1",
   "skills/atlas-context-discovery/README.md": "a8866347d7594332885fc54624f9639fc118d50cd788368ed0deea5467bb7b16",
@@ -358,14 +366,14 @@
   "skills/missing-links/SKILL.md": "52154e937eda2832776f05ab31d0bddc03deda94daaf499c0615a120051a5076",
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
   "skills/missing-links/references/atlas-setup.md": "35fd1ed256701d393d16bcfac47eb7367938748a70d86d067858535cf38837c8",
-  "skills/missing-links/references/bayes.md": "b3d513659ddd311eca78905b6442ba7115010bbe267ee2ad488ac350acdb3340",
+  "skills/missing-links/references/bayes.md": "ab966621498749416cfcf80bfa7fcb62fad7a6f6c650e16e5bc20dd24b6328fe",
   "skills/missing-links/references/boot-pack-r5.md": "d99f08f0f33aef21682e1e3913d15fdb32eb21578b974244a3726f0e216e67d5",
   "skills/missing-links/references/onboarding.md": "ab25bd59c043714417c29c9dd8de6fe2a289227692e0cd94257b810f777cdace",
   "skills/missing-links/references/plain-words.md": "05d7f80ac8c5291e7d82a0f81843a1932f8713e957c78675b4081c5e0b57c1ea",
   "skills/missing-links/references/report.md": "40ea75778b0882248c49e51f2cc85f63682bb8d5ec79449bf063e46943153c3d",
   "skills/missing-links/references/setup.md": "ab514f009a21294d133094e566383e0972bb384c49381450cb8a722f0f2392c3",
   "skills/missing-links/references/words.md": "60125850cbe4b23754d7f85f843b2fa915233133d70ed940856a119fb6b25366",
-  "skills/missing-links-pages/SKILL.md": "e5116a832bdcade3ed8d1901d9ca974e297fc0a7ddaef5a8760d1ee0fec8f32d",
+  "skills/missing-links-pages/SKILL.md": "406d32acc4f69e34c113746ae983b7a14169791ce60a5a42abd01583ff7eadb1",
   "skills/missing-links-pages/assets/design-system/README.md": "6254ca40e283aab48827139fbc4a3f3fa46702c5d2bd1739e41b027ae27678a2",
   "skills/missing-links-pages/assets/design-system/assets/Logos/README.md": "cb32a876d3bd03d79b7c6b5c6e7026aefeb08aaa64e1a756b2741ee728b426ec",
   "skills/missing-links-pages/assets/design-system/assets/StartHere/README.md": "91194ac0d842540313fcfefdd39ac87c8c487fbbf054404e978c2ec6556d12da",
@@ -391,12 +399,12 @@
   "skills/missing-links-pages/assets/design-system/guides/4-the-buttons.md": "09d18045f82b82dfd13389016615034b99075fd380814a1f5687f28226271c80",
   "skills/missing-links-pages/assets/design-system/guides/5-start-here.md": "7b893dd8c51fb8b1bfdb218910208f1d718c02ab022fc39c6819f2c02fbc2191",
   "skills/missing-links-pages/assets/design-system/tokens.json": "045c3762422fa688a34f4f0501b047c25b15d05362a8de234ecb96bd95ade71a",
-  "skills/missing-links-pages/assets/kit/START-PACK.md": "2a8d2125f7aa030bdfa0bf2a398fa74e98e3472b4d045ba1936e6a912645edd3",
-  "skills/missing-links-pages/assets/kit/house-kit/DECISION-CARD.md": "489c83cacb10c6d925012a1191ebdde886e76c8e2b5dcdbc8926fc4b91de1682",
-  "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md": "d73240c10cd425eac72551359a7dfd66153f33e20786aecc419fa02d5578e199",
-  "skills/missing-links-pages/assets/kit/house-kit/ROUNDS.md": "e643519a58d19e1135ff95e73c596a9adc89a5aca02d701d91f38b6330054128",
-  "skills/missing-links-pages/assets/kit/house-kit/SEND.md": "92c9fc1207799cefe26cd3e726d730d0e51d96f16c317f7d2c63c0e28d610088",
-  "skills/missing-links-pages/assets/kit/house-kit/polish-rubric.md": "0e02b5d3a12a0b7f27cdc536dab5a5da0654b8309670a30dc23efe3f97800ebd",
+  "skills/missing-links-pages/assets/kit/START-PACK.md": "2b87ebd07ee804a302cc12b56ae20076f3c8d8e87a21e439603324a9c04ae96d",
+  "skills/missing-links-pages/assets/kit/house-kit/DECISION-CARD.md": "c7b26b2c3744f859348e745352df31e4042e2c7bce89ebe6fb1f5901405a4a08",
+  "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md": "3055676c79bb9f219654cca149e20225910e76718dfc94ab194b04d3c649e7d4",
+  "skills/missing-links-pages/assets/kit/house-kit/ROUNDS.md": "98eca4f5b9892ccee38bc5a59ea79e05fe24b6d1f1d9c7729da2da1d13c77554",
+  "skills/missing-links-pages/assets/kit/house-kit/SEND.md": "95254d6f4d5ea3c760d7e09dbf5e847bd4dfa112d671f293b6ac4ae79cf92d64",
+  "skills/missing-links-pages/assets/kit/house-kit/polish-rubric.md": "c79460dcbe552a372a25eed892a3793391dbb4118d51572621ad5a447e9c711e",
   "skills/missing-links-pages/assets/kit/storyboard/pages.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
   "skills/missing-links-reconcile/SKILL.md": "16aaadb6e2cbf6cec910e7718b0a300a2bea7e052806f75b175895309106f1bd"
  }

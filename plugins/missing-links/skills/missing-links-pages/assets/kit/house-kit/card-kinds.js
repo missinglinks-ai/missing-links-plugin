@@ -6,7 +6,7 @@
    (Drawn Decisions round 3, all on our pick A): every card carries a top band with its kind and mark, on every storyboard from the next one.
    DECIDE = red seal, the ONLY kind with the seal, band "DECIDE · YOUR BALL"; LEARN = teal bulb; USE = blue key; DONE = green tick; FYI = grey eye.
    Use: put KindBand('decide') as the first child of each slide's content; slide objects carry kind:'decide'|'learn'|'use'|'done'|'fyi'.
-   Needs part-colours.css (--c1 blue, --c3 teal, --c6 green) and the template's --seal, --ink2. Drawn reference: exemplars/card-kinds-storyboard.html (KM/KC). */
+   Needs part-colours.css (--c1 blue, --c3 teal, --c6 green) and the template's --seal, --ink2. Drawn reference: the card-kinds pattern in kit/house-kit/EXEMPLARS.md (KM/KC). */
 window.KindBand=(function(){
   var K={decide:['DECIDE · YOUR BALL','var(--seal)','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'],
     learn:['LEARN','var(--c3)','<circle cx="12" cy="10" r="6"/><path d="M9.5 16.5h5M10 20h4"/>'],

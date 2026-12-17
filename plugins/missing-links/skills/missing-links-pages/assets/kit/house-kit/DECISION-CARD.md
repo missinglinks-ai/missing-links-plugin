@@ -12,7 +12,7 @@ CURRENT: **v2.4**
 
 | Version | Approved | What it adds | Kit file |
 |---|---|---|---|
-| v1.0 | 05:20Z, his closing tap on Decide by storyboard (all six A) | His words, a coloured **Did you know?** box, one question line, drawn picture tiles A to C plus **D My own words**, closing button that tells the truth | decision-slide.css, exemplars/decide-by-storyboard.html, atlas-close |
+| v1.0 | 05:20Z, his closing tap on Decide by storyboard (all six A) | His words, a coloured **Did you know?** box, one question line, drawn picture tiles A to C plus **D My own words**, closing button that tells the truth | decision-slide.css, the decide-by-storyboard pattern (kit/house-kit/EXEMPLARS.md), atlas-close |
 | v1.1 | 05:39Z, card kinds round (all eight A) | A kind band on every card; only Decide has the seal: **DECIDE · YOUR BALL** | card-kinds.js `KindBand` |
 | v1.2 | 05:43Z, "Whatever this fix is, I want" | Blind pick on decisions that matter: he picks first, then sees our pick and why | blind-pick.js |
 | v1.3 | 06:37Z, "It can be comments, for example, rather than yes/no" | Only Decide cards ask. Learn, Use, Done and FYI close with **Got it** + **Add a comment**; only Decide counts toward approval | card-kinds.js `KindClose`, check.js G10 |

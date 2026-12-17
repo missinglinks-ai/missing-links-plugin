@@ -21,7 +21,7 @@ body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--text);overflo
 .dots{display:flex;gap:5px;flex:1;justify-content:center;min-width:0;flex-wrap:wrap}
 .dots button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:50%;background:var(--rule)}
 .dots button.y{background:var(--ok)}.dots button.c{background:var(--gold)}
-/* the card you are on is a red dot, bigger, never a clipped outline (the author 6 Dec 12:52: "the page you're on should be a different colour, like a red colour... right now it's like a bracket") */.dots{padding:3px 2px;align-items:center}.dots button[aria-current="true"],.bar .dots button[aria-current="true"]{outline:none;width:13px;height:13px;background:var(--seal)!important;box-shadow:none!important}
+/* the card you are on is a red dot, bigger, never a clipped outline */.dots{padding:3px 2px;align-items:center}.dots button[aria-current="true"],.bar .dots button[aria-current="true"]{outline:none;width:13px;height:13px;background:var(--seal)!important;box-shadow:none!important}
 .nav{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--rule);font-size:15px}
 .nav:focus-visible,.dots button:focus-visible,.tap button:focus-visible,.replay:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
 .deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
@@ -132,10 +132,7 @@ summary:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
 .gq{font:600 11px var(--text);padding:5px 9px;border-radius:999px;border:1px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;display:inline-block;margin:2px 0;cursor:pointer}
 .gq.done{background:var(--ok);border-color:var(--ok);color:var(--on-ink)}
 /* part-colours v1 (kit/house-kit/part-colours.css). Paste into the page <style> after the template's :root.
-   The author tapped A, 3 Dec 2026 04:20Z: "Colour on every page: keep the hand-drawn ink, add a colour per part".
-   His 02:59Z words: "I do kind of like the colours of this one. Our parchment thing can be a little bit dry".
-   Ink, parchment, seal stay. Each part (stage, lever, layer) gets one colour: stroke in the colour, fill at 13%.
-   Source: working/kit/projection/storyboard.html (Atlas Projection System v18). */
+   Ink, parchment, seal stay. Each part (stage, lever, layer) gets one colour: stroke in the colour, fill at 13%. */
 :root{--c0:#b9791b;--c1:#2f6fb5;--c2:#7b4bb3;--c3:#1f8a80;--c4:#cf6f22;--c5:#4b57c2;--c6:#3a8a46;--ce:#8a4f9e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c0:#e6b055;--c1:#79abe8;--c2:#b693e6;--c3:#5ccabe;--c4:#f0a05e;--c5:#949cf0;--c6:#86cf8f;--ce:#d39be3}}
 :root[data-theme="dark"]{--c0:#e6b055;--c1:#79abe8;--c2:#b693e6;--c3:#5ccabe;--c4:#f0a05e;--c5:#949cf0;--c6:#86cf8f;--ce:#d39be3}
@@ -143,7 +140,7 @@ summary:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
 .part{border:2px solid var(--pc,var(--ink));background:color-mix(in srgb,var(--pc,var(--ink)) 13%,transparent);border-radius:12px}
 .part-ink{stroke:var(--pc,var(--ink))}
 
-/* decision-slide v1 (kit/house-kit/decision-slide.css), from exemplars/decide-by-storyboard.html (the author approved 3 Dec 05:20Z; 05:15Z asked to 'lock that sort of formatting'). Needs part-colours.css. JS: copy tapHtml() and slideHtml() from that exemplar. */
+/* decision-slide v1 (kit/house-kit/decision-slide.css), from the decide-by-storyboard pattern in kit/house-kit/EXEMPLARS.md. Needs part-colours.css. JS: copy tapHtml() and slideHtml() from kit/storyboard/template.html. */
 .dyk{display:grid;gap:3px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c3) 12%,var(--card));border:1.5px solid var(--c3)}
 .dyk p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .dyk .dykh{display:flex;align-items:center;gap:6px;font:400 15px/1.2 var(--display);color:var(--c3)}
@@ -250,7 +247,7 @@ const RP='<button class="replay" data-replay>↻ draw</button>';
 
 /* ---- helpers on top of the house drawing kit ---- */
 const B=(x,y,w,h,t,c='')=>P(`M${x} ${y} h${w} v${h} h-${w}z`,t,c);
-const AR=(x1,y,x2,t,c='th')=>{const k=x2>=x1?5:-5;return P(`M${x1} ${y} L${x2} ${y}`,t,c)+P(`M${x2-k} ${y-4} L${x2} ${y} L${x2-k} ${y+4}`,t+.15,c)};/* head follows the direction of travel, either way (G15, 3 Dec 10:05Z) */
+const AR=(x1,y,x2,t,c='th')=>{const k=x2>=x1?5:-5;return P(`M${x1} ${y} L${x2} ${y}`,t,c)+P(`M${x2-k} ${y-4} L${x2} ${y} L${x2-k} ${y+4}`,t+.15,c)};/* head follows the direction of travel, either way (G15) */
 const Q=(d,t,c)=>`<path class="ink" pathLength="1" d="${d}" style="stroke:var(--${c});--d:${t}s"/>`;
 const QO=(x,y,r,t,c)=>`<circle class="ink" pathLength="1" cx="${x}" cy="${y}" r="${r}" style="stroke:var(--${c});--d:${t}s"/>`;
 const QF=(x,y,w,h,t,c)=>`<rect class="fill" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" style="fill:var(--${c});fill-opacity:.15;--d:${t}s"/><rect class="ink" pathLength="1" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" style="stroke:var(--${c});--d:${t}s"/>`;
@@ -260,15 +257,14 @@ const BULB='<svg class="bulb" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const COL=(x,head,lines,t,c)=>B(x,28,112,128,t,c)+T(x+56,20,head,t+.1,{z:10,c:'h'})+lines.map((l,i)=>T(x+56,52+i*24,l,t+.3+i*.2,{z:9})).join('');
 
 const DIAL=(y,l,r,v,t,c)=>B(96,y,168,14,t,'')+`<rect class="fill" x="96" y="${y}" width="${(168*v/100).toFixed(0)}" height="14" style="fill:var(--${c});fill-opacity:.35;--d:${t+.2}s"/>`+T(90,y+11,l,t+.1,{z:9,a:'end'})+T(270,y+11,r,t+.15,{z:9,a:'start'});
-/* WIRE: a card's anatomy, drawn as the card itself: stacked zones, numbered, each named at the right (the author 6 Dec 16:00: visuals, not wordiness) */
+/* WIRE: a card's anatomy, drawn as the card itself: stacked zones, numbered, each named at the right */
 const WIRE=(parts,lab)=>{let y=12,b='';const H=parts.reduce((a,p)=>a+p[1]+7,0)+22;b+=B(14,4,150,H-10,0,'l');parts.forEach(([l,h,c],i)=>{const t=.15+i*.2,m=y+h/2;b+=QF(24,y,130,h,t,c)+QO(40,m,8,t+.05,c)+T(40,m+3.5,String(i+1),t+.1,{z:9.5,c:'h'})+Q(`M54 ${m} H${54+Math.min(88,30+h)}`,t+.1,'rule')+Q(`M160 ${m} H172`,t+.1,'ink2')+T(178,m+4,l,t+.15,{z:11,a:'start'});y+=h+7});return svg(`0 0 360 ${H}`,b,lab)};
-/* ---- bibliography (the author 3 Dec 10:05Z: "like a library, like a bibliography, an interactive bibliography that you can just click and then it'll basically take you there") ----
-   A card's sources:[{t:'title', where:'Atlas · Drive · web', date:'3 Dec', link:'https://...' or go:'<slide id>'}]. Each source is one tap to the place.
-   A source used on other cards shows "Also on card N" (no separate Library card: the author 10:52Z "I have no idea what the screen means"). */
+/* ---- bibliography: an interactive list a card's sources live in ----
+   A card's sources:[{t:'title', where:'Atlas · Drive · web', date:'<date>', link:'https://...' or go:'<slide id>'}]. Each source is one tap to the place.
+   A source used on other cards shows "Also on card N" (no separate Library card). */
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SRCROW=(r,back)=>{const meta=[r.where,r.date].filter(Boolean).map(esc).join(' · ');
-  /* The author 3 Dec 23:29Z: "the links lead to odd places. How do we make the bibliography interactive and useful? Isn't having a wiki so powerful here?"
-     A source may carry show:'the exact passage or result the card relies on' (and rows:[[...],[...]] for a small table): Read opens it right here, on the phone.
+  /* A source may carry show:'the exact passage or result the card relies on' (and rows:[[...],[...]] for a small table): Read opens it right here, on the phone.
      wiki:'https://claude.ai/artifact/...' adds "In your wiki"; link stays as a small "Original". go:'<slide id>' jumps to the card. */
   const read=r.show||r.rows?`<button type="button" class="bibgo" data-bibread>Read ›</button>`:'';
   const go=r.go?`<button type="button" class="${read?'bibback':'bibgo'}" data-bibgo="${esc(r.go)}">Go to card ›</button>`:'';
@@ -278,7 +274,7 @@ const SRCROW=(r,back)=>{const meta=[r.where,r.date].filter(Boolean).map(esc).joi
   const pane=read?`<div class="bibpane" hidden>${r.show?`<blockquote>${esc(r.show)}</blockquote>`:''}${r.rows?`<table class="bibtab">${r.rows.map((row,i)=>`<tr>${row.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}</div>`:'';
   return `<li class="bibr"><span class="bibt"><b>${esc(r.t)}</b>${meta?`<small>${meta}</small>`:''}</span>${read}${go}${wk}${at}${og}${back||''}${pane}</li>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bibread]');if(!b)return;const p=b.closest('.bibr').querySelector('.bibpane');p.hidden=!p.hidden;b.textContent=p.hidden?'Read ›':'Close';});
-/* SOURCES ARE SOURCES, TRADE-OFFS ARE TRADE-OFFS (the author 6 Dec 10:03: "Maybe we can have sources, which are actual sources, and then the trade-offs for each choice."
+/* SOURCES ARE SOURCES, TRADE-OFFS ARE TRADE-OFFS.
    Go deeper holds the explanation; Sources lists only real sources (a link, a passage or a result); Related cards lists jumps to other cards.
    A decide card with choices carries trade:{A:{gain,give,undo?},...}: rendered by TRADE() right above the choices, never revealing our pick. */
 const BIB=s=>{const all=s.sources||[];const real=all.filter(r=>r.link||r.show||r.rows),rel=all.filter(r=>!(r.link||r.show||r.rows)&&r.go);const n=real.length;
@@ -293,7 +289,7 @@ const TRADE=s=>{const t=s.trade;if(!t||!s.choices)return '';
 (()=>{const c=document.createElement('style');c.textContent='.trade{border:1.5px solid var(--ok,#3f6b4a);border-radius:14px;padding:8px 12px;background:var(--card,#fffdf6)}.trade summary{cursor:pointer;font:700 15px var(--display,serif)}.trl0{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:8px}.tro{border:1px solid var(--rule,#d8ccb4);border-radius:12px;padding:10px 12px;background:var(--paper,#fbf7ee)}.trh{margin:0 0 4px;font:700 14.5px var(--text,system-ui);display:flex;gap:8px;align-items:center}.trh b{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink,#222);color:var(--paper,#fbf7ee);font-size:12px}.trr{margin:4px 0 0;display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:14px;line-height:1.4}.trr span{font:700 12px var(--text,system-ui);letter-spacing:.02em;padding-top:2px}.trg span{color:var(--ok,#3f6b4a)}.trx span{color:var(--seal,#c2412d)}.tru span{color:var(--ink2,#666)}';document.head.appendChild(c)})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bibgo]');if(!b)return;const t=document.getElementById('s-'+b.dataset.bibgo)||document.getElementById(b.dataset.bibgo);if(t){deck.scrollTo({left:t.offsetLeft,behavior:'smooth'})}});
 (()=>{const c=document.createElement('style');c.textContent='.bib summary{font:700 15px var(--head,serif)}.bibl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.bibr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--rule,#d8ccb4);border-radius:12px;background:var(--card,#fffdf6)}.bibt{flex:1 1 160px;display:grid;gap:2px}.bibt small{color:var(--ink2,#666);font-size:12px}.bibgo{all:unset;cursor:pointer;font:700 13px var(--text,system-ui);padding:8px 12px;border-radius:999px;background:var(--ink,#222);color:var(--paper,#fbf7ee);white-space:nowrap}.bibpane{flex:1 1 100%;margin-top:4px}.bibpane blockquote{margin:0;padding:10px 12px;border-left:3px solid var(--ink,#222);background:var(--paper,#fbf7ee);font:15px/1.5 var(--text,system-ui)}.bibtab{width:100%;border-collapse:collapse;font:13px var(--text,system-ui);margin-top:6px}.bibtab th,.bibtab td{padding:4px 6px;border-bottom:1px solid var(--rule,#d8ccb4);text-align:left}.bibback{all:unset;cursor:pointer;font:700 12px var(--text,system-ui);padding:6px 10px;border-radius:999px;border:1px solid var(--rule,#d8ccb4);color:var(--ink,#222)}';document.head.appendChild(c)})();
-/* ---- aha moment (the author 3 Dec 11:10Z: "another one would be an "aha moment" where we both noticed something or you noticed something... "Aha, I didn't actually see this connection." It might be an "area worth discovering"")
+/* ---- aha moment: a connection one of you noticed, and the area worth discovering
    Optional, beside Did you know. s.aha={who:'we'|'you'|'I', saw:'the connection, one or two sentences', links:['thing A','thing B'], worth:'the area worth discovering, one line', go:'<slide id>' or link:'https://...'}
    Closed by default (one tap), so the board stays short. The build fails filler: it must link two different things and name something real. */
 const AHA=s=>{const a=s.aha;if(!a)return '';const gap=!!a.gap;const who={we:'We both noticed',you:'You noticed',i:'I noticed',I:'I noticed'}[a.who]||'We noticed';
@@ -362,7 +358,7 @@ const SLIDES=[
 
 {id:'signoff',kind:'decide',eb:'Your call',t:'Did this land?',final:true}
 ];
-/* CUT CHOICES (the author 6 Dec 16:26): options nobody backs are cut; the rest are re-lettered A, B, C */
+/* CUT CHOICES: options nobody backs are cut; the rest are re-lettered A, B, C */
 function cutChoices(s){if(!s||!Array.isArray(s.cut)||!s.choices)return;const keep=s.choices.filter(c=>!s.cut.includes(c[0])),map={};keep.forEach((c,i)=>{map[c[0]]=String.fromCharCode(65+i)});const rk=o=>{if(!o||typeof o!=='object')return o;const n={};for(const k in o){if(map[k])n[map[k]]=o[k];else if(!/^[A-Z]$/.test(k))n[k]=o[k]}return n};s.choices=keep.map(c=>[map[c[0]],...c.slice(1)]);for(const f of ['trade','orders','preview','backs'])if(s[f])s[f]=rk(s[f]);if(s.rec)s.rec=map[s.rec]||s.rec;if(s.rubric){for(const p of s.rubric.people||[])p.lean=rk(p.lean);if(s.rubric.you)s.rubric.you.lean=rk(s.rubric.you.lean)}s.cutFrom=s.cut;delete s.cut}
 SLIDES.forEach(cutChoices);
 
@@ -372,11 +368,10 @@ const ans={}; let db=null;
 const ROUND_FROM='';
 const REDONE={};
 
-/* card-kinds v1 (kit/house-kit/card-kinds.js). The author 3 Dec 2026 05:34Z asked for board-game-style card categories; picked at 05:39Z
-   (Drawn Decisions round 3, all on our pick A): every card carries a top band with its kind and mark, on every storyboard from the next one.
+/* card-kinds v1 (kit/house-kit/card-kinds.js): every card carries a top band with its kind and mark.
    DECIDE = red seal, the ONLY kind with the seal, band "DECIDE · YOUR BALL"; LEARN = teal bulb; USE = blue key; DONE = green tick; FYI = grey eye.
    Use: put KindBand('decide') as the first child of each slide's content; slide objects carry kind:'decide'|'learn'|'use'|'done'|'fyi'.
-   Needs part-colours.css (--c1 blue, --c3 teal, --c6 green) and the template's --seal, --ink2. Drawn reference: exemplars/card-kinds-storyboard.html (KM/KC). */
+   Needs part-colours.css (--c1 blue, --c3 teal, --c6 green) and the template's --seal, --ink2. Drawn reference: the card-kinds pattern in kit/house-kit/EXEMPLARS.md (KM/KC). */
 window.KindBand=(function(){
   var K={decide:['DECIDE · YOUR BALL','var(--seal)','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'],
     learn:['LEARN','var(--c3)','<circle cx="12" cy="10" r="6"/><path d="M9.5 16.5h5M10 20h4"/>'],
@@ -395,12 +390,11 @@ window.KindBand=(function(){
     fyi:['FYI','var(--ink2)','<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>']};
   var css=document.createElement('style');css.textContent='.kband{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:4px 10px;border-radius:999px;width:max-content;font:700 10.5px/1 var(--text,system-ui);letter-spacing:.09em;color:var(--kc);background:color-mix(in srgb,var(--kc) 12%,transparent);border:1.5px solid var(--kc)}.kband svg{width:15px;height:15px;fill:none;stroke:var(--kc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.kband[data-kind=decide] svg circle:last-child{fill:var(--kc)}.kband[data-ball]{transition:color .3s,border-color .3s,background .3s}';
   document.head.appendChild(css);
-  /* card-kinds v2 = decision card v2.0 (the author 3 Dec 2026 07:18Z, on a closing card's "DECIDE · YOUR BALL" band: "When I click "Decide" can this change?
-     Because it says "Your ball" and then I click the button, shouldn't it be like, "Okay I threw the ball, now it's done"?").
+  /* card-kinds v2 = decision card v2.0: a Decide band is stateful.
      A Decide band has three states: open "DECIDE · YOUR BALL" (red seal) -> thrown "DECIDED · BALL WITH US" (the moment he taps) -> built "DONE · BUILT"
      (slide.built=true). KindDots.paint() sets every Decide band from ans; the closing card flips when its button is sent (atlas-close v3.1 calls paint).
      Set one by hand: KindBand.set(bandOrSection,'open'|'thrown'|'built'|'accepted').
-     v2.2 (the author 07:33Z, receipt): built = "BUILT · YOUR OK" (the ball is back with him, red); accepted = "DONE · JOB CLOSED" (green) only at his Accept. */
+     v2.2: built = "BUILT · YOUR OK" (the ball is back with him, red); accepted = "DONE · JOB CLOSED" (green) only at his Accept. */
   var S={accepted:['DONE · JOB CLOSED','var(--c6)','<path d="M3 12.5l4 4L15 7"/><path d="M10 15.5l1.5 1.5L21 7.5"/>'],open:['DECIDE · YOUR BALL','var(--seal)',K.decide[2]],thrown:['DECIDED · BALL WITH US','var(--c1)','<path d="M5 12.5l4.5 4.5L19 7.5"/>'],built:['BUILT · YOUR OK','var(--seal)','<path d="M5 12.5l4.5 4.5L19 7.5"/>']};
   function band(kind){var k=K[kind]||K.fyi;return '<p class="kband" data-kind="'+(K[kind]?kind:'fyi')+'"'+(kind==='decide'?' data-ball="open" role="status"':'')+' style="--kc:'+k[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+k[2]+'</svg>'+k[0]+'</p>'}
   band.set=function(el,state){if(!el)return;var b=el.matches&&el.matches('.kband')?el:el.querySelector('.kband[data-kind=decide]');if(!b||!S[state]||b.getAttribute('data-ball')===state)return;var k=S[state];
@@ -408,9 +402,8 @@ window.KindBand=(function(){
   return band;
 })();
 
-/* card-closers v1 (the author 3 Dec 2026 06:37Z, circling Yes / Change on a LEARN card: "If it's learn and there's a feedback thing,
-   it's a bit odd, right? It can be comments, for example, rather than yes/no").
-   Only DECIDE cards ask Yes / Change (or picks). LEARN, USE, DONE and FYI cards close with "Got it" + "Add a comment".
+/* card-closers v1: only DECIDE cards ask Yes / Change (or picks).
+   LEARN, USE, DONE and FYI cards close with "Got it" + "Add a comment".
    Use: in slideHtml, s.kind==='decide' ? tapHtml(s) : KindClose(s.kind,s.id)  (the say box with id say-<id> / w-<id> stays as it is).
    Taps record v:'got' or v:'comment' (with words). Send a comment by AtlasRing as kind 'comment'; it is answered in the next publish.
    Settled rule: pass only DECIDE slide ids to AtlasClose. A LEARN/FYI card never blocks "every slide is yes"; a comment on it is
@@ -419,7 +412,7 @@ window.KindBand=(function(){
 window.MLC=function(s){return !!(s&&s.kind==='missinglink'&&s.choices&&s.choices.length)};
 window.KindClose=function(kind,id,s){
   if(kind==='decide')return '';
-  /* YOUR CHOICE STAYS ON THE CARD (the author 9 Dec 10:13, round 3: "I don't see any choice over here"): a missing-link card that carries a call
+  /* YOUR CHOICE STAYS ON THE CARD: a missing-link card that carries a call
      closes with the same choice rows as a decide card. His pick is marked; tapping it keeps it, tapping another changes it; a comment stays possible. */
   if(kind==='missinglink'&&s&&s.choices&&s.choices.length){var M=s.ml||{},pk=M.picked||'';
     return '<p class="mlc-h">Your choice'+(pk?'. Keep it or change it.':'')+'</p><div class="tap picks rows kclose mlc" data-kind="missinglink">'
@@ -429,7 +422,7 @@ window.KindClose=function(kind,id,s){
   return '<div class="tap kclose" data-kind="'+kind+'"><button class="y got" data-s="'+id+'" data-v="got">Got it</button><button class="c cm" data-s="'+id+'" data-v="comment">Add a comment</button></div>';
 };
 
-/* card-finder v1 = decision card v1.4 (the author 3 Dec 2026 06:41Z: "I don't know where the decide cards are").
+/* card-finder v1 = decision card v1.4: Decide cards are easy to find.
    Use after the dots are drawn: KindDots(dots, SLIDES, ans). Decide slides' dots get the red seal ring; a "Your calls" chip is added
    to the top bar (before the dots) and jumps to the next Decide card he has not answered. Call KindDots.paint() whenever ans changes. */
 window.KindDots=(function(){var o={};
@@ -446,16 +439,13 @@ window.KindDots=(function(){var o={};
     b.onclick=function(){var open=ids().filter(function(id){return !(o.ans&&o.ans[id])});var id=(open[0]||ids()[0]);var el=document.getElementById('s-'+id);if(el)el.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};paint()}
   init.paint=paint;return init;})();
 
-/* card-moved v1 = decision card v1.7 (the author 3 Dec 2026 07:08Z: "that answer that I gave also adjusts other things... some others might become no.
-   That's the whole alignment, thoughtful disagreement process"). In a next round, every card reworked because of an answer elsewhere carries
+/* card-moved v1 = decision card v1.7: in a next round, every card reworked because of an answer elsewhere carries
    s.moved={because:'card 3: "your words"', what:'what changed'}; put KindMoved(s) right after KindBand. Add the id to REDONE so it asks again. */
 window.KindMoved=function(s){if(!s||!s.moved)return '';var e=function(t){return String(t||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
   if(!document.getElementById('kmoved-css')){var c=document.createElement('style');c.id='kmoved-css';c.textContent='.kmoved{margin:0 0 6px;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.4;border:1.5px dashed var(--c4,#cf6f22);background:color-mix(in srgb,var(--c4,#cf6f22) 9%,transparent);color:var(--ink,#222)}.kmoved b{color:var(--c4,#cf6f22);font-weight:700}';document.head.appendChild(c)}
   return '<p class="kmoved"><b>Changed because you said</b> '+e(s.moved.because)+(s.moved.what?'. '+e(s.moved.what):'')+'</p>'};
 
-/* card-tie v1 = decision card v2.1 (the author 3 Dec 2026 07:29Z: "The onus is also to make sure that the teaching gives enough information. I think right now
-   the teaching gives you concepts but it doesn't tie it all together, right? Why is that thing being taught and why is it important in our design?
-   What if the research is wrong, right, because sometimes the research is actually wrong").
+/* card-tie v1 = decision card v2.1: the teaching says why it is here, how sure it is, and what if it is wrong.
    Every LEARN card and every card with a Did you know box carries s.tie = {why, sure, ifwrong}:
      why     = one line: what this changes in OUR design / which call it feeds ("So card 5 caps open decisions at 10, not 25.")
      sure    = how sure we are, plainly ("Strong in teams; untested on one person.")
@@ -467,11 +457,7 @@ window.KindTie=(function(){
   return function(s){var t=s&&s.tie;if(!t)return '';return '<div class="ktie"><p class="kt1"><b>WHY THIS, HERE</b> '+e(t.why)+'</p>'+(t.now||t.sure||t.ifwrong?'<details><summary>'+(t.now?'Why now, ':'')+'how sure, and what if it is wrong?</summary>'+(t.now?'<p class="kt2"><b>Why now.</b> '+e(t.now)+'</p>':'')+(t.sure||t.ifwrong?'<p class="kt2">'+e(t.sure)+(t.sure&&t.ifwrong?' ':'')+e(t.ifwrong)+'</p>':'')+'</details>':'')+'</div>'};
 })();
 
-/* card-why v1 = decision card v2.3 (the author 3 Dec 2026 07:44Z: "Maybe some things are just "drop it" or "why are we even doing this?" The Elon rule, I think,
-   sounds like a universal filter that we should be like, "why are we doing this again?""; 07:46Z: "No I think that's wrong, right? I don't know if we should
-   drop it or not. I think it's like, "Why are we doing this again?" It should already have been researched. If the answer is "I actually don't know why
-   we're doing this," maybe you know something I don't. If not then maybe "drop it" is the recommendation and it should have already found out: by dropping
-   it, you know what actually happens. What are the benefits?").
+/* card-why v1 = decision card v2.3: every decide card answers "why are we doing this?".
    Every Decide card carries s.whydo, researched BEFORE it reaches him:
      {why:'why we are doing this, one line', ifdrop:'what actually happens if we drop it', gain:'what dropping it gains'}
    or, when we honestly found no reason: {unknown:true, ifdrop, gain} -> the card says so and our pick (rec) must be the drop option (s.drop = its key).
@@ -485,17 +471,15 @@ window.KindWhy=(function(){
 })();
 function tapHtml(s){
   if(s.multi) return `<div class="tap">${s.choices.map(([k,l,d])=>`<button class="opt" data-s="${s.id}" data-m="${k}" aria-pressed="false">${k} · ${l}<br><small>${d}</small></button>`).join('')}<button class="y" data-s="${s.id}" data-v="done">These fit</button><button class="c" data-s="${s.id}" data-v="change">My own words</button></div>`;
-  /* SEE IT BEFORE YOU CHOOSE (the author 6 Dec 10:36: "I need to actually see and experience A before I can make that decision... let me see that choice visually and approve it like that"):
-     with s.preview, each choice shows a small picture of what you would actually get; tapping the picture opens it full size; tapping the row chooses it. */
-  /* SWIPE THE CHOICES (the author 9 Dec 11:42: "a carousel that you can slide left and right (as opposed to ... click it and it expands) is much easier ... you're actually seeing the result of the choice that you make"):
-     with s.preview, the choices are a swipeable strip; each slide shows that choice's result full size, with the row under it; tapping the row picks it. Overscroll stays inside, so the deck does not move. */
+  /* SEE IT BEFORE YOU CHOOSE: with s.preview, each choice shows a small picture of what you would actually get; tapping the picture opens it full size; tapping the row chooses it. */
+  /* SWIPE THE CHOICES: with s.preview, the choices are a swipeable strip; each slide shows that choice's result full size, with the row under it; tapping the row picks it. Overscroll stays inside, so the deck does not move. */
   if(s.choices&&s.trade&&s.preview&&!s.rowsOnly){const t=s.trade,n=String.fromCharCode(65+s.choices.length);return `<div class="tap picks rows car" data-car="${s.id}"><div class="cart" tabindex="0" aria-label="Choices, swipe left and right">${s.choices.map(([k,l],i)=>{const x=t[k]||{},pv=s.preview[k]||'';return `<div class="rw cs" data-k="${k}" aria-label="Choice ${k}, ${i+1} of ${s.choices.length}"><div class="csp" aria-hidden="true">${pv}</div><button class="opt pick row" data-s="${s.id}" data-v="${k}" aria-label="${k}: ${esc(l)}"><span class="rwh"><b>${k}</b>${esc(l)}${x.undo?`<em class="rwuu">↺ ${esc(String(x.undo).replace(/^Undo:\s*/i,'').replace(/\.$/,''))}</em>`:''}</span><span class="rwg">${esc(x.gain||'')}</span><span class="rwx">${esc(x.give||'')}</span></button></div>`}).join('')}</div><div class="card-dots"><span class="carh">Swipe · tap a row to pick</span>${s.choices.map(([k])=>`<button type="button" class="cdot" data-cgo="${s.id}:${k}" aria-label="Show ${k}">${k}</button>`).join('')}</div><button class="c pick row own" data-s="${s.id}" data-v="change" aria-label="${n}: my own words"><span class="rwh"><b>${n}</b>My own words</span></button></div>${s.stop&&!s.act?`<p class="stopl"><b>What would change our mind:</b> ${esc(s.stop)}</p>`:''}`}
   if(s.choices&&s.trade&&s.preview){const t=s.trade;return `<div class="tap picks rows pv">${s.choices.map(([k,l])=>{const x=t[k]||{},pv=s.preview[k]||'';return `<div class="rw"><button type="button" class="pvt" data-pv="${s.id}:${k}" aria-label="See ${k} full size"><span class="pvs" aria-hidden="true">${pv}</span><span class="pvl">See it</span></button><button class="opt pick row ${s.rec===k?'rec':''}" data-s="${s.id}" data-v="${k}" aria-label="${k}: ${esc(l)}">${s.rec===k?'<span class="badge">our pick</span>':''}<span class="rwh"><b>${k}</b>${esc(l)}${x.undo?`<em class="rwuu">↺ ${esc(String(x.undo).replace(/^Undo:\s*/i,'').replace(/\.$/,''))}</em>`:''}</span><span class="rwg">${esc(x.gain||'')}</span><span class="rwx">${esc(x.give||'')}</span></button><div class="pvbig" hidden><div class="pvbi">${pv}</div><button type="button" class="pvc" data-pv="${s.id}:${k}">Close ${k}</button></div></div>`}).join('')}<button class="c pick row own" data-s="${s.id}" data-v="change" aria-label="${String.fromCharCode(65+s.choices.length)}: my own words"><span class="rwh"><b>${String.fromCharCode(65+s.choices.length)}</b>My own words</span></button></div>${s.stop&&!s.act?`<p class="stopl"><b>What would change our mind:</b> ${esc(s.stop)}</p>`:''}`}
   if(s.choices&&s.trade){const t=s.trade;return `<div class="tap picks rows">${s.choices.map(([k,l])=>{const x=t[k]||{};return `<button class="opt pick row ${s.rec===k?'rec':''}" data-s="${s.id}" data-v="${k}" aria-label="${k}: ${esc(l)}">${s.rec===k?'<span class="badge">our pick</span>':''}<span class="rwh"><b>${k}</b>${esc(l)}${x.undo?`<em class="rwuu">↺ ${esc(x.undo)}</em>`:''}</span><span class="rwg">${esc(x.gain||'')}</span><span class="rwx">${esc(x.give||'')}</span></button>`}).join('')}<button class="c pick row own" data-s="${s.id}" data-v="change" aria-label="${String.fromCharCode(65+s.choices.length)}: my own words"><span class="rwh"><b>${String.fromCharCode(65+s.choices.length)}</b>My own words</span></button></div>${s.stop&&!s.act?`<p class="stopl"><b>What would change our mind:</b> ${esc(s.stop)}</p>`:''}`}
   if(s.choices) return `<div class="tap picks">${s.choices.map(([k,l,pic])=>`<button class="opt pick ${s.rec===k?'rec':''}" data-s="${s.id}" data-v="${k}" aria-label="${k}: ${l}">${s.rec===k?'<span class="badge">our pick</span>':''}${svg('0 0 120 64',pic(),l)}<span class="pl"><b>${k}</b> ${l}</span></button>`).join('')}<button class="c pick" data-s="${s.id}" data-v="change" aria-label="D: my own words">${svg('0 0 120 64',PEN(),'A pen: your own words')}<span class="pl"><b>D</b> My own words</span></button></div>`;
   return `<div class="tap"><button class="y" data-s="${s.id}" data-v="yes">Yes</button><button class="c" data-s="${s.id}" data-v="change">Change</button></div>`;
 }
-/* BIG CALLS, TUNED BY HIM (the author 6 Dec 10:32: "there should be an easy tuning mechanism for what we consider big decisions so it can't just be decided by AI. It should be highly tunable").
+/* BIG CALLS, TUNED BY HIM: what counts as big is his to set, card by card.
    Each card names what could make it big (s.big). He picks which of those count, for every card, and can set any one card to always big or always small.
    Big call: our pick stays hidden until he taps. Small call: our pick shows. His settings stay on his device and go to us as a tap. */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-pv]');if(!b)return;var rw=b.closest('.rw');if(!rw)return;var big=rw.querySelector('.pvbig');big.hidden=!big.hidden;var t=rw.querySelector('.pvt .pvl');if(t)t.textContent=big.hidden?'See it':'Close';if(!big.hidden)big.scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -508,20 +492,17 @@ const STEPS6=[['goal','Goal'],['problem','Problem'],['diagnose','Diagnose'],['de
 const SPTOP=s=>{const st=s.steps||{},p=(s.principles||[])[0],big=window.BigCalls?BigCalls.isBig(s):false;
   const L=(n,l,t,x)=>`<li class="sp${x||''}"><b><i>${n}</i>${l}</b><span>${t}</span></li>`;
   return `<ol class="spine">${L(1,'Goal',esc(st.goal||''))}${L(2,'Problem',esc(st.problem||''))}${L(3,'Cause',esc(st.cause||''))}${s.rubric?L(4,'Choose',`Your rubric scores each choice. Top now: <strong data-rtop>${esc(s.rec||'')}</strong> <button type="button" class="bigt" data-rgo="${s.id}">Tune it</button>`,' at'):L(4,'Choose',(big?'Big call: our pick shows after your tap.':'Our pick is marked in red.')+` <button type="button" class="bigt" data-bigtune="${s.id}">Tune</button>`+(p?`<em class="spp">Your principle: ${esc(String(p.words).replace(/^["“']+|["”']+$/g,''))} <small>${esc(p.date)}</small></em>`:''),' at')}</ol>`};
-/* ADVISERS AT THE CHOICE (the author 6 Dec 11:28: "if we can power these decision cards with this collection of advisors... Each decision is literally being properly analysed and thought through by somebody who's believable and has a principle"):
-   at most two principles from the Principles Library, each applied to this decision, where they disagree, and the fact that would flip it (the library's own retrieval rule). */
+/* ADVISERS AT THE CHOICE: at most two principles from the Principles Library, each applied to this decision, where they disagree, and the fact that would flip it (the library's own retrieval rule). */
 const ADV=s=>{const A=s.advisers||[];if(!A.length)return '';
   return `<div class="avr"><p class="avr-h">4 · Two advisers on this choice <small>${esc(s.advlib||'')}</small></p>${A.map(a=>`<div class="avr-a"><p class="avr-w"><b>${esc(a.who)}</b><span>${esc(a.rule)}</span></p><p class="avr-t">${esc(a.here)}</p><p class="avr-l">Leans ${esc(a.leans)}<small>${esc(a.src||'')}</small></p></div>`).join('')}${s.split?`<p class="avr-x"><b>Where they differ</b>${esc(s.split)}</p>`:''}${s.flip?`<p class="avr-x"><b>What would flip it</b>${esc(s.flip)}</p>`:''}</div>`};
 (()=>{const c=document.createElement('style');c.textContent='.avr{margin:6px 0 2px;padding:9px 11px;border-radius:14px;border:1.5px solid var(--ink,#222);background:var(--card,#fffdf6);display:grid;gap:6px}.avr-h{margin:0;font:800 11.5px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--seal,#c2412d)}.avr-h small{font:600 10.5px var(--text,system-ui);letter-spacing:0;text-transform:none;color:var(--ink2,#666);margin-left:4px}.avr-a{padding:7px 9px;border-radius:10px;background:var(--paper,#fbf7ee);display:grid;gap:2px}.avr-w{margin:0;display:grid;gap:1px}.avr-w b{font:700 12.5px var(--text,system-ui);color:var(--ink2,#666)}.avr-w span{font:400 15px/1.3 var(--display,serif)}.avr-t{margin:0;font-size:13.5px;line-height:1.38}.avr-l{margin:0;font:700 12.5px var(--text,system-ui);color:var(--seal,#c2412d);display:flex;justify-content:space-between;gap:8px}.avr-l small{font:500 11px var(--text,system-ui);color:var(--ink2,#666)}.avr-x{margin:0;font-size:13.5px;line-height:1.38;display:grid;grid-template-columns:92px 1fr;gap:6px}.avr-x b{font:700 12px var(--text,system-ui);color:var(--ink2,#666)}';document.head.appendChild(c)})();
-/* YOUR RUBRIC, NOT OUR ADVICE (the author 6 Dec 11:41: "we provide a rubric that their agent can apply and just put the score in there... The user just needs to be in control";
-   "This actually really just sounds like believability-weighted decision making... applying some sort of formula").
+/* YOUR RUBRIC, NOT OUR ADVICE: the score is his to tune, not ours to hand down.
    Dalio's believability weighting as a formula: believable here = successes at this kind of call (0-3, his "at least three") x explains how (1, half, 0).
    Each person leans for (+1), against (-1) or neither (0) on each choice. Score = sum of believability x lean. As on Bridgewater's Dot Collector, the equal vote shows too.
-   Every number is his to change on his device; his own words on an overrule join the rubric as his own row (the author 11:38: "When I write in my own thing, that basically tunes it").
+   Every number is his to change on his device; his own words on an overrule join the rubric as his own row.
    Sent to us only when he taps Save. In her Atlas the same rubric is a file in her Drive that her own assistant applies. */
 window.Rubric=(function(){
-  /* v2 (the author 6 Dec 11:53: "is there some easier visually pleasing way to look at it... what is the difference between a 3 on something and a 4 on something? How would you know how to tune that much"):
-     one picture (who pushes each choice up or down) and one tap per person with three levels, each with a test you can check:
+  /* v2: one picture (who pushes each choice up or down) and one tap per person with three levels, each with a test you can check:
      close = did this kind of call 3+ times and can explain how (Dalio's believable), some = once or twice, not here = never. Close counts 2, some 1, not here 0.
      Leans stay one tap away. Three levels, not 0-3: adjacent points on finer scales are where raters disagree. */
   var KEY='atlas-rubric',MINUS='−',FOR='#257de0',AGN='#ec4647';
@@ -619,7 +600,7 @@ window.Rubric=(function(){
       var rbx=document.getElementById('rub-'+s.id);if(rbx&&!onlyNum)setTimeout(function(){rbx.scrollIntoView({block:'start',behavior:'smooth'})},900)};
   }
   function init(slides){(slides||[]).forEach(function(s){if(s.rubric)apply(s)})}
-  var c=document.createElement('style');c.textContent='.slide .rub{margin:6px 0 2px;padding:9px 10px 10px;border-radius:14px;border:1.5px solid var(--ink,#222);background:var(--card,#fffdf6);display:grid;gap:7px}.slide .rub-h{margin:0;font:800 11.5px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--seal,#c2412d)}.slide .rub-h small{font:600 10.5px var(--text,system-ui);letter-spacing:0;text-transform:none;color:var(--ink2,#666);margin-left:4px}.slide .rub-f{margin:0;font-size:13px;line-height:1.38;color:var(--ink2,#666)}.slide .rub-ch svg{display:block;overflow:visible;max-width:560px;margin-inline:auto}/* the author 7 Dec 15:26 "seems something wrong with the size?": on a wide desktop the drawing scaled until the text was huge */.slide .rub-ch .rcx{font:600 10.5px var(--text,system-ui);fill:var(--ink2,#666)}.slide .rub-ch .rcz{stroke:var(--ink2,#666);stroke-width:1}.slide .rub-ch .rcl{font:800 13px var(--text,system-ui);fill:var(--ink,#222)}.slide .rub-ch .rcn{font:800 13px var(--text,system-ui);fill:var(--ink,#222)}.slide .rub-ch .rcl.top,.slide .rub-ch .rcn.top{fill:var(--seal,#c2412d)}.slide .rub-ch .rcs{font:700 11px var(--text,system-ui);fill:#fff}.slide .rub-ch .rcs.sm{font-size:9px}.slide .rub-ch .rcw{font:500 11px var(--text,system-ui);fill:var(--ink2,#555)}.slide .rub-ch .rcf{fill:'+FOR+'}.slide .rub-ch .rca{fill:'+AGN+'}.slide .rub-x{margin:0;font-size:13px;line-height:1.38;display:grid;grid-template-columns:92px 1fr;gap:6px}.slide .rub-x b{font:700 12px var(--text,system-ui);color:var(--ink2,#666)}.slide .rub-who{display:grid;gap:6px;border-top:1px solid var(--rule,#d8ccb4);padding-top:7px}.slide .rub-wh{margin:0;font-size:12.5px;line-height:1.38;color:var(--ink2,#666)}.slide .rub-wh b{display:block;font:800 11.5px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink,#222)}.slide .rw2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.slide .rw2 p{margin:0;display:grid;gap:0}.slide .rw2 p b{font:700 12.5px var(--text,system-ui)}.slide .rw2 p span{font:400 13px/1.28 var(--display,serif)}.slide .rw2 p small{font:500 10.5px/1.3 var(--text,system-ui);color:var(--ink2,#666)}.slide .seg{display:grid;grid-template-columns:repeat(3,auto);border:1.5px solid var(--rule,#d8ccb4);border-radius:999px;overflow:hidden;background:var(--paper,#fbf7ee)}.slide .seg button{all:unset;cursor:pointer;box-sizing:border-box;font:700 11.5px var(--text,system-ui);padding:8px 8px;min-height:32px;text-align:center;color:var(--ink2,#666)}.slide .seg button+button{border-left:1px solid var(--rule,#d8ccb4)}.slide .seg button[aria-pressed=true]{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.slide .seg button:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:-3px}.slide .rub-more summary{cursor:pointer;font:700 12.5px var(--text,system-ui);color:var(--ink2,#666);padding:4px 0}.slide .rub-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;margin-top:4px}.slide .rub-t col.ck{width:44px}.slide .rub-t th,.slide .rub-t td{padding:4px 1px;border-top:1px solid var(--rule,#d8ccb4);text-align:center}.slide .rub-t thead th{font:700 11px var(--text,system-ui);color:var(--ink2,#666);border-top:none}.slide .rub-t tbody th,.slide .rub-t tfoot th,.slide .rub-t thead th:first-child{text-align:left;font:700 12px var(--text,system-ui)}.slide .rub-t button{all:unset;cursor:pointer;box-sizing:border-box;display:inline-grid;place-items:center;width:32px;height:30px;border-radius:8px;border:1.5px solid var(--rule,#d8ccb4);font:800 14px var(--text,system-ui);color:var(--ink2,#666);background:var(--paper,#fbf7ee)}.slide .rub-t button[data-l="1"]{color:'+FOR+';border-color:'+FOR+'}.slide .rub-t button[data-l="-1"]{color:'+AGN+';border-color:'+AGN+'}.slide .rub-t tfoot td{font:800 13px var(--text,system-ui)}.slide .rub-t tfoot td.top{color:var(--seal,#c2412d)}.slide .rub-n{margin:0;font-size:12px;line-height:1.35;color:var(--ink2,#666)}.slide .rub-b{display:flex;gap:8px;flex-wrap:wrap}.slide .rub-b[hidden]{display:none}.slide .rub-b button{all:unset;cursor:pointer;font:700 14px var(--text,system-ui);padding:9px 14px;border-radius:999px}.slide .rub-b .rub-sv{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.slide .rub-b .rub-rs{border:1.5px solid var(--rule,#d8ccb4)}.slide .rub-st{margin:0;font-size:12.5px;color:var(--ink2,#666)}.slide .rub-st:empty{display:none}.slide .rwh .rws{margin-left:auto;flex:none;font:800 12.5px var(--text,system-ui);padding:2px 8px;border-radius:999px;background:var(--wash,#e7dcc3);color:var(--ink,#222)}.slide .rwh .rws.top{background:var(--seal,#c2412d);color:var(--paper,#fbf7ee)}.slide .rwh .rws+.rwuu{margin-left:0}.slide .rw.hascmt .rwx{padding-right:30px}.slide .rfrow{font:600 13.5px/1.4 var(--text,system-ui);color:var(--ink,#222)}';document.head.appendChild(c);
+  var c=document.createElement('style');c.textContent='.slide .rub{margin:6px 0 2px;padding:9px 10px 10px;border-radius:14px;border:1.5px solid var(--ink,#222);background:var(--card,#fffdf6);display:grid;gap:7px}.slide .rub-h{margin:0;font:800 11.5px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--seal,#c2412d)}.slide .rub-h small{font:600 10.5px var(--text,system-ui);letter-spacing:0;text-transform:none;color:var(--ink2,#666);margin-left:4px}.slide .rub-f{margin:0;font-size:13px;line-height:1.38;color:var(--ink2,#666)}.slide .rub-ch svg{display:block;overflow:visible;max-width:560px;margin-inline:auto}/* on a wide desktop the drawing scaled until the text was huge */.slide .rub-ch .rcx{font:600 10.5px var(--text,system-ui);fill:var(--ink2,#666)}.slide .rub-ch .rcz{stroke:var(--ink2,#666);stroke-width:1}.slide .rub-ch .rcl{font:800 13px var(--text,system-ui);fill:var(--ink,#222)}.slide .rub-ch .rcn{font:800 13px var(--text,system-ui);fill:var(--ink,#222)}.slide .rub-ch .rcl.top,.slide .rub-ch .rcn.top{fill:var(--seal,#c2412d)}.slide .rub-ch .rcs{font:700 11px var(--text,system-ui);fill:#fff}.slide .rub-ch .rcs.sm{font-size:9px}.slide .rub-ch .rcw{font:500 11px var(--text,system-ui);fill:var(--ink2,#555)}.slide .rub-ch .rcf{fill:'+FOR+'}.slide .rub-ch .rca{fill:'+AGN+'}.slide .rub-x{margin:0;font-size:13px;line-height:1.38;display:grid;grid-template-columns:92px 1fr;gap:6px}.slide .rub-x b{font:700 12px var(--text,system-ui);color:var(--ink2,#666)}.slide .rub-who{display:grid;gap:6px;border-top:1px solid var(--rule,#d8ccb4);padding-top:7px}.slide .rub-wh{margin:0;font-size:12.5px;line-height:1.38;color:var(--ink2,#666)}.slide .rub-wh b{display:block;font:800 11.5px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink,#222)}.slide .rw2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.slide .rw2 p{margin:0;display:grid;gap:0}.slide .rw2 p b{font:700 12.5px var(--text,system-ui)}.slide .rw2 p span{font:400 13px/1.28 var(--display,serif)}.slide .rw2 p small{font:500 10.5px/1.3 var(--text,system-ui);color:var(--ink2,#666)}.slide .seg{display:grid;grid-template-columns:repeat(3,auto);border:1.5px solid var(--rule,#d8ccb4);border-radius:999px;overflow:hidden;background:var(--paper,#fbf7ee)}.slide .seg button{all:unset;cursor:pointer;box-sizing:border-box;font:700 11.5px var(--text,system-ui);padding:8px 8px;min-height:32px;text-align:center;color:var(--ink2,#666)}.slide .seg button+button{border-left:1px solid var(--rule,#d8ccb4)}.slide .seg button[aria-pressed=true]{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.slide .seg button:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:-3px}.slide .rub-more summary{cursor:pointer;font:700 12.5px var(--text,system-ui);color:var(--ink2,#666);padding:4px 0}.slide .rub-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;margin-top:4px}.slide .rub-t col.ck{width:44px}.slide .rub-t th,.slide .rub-t td{padding:4px 1px;border-top:1px solid var(--rule,#d8ccb4);text-align:center}.slide .rub-t thead th{font:700 11px var(--text,system-ui);color:var(--ink2,#666);border-top:none}.slide .rub-t tbody th,.slide .rub-t tfoot th,.slide .rub-t thead th:first-child{text-align:left;font:700 12px var(--text,system-ui)}.slide .rub-t button{all:unset;cursor:pointer;box-sizing:border-box;display:inline-grid;place-items:center;width:32px;height:30px;border-radius:8px;border:1.5px solid var(--rule,#d8ccb4);font:800 14px var(--text,system-ui);color:var(--ink2,#666);background:var(--paper,#fbf7ee)}.slide .rub-t button[data-l="1"]{color:'+FOR+';border-color:'+FOR+'}.slide .rub-t button[data-l="-1"]{color:'+AGN+';border-color:'+AGN+'}.slide .rub-t tfoot td{font:800 13px var(--text,system-ui)}.slide .rub-t tfoot td.top{color:var(--seal,#c2412d)}.slide .rub-n{margin:0;font-size:12px;line-height:1.35;color:var(--ink2,#666)}.slide .rub-b{display:flex;gap:8px;flex-wrap:wrap}.slide .rub-b[hidden]{display:none}.slide .rub-b button{all:unset;cursor:pointer;font:700 14px var(--text,system-ui);padding:9px 14px;border-radius:999px}.slide .rub-b .rub-sv{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.slide .rub-b .rub-rs{border:1.5px solid var(--rule,#d8ccb4)}.slide .rub-st{margin:0;font-size:12.5px;color:var(--ink2,#666)}.slide .rub-st:empty{display:none}.slide .rwh .rws{margin-left:auto;flex:none;font:800 12.5px var(--text,system-ui);padding:2px 8px;border-radius:999px;background:var(--wash,#e7dcc3);color:var(--ink,#222)}.slide .rwh .rws.top{background:var(--seal,#c2412d);color:var(--paper,#fbf7ee)}.slide .rwh .rws+.rwuu{margin-left:0}.slide .rw.hascmt .rwx{padding-right:30px}.slide .rfrow{font:600 13.5px/1.4 var(--text,system-ui);color:var(--ink,#222)}';document.head.appendChild(c);
   return {html:html,apply:apply,init:init,score:score,reflect:reflect,fmt:fmt};
 })();
 const SPBOT=s=>`<ol class="spine">${`<li class="sp"><b><i>5</i>Act</b><span>${esc(s.act||'')}</span></li>`}${`<li class="sp"><b><i>6</i>Review</b><span>${esc(s.check||'')}${s.stop?` Look again sooner if: ${esc(s.stop.replace(/^We would (look again|switch[^ ]*) (if|at once if) /i,''))}`:''}</span></li>`}</ol>`;
@@ -653,26 +634,26 @@ window.BigCalls=(function(){
   var c=document.createElement('style');c.textContent='.bigc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font:700 12px var(--text,system-ui);letter-spacing:.03em;color:var(--ink2,#666)}.bigc[data-big="1"] span{color:var(--seal,#c2412d)}.bigt{all:unset;cursor:pointer;font:700 12.5px var(--text,system-ui);padding:5px 11px;border-radius:999px;border:1.5px solid var(--rule,#d8ccb4)}.bigs{position:fixed;inset:auto 0 0 0;z-index:62;background:var(--card,#fbf8f0);color:var(--ink,#1f2a44);border-top:2px solid var(--ink2,#8a8577);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.18);display:grid;gap:9px;max-width:720px;margin:0 auto}.bigs h3{margin:0;font:400 19px var(--display,serif)}.bign{margin:0;font-size:13.5px;color:var(--ink2,#666)}.bigl,.bigo label{display:flex;gap:9px;align-items:center;font:15px var(--text,system-ui)}.bigl small{color:var(--ink2,#666)}.bigl input,.bigo input{width:20px;height:20px;accent-color:var(--ok,#3f6b4a)}.bigh{margin:6px 0 0;font:700 12px var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#666)}.bigo{display:grid;gap:7px}.bigb{display:flex;gap:8px}.bigb button{all:unset;cursor:pointer;font:700 15px var(--text,system-ui);padding:11px 18px;border-radius:999px}.bigb .bigsv{background:var(--ink,#222);color:var(--paper,#fbf7ee)}.bigb .bigx{border:1.5px solid var(--rule,#d8ccb4)}.bigst{margin:0;font-size:13px}.bigst:empty{display:none}.tap.picks.rows{display:grid;grid-template-columns:1fr;gap:7px}.tap.picks.rows button.pick.row{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;gap:1px;padding:8px 11px;border-radius:14px;border:1.5px solid var(--rule,#d8ccb4);background:var(--card,#fffdf6);font:14px/1.35 var(--text,system-ui);color:var(--ink,#222)}.tap.picks.rows button.pick.row.on,.tap.picks.rows button.pick.row[aria-pressed=true]{border-color:var(--ok,#3f6b4a);background:color-mix(in srgb,var(--ok,#3f6b4a) 10%,var(--card,#fffdf6))}.tap.picks.rows button.pick.row.rec{border-color:var(--seal,#c2412d);border-width:2.5px;background:color-mix(in srgb,var(--seal,#c2412d) 6%,var(--card,#fffdf6))}.tap.picks.rows button.pick.row:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}.rwh{display:flex;gap:8px;align-items:center;font:700 15px var(--text,system-ui)}.rwh b{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink,#222);color:var(--paper,#fbf7ee);font-size:12px}.rwg,.rwx,.rwu{padding-left:30px;font-size:13.5px}.rwg:before{content:"+ ";font-weight:800;color:var(--ok,#3f6b4a)}.rwx:before{content:"− ";font-weight:800;color:var(--seal,#c2412d)}.rwu{color:var(--ink2,#666)}.rwu:before{content:"↺ ";font-weight:800}.tap.picks.rows .row .badge{position:absolute;top:7px;right:8px;font:800 10.5px var(--text,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--paper,#fbf7ee);background:var(--seal,#c2412d);padding:3px 8px;border-radius:999px}.tap.picks.rows .own .rwh b{background:var(--gold,#a7741a)}.stopl{margin:6px 0 0;padding:8px 11px;border-radius:12px;background:var(--wash,#e7dcc3);font-size:13.5px;line-height:1.4}.stopl b{font:700 12px var(--text,system-ui);letter-spacing:.03em}';document.head.appendChild(c);
   return {isBig:isBig,chip:chip,tags:TAGS};
 })();
-/* REVIEW (the author 6 Dec 12:48 all yes on "Everything we do: 14 kinds", review first): what you decided, what you expected, what happened
+/* REVIEW: what you decided, what you expected, what happened
    with its evidence, then adopt, revise, retire or leave open. The record shape is atlas-practice/0.1's review (outcome, disposition). */
 const REVIEW=s=>{const r=s.review||{};const mk=o=>o===true?'<i class="rv-ok">✓</i>':o===false?'<i class="rv-no">✗</i>':'<i class="rv-op">…</i>';
-  /* AFTER ACTION REVIEW (the author 6 Dec 16:35: use each discipline's standard): the US Army's four questions, in order */
+  /* AFTER ACTION REVIEW: the US Army's four questions, in order */
   const n=(k,l)=>`<b><i class="rv-n">${k}</i>${l}</b>`;
   return `<div class="rvw">${r.decided?`<p class="rv-r"><b>You decided</b><span>${esc(r.decided)}</span></p>`:''}<p class="rv-r">${n(1,'Supposed to')}<span>${esc(r.expected||'')}</span></p><div class="rv-r">${n(2,'Happened')}<ul>${(r.happened||[]).map(h=>`<li>${mk(h.ok)}<span><em>${esc(h.k)}</em> ${esc(h.v)}</span></li>`).join('')}</ul></div>${r.why?`<p class="rv-r">${n(3,'Why')}<span>${esc(r.why)}</span></p>`:''}<p class="rv-r rv-rule">${n(r.why?4:3,'Keep or change')}<span>${esc(r.rule||'')}</span></p></div>`};
 (()=>{const c=document.createElement('style');c.textContent='.slide .rv-n{font:800 9.5px/1 var(--text,system-ui);font-style:normal;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--c2,#7b4bb3);color:#fff;margin-right:5px;vertical-align:1px}';document.head.appendChild(c)})();
-/* ORD: first, second and third order consequences of one choice, as a short chain (the author 6 Dec 16:11: "first-order, second-order, and third-order consequences and the velocity of change can be actually more important than the change itself") */
+/* ORD: first, second and third order consequences of one choice, as a short chain */
 const ORD=o=>`<span class="ord" aria-label="Consequences, first to third order">${o.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join('<b aria-hidden="true">→</b>')}</span>`;
 (()=>{const c=document.createElement('style');c.textContent='.slide .ord{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:3px;font:500 12.5px/1.3 var(--text,system-ui);color:var(--ink2,#555)}.slide .ord>span{display:inline-flex;align-items:center;gap:4px}.slide .ord i{font:800 9.5px/1 var(--text,system-ui);font-style:normal;width:15px;height:15px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;background:var(--c5,#4b57c2)}.slide .ord>span:nth-of-type(2) i{background:var(--c2,#7b4bb3)}.slide .ord>span:nth-of-type(3) i{background:var(--seal,#c2412d)}.slide .ord b{color:var(--rule,#bbb);font-weight:700}';document.head.appendChild(c)})();
 const REVTAP=s=>`<div class="tap picks rows rvt">${(s.choices||[]).map(([k,l,m])=>`<button class="opt pick row" data-s="${s.id}" data-v="${k}" aria-label="${k}: ${esc(l)}"><span class="rwh"><b>${k}</b>${esc(l)}</span>${s.orders&&s.orders[k]?ORD(s.orders[k]):`<span class="rvm">${esc(m||'')}</span>`}</button>`).join('')}<button class="c pick row own" data-s="${s.id}" data-v="change" aria-label="${String.fromCharCode(65+(s.choices||[]).length)}: my own words"><span class="rwh"><b>${String.fromCharCode(65+(s.choices||[]).length)}</b>My own words</span></button></div>`;
 (()=>{const c=document.createElement('style');c.textContent='.slide .rvw{margin:4px 0 8px;padding:9px 11px;border-radius:14px;border:1.5px solid var(--ink,#222);background:var(--card,#fffdf6);display:grid;gap:5px}.slide .rv-r{margin:0;display:grid;grid-template-columns:96px 1fr;gap:6px;font-size:14px;line-height:1.36}.slide .rv-r>b{font:800 11px/1.3 var(--text,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2,#666);padding-top:2px}.slide .rv-r ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.slide .rv-r li{display:grid;grid-template-columns:18px 1fr;gap:4px}.slide .rv-r li em{font-style:normal;font-weight:700}.slide .rv-r i{font-style:normal;font-weight:800}.slide .rv-ok{color:var(--ok,#3f6b4a)}.slide .rv-no{color:var(--seal,#c2412d)}.slide .rv-op{color:var(--gold,#a7741a)}.slide .rv-rule span{font:400 15px/1.32 var(--display,serif)}.slide .rv-rule{border-top:1px solid var(--rule,#d8ccb4);padding-top:5px}.slide .rvt .rvm{padding-left:30px;font-size:13.5px;color:var(--ink2,#555)}';document.head.appendChild(c)})();
-/* SEND (the author 6 Dec 15:50 all yes on the Review page; Send is next in the catalog): exactly what leaves, to whom, as whom,
+/* SEND: exactly what leaves, to whom, as whom,
    when, whether it can be pulled back, what it costs; then his call, which is a decision too, in the decision card's rows. */
 (()=>{const c=document.createElement('style');c.textContent='.slide .fyit{margin:2px 0 8px;padding:9px 12px;border-radius:10px;background:var(--ink,#1c2b25);color:var(--paper,#fbf9f3);font:700 17px/1.3 var(--text,system-ui);overflow:hidden}.slide .fyit span{display:inline-block;animation:fyin .6s ease-out both}@keyframes fyin{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.slide .fyit span{animation:none}}.slide .fyimore{margin:4px 0 8px;border:1px solid var(--rule,#d8ccb4);border-radius:12px;padding:6px 10px;background:var(--card,#fffdf6)}.slide .fyimore summary{cursor:pointer;font:700 14px/1.3 var(--text,system-ui);padding:4px 0}.slide .dstampw{position:relative}.slide .dstamp{position:absolute;right:10px;top:10px;margin:0;padding:4px 12px;border:3.5px solid var(--c6,#2f7d4f);border-radius:8px;color:var(--c6,#2f7d4f);font:900 26px/1 var(--text,system-ui);letter-spacing:.12em;transform:rotate(-9deg);background:rgba(255,255,255,.82);display:grid;justify-items:center;animation:dstp .5s cubic-bezier(.3,1.6,.5,1) both}.slide .dstamp small{font:800 10px/1.2 var(--text,system-ui);letter-spacing:.05em}@keyframes dstp{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}@media (prefers-reduced-motion:reduce){.slide .dstamp{animation:none}}.slide .dproof{margin:2px 0 8px;font:600 14px/1.35 var(--text,system-ui)}.slide .dproof b{font:800 11px/1 var(--text,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#5b6b63);margin-right:6px}.slide .kclose.bigact{display:grid;gap:8px}.slide .kclose.bigact .go{width:100%;display:grid;place-items:center;box-sizing:border-box;min-height:56px;border-radius:14px;background:var(--seal,#c2412d);color:#fff;font:800 18px/1.2 var(--text,system-ui);border:0}';document.head.appendChild(c)})();
-/* Look picked 6 Dec 19:31 on Card Looks (A, "Their screen"): the post inside a phone, as the other side will see it. */
+/* The post inside a phone, as the other side will see it. */
 const POST=p=>`<p class="sd-who"><b class="sd-av" aria-hidden="true">${esc((p.who||'You').trim()[0]||'Y')}</b><span><strong>${esc(p.who||'You')}</strong><small>${esc(p.sub||'')}</small></span></p>${p.subj?`<p class="sd-sj">${esc(p.subj)}</p>`:''}<p class="sd-tx">${esc(p.text||'')}</p>${p.acts===false?'':`<p class="sd-acts" aria-hidden="true"><span>Like</span><span>Comment</span><span>Share</span></p>`}`;
 const SEND=s=>{const d=s.send||{};const row=(k,v)=>v?`<p class="sd-r"><b>${k}</b><span>${esc(v)}</span></p>`:'';
   return `<div class="sendb">${(()=>{const L=((d.post&&d.post.text)||'').length>420,W=((d.post&&d.post.text)||'').trim().split(/\s+/).length;return `<div class="sd-phone${L?' long':''}" role="img" aria-label="Their screen${d.app?': '+esc(d.app):''}, what leaves, exactly"><p class="sd-bar"><span>${esc(d.app||'Their screen')}</span><i></i><span>${esc(d.seen||'as they see it')}</span></p><div class="sd-what">${d.post?POST(d.post):(d.what||'')}</div></div>${L?`<button type="button" class="sd-more" aria-expanded="false" data-w="${W}">Read the whole message · ${W} words</button>`:''}`})()}${row('To',d.to)}${row('As',d.as)}${row('When',d.when)}${row('Pull back',d.undo)}${row('Costs',d.cost)}</div>`};
-(()=>{const c=document.createElement('style');c.textContent='.slide .sd-phone{width:min(100%,300px);margin:0 auto 4px;border:2.5px solid var(--ink,#1c2b25);border-radius:26px;padding:7px 8px 9px;background:#fff;box-sizing:border-box}.slide .sd-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 6px 5px;font:700 10.5px/1 var(--text,system-ui);color:var(--ink2,#5b6b63);letter-spacing:.03em}.slide .sd-bar i{width:46px;height:6px;border-radius:4px;background:var(--ink,#1c2b25);flex:none}.slide .sd-phone .sd-what{border:1px solid var(--rule,#d8ccb4);border-radius:12px;margin:0;padding:8px 9px}/* the author 7 Dec 18:49: cannot scroll the team message. No inner scroll box; the message opens in full and the card itself scrolls */.slide .sd-phone.long .sd-what{max-height:116px;overflow:hidden;position:relative}.slide .sd-phone.long .sd-what::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(255,255,255,0),#fff)}.slide .sd-phone.long.full .sd-what{max-height:none}.slide .sd-phone.long.full .sd-what::after{display:none}.slide .sd-more{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:2px auto 6px;font:700 13.5px/1.2 var(--text,system-ui);padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--ink,#1c2b25);color:var(--ink,#1c2b25);background:var(--paper,#fbf7ee)}.slide .sd-more:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}.slide .sd-tx{white-space:pre-line}.slide .sd-who{display:flex;gap:8px;align-items:center;margin:0 0 5px}.slide .sd-av{width:30px;height:30px;border-radius:50%;background:var(--c3,#1f8a80);color:#fff;display:grid;place-items:center;font:800 14px/1 var(--text,system-ui);flex:none}.slide .sd-who span{display:grid;gap:1px}.slide .sd-who strong{font:700 13.5px/1.2 var(--text,system-ui);color:var(--ink,#1c2b25)}.slide .sd-who small{font:500 11px/1.2 var(--text,system-ui);color:var(--ink2,#5b6b63)}.slide .sd-sj{margin:0 0 3px;font:700 13.5px/1.3 var(--text,system-ui)}.slide .sd-tx{margin:0 0 6px;font:400 13.5px/1.38 var(--text,system-ui);color:var(--ink,#1c2b25)}.slide .sd-acts{display:flex;justify-content:space-around;margin:0;padding-top:5px;border-top:1px solid var(--rule,#d8ccb4);font:600 11.5px/1 var(--text,system-ui);color:var(--ink2,#5b6b63)}';document.head.appendChild(c)})();
+(()=>{const c=document.createElement('style');c.textContent='.slide .sd-phone{width:min(100%,300px);margin:0 auto 4px;border:2.5px solid var(--ink,#1c2b25);border-radius:26px;padding:7px 8px 9px;background:#fff;box-sizing:border-box}.slide .sd-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 6px 5px;font:700 10.5px/1 var(--text,system-ui);color:var(--ink2,#5b6b63);letter-spacing:.03em}.slide .sd-bar i{width:46px;height:6px;border-radius:4px;background:var(--ink,#1c2b25);flex:none}.slide .sd-phone .sd-what{border:1px solid var(--rule,#d8ccb4);border-radius:12px;margin:0;padding:8px 9px}/* no inner scroll box: the message opens in full and the card itself scrolls */.slide .sd-phone.long .sd-what{max-height:116px;overflow:hidden;position:relative}.slide .sd-phone.long .sd-what::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(255,255,255,0),#fff)}.slide .sd-phone.long.full .sd-what{max-height:none}.slide .sd-phone.long.full .sd-what::after{display:none}.slide .sd-more{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:2px auto 6px;font:700 13.5px/1.2 var(--text,system-ui);padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--ink,#1c2b25);color:var(--ink,#1c2b25);background:var(--paper,#fbf7ee)}.slide .sd-more:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}.slide .sd-tx{white-space:pre-line}.slide .sd-who{display:flex;gap:8px;align-items:center;margin:0 0 5px}.slide .sd-av{width:30px;height:30px;border-radius:50%;background:var(--c3,#1f8a80);color:#fff;display:grid;place-items:center;font:800 14px/1 var(--text,system-ui);flex:none}.slide .sd-who span{display:grid;gap:1px}.slide .sd-who strong{font:700 13.5px/1.2 var(--text,system-ui);color:var(--ink,#1c2b25)}.slide .sd-who small{font:500 11px/1.2 var(--text,system-ui);color:var(--ink2,#5b6b63)}.slide .sd-sj{margin:0 0 3px;font:700 13.5px/1.3 var(--text,system-ui)}.slide .sd-tx{margin:0 0 6px;font:400 13.5px/1.38 var(--text,system-ui);color:var(--ink,#1c2b25)}.slide .sd-acts{display:flex;justify-content:space-around;margin:0;padding-top:5px;border-top:1px solid var(--rule,#d8ccb4);font:600 11.5px/1 var(--text,system-ui);color:var(--ink2,#5b6b63)}';document.head.appendChild(c)})();
 (()=>{document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.sd-more');if(!b)return;var ph=b.previousElementSibling;if(!ph||!ph.classList.contains('sd-phone'))return;var open=!ph.classList.contains('full');ph.classList.toggle('full',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?'Show less':'Read the whole message · '+b.dataset.w+' words';if(!open)ph.scrollIntoView({block:'nearest'})})})();
 const CONNECT=s=>{const d=s.connect||{};const row=(k,v)=>v?`<p class="sd-r"><b>${k}</b><span>${esc(v)}</span></p>`:'';
   if(d.grid){const G=d.grid,hd=G.who.map(w=>`<th scope="col">${esc(w)}</th>`).join(''),rows=G.what.map(([w,v])=>`<tr><th scope="row">${esc(w)}</th>${v.map((x,i)=>`<td aria-label="${esc(G.who[i])} ${x?'sees':'does not see'} ${esc(w)}"><i class="${x?'on':'off'}"></i></td>`).join('')}</tr>`).join('');
@@ -715,8 +696,8 @@ function slideHtml(s){
   <div class="say" id="say-${s.id}" hidden><input id="w-${s.id}" placeholder="What should change?" aria-label="What should change"><button data-save="${s.id}">Send</button></div>
   <span class="stt" id="st-${s.id}"></span>
   <div class="side"><p class="why">${s.why}</p>${s.preview?'':vis}${s.t2?`<p class="note tier2">${s.t2}</p>`:''}${s.t3?`<p class="note tier3">${s.t3}</p>`:''}${KindTie(s)}${BIB(s).replace(/<details class="bib"><summary>Related cards[\s\S]*?<\/details>/,'').replace(/<details class="bib">/g,'<details class="bib lite">')}<button class="listen" data-listen="${s.id}" hidden>▶ Listen</button></div></div></section>`;
-  /* Looks picked 6 Dec 19:34-19:35 on Card Looks: FYI a one-line ticker (A), the picture behind a tap; DONE a stamp with its proof (C);
-     ACTION/USE one full-width button (B). */
+  /* FYI a one-line ticker, the picture behind a tap; DONE a stamp with its proof;
+     ACTION/USE one full-width button. */
   if(s.kind==='fyi'){const hd=`${KindBand(s.kind)}${KindMoved(s)}<p class="eb">${s.eb}</p><h2 class="fyit"><span>${s.t}</span></h2>${KindWhy(s)}`;
     return `<section class="slide" id="s-${s.id}" aria-label="${s.t.replace(/"/g,'&quot;')}"><div class="in">${hd}
   <p class="why">${s.why}</p>${vis?`<details class="fyimore"><summary>${s.more||'See the picture'}</summary>${vis}</details>`:''}${KindTie(s)}${BIB(s)}<button class="listen" data-listen="${s.id}" hidden>▶ Listen</button>
@@ -765,10 +746,10 @@ async function save(id,v,words,el){
   const at=new Date().toISOString();
   ans[id]={v,words:words||'',at};paintAll();
   const st=document.getElementById('st-'+id);
-  if(db){try{await db.doc('review/'+id).set({verdict:v,words:words||'',at,slide:id,round:1})}catch(e){}}
+  if(db){try{await db.doc('review/'+id).set({verdict:v,words:words||'',at,slide:id,round:4})}catch(e){}}
   if((v==='change'||v==='comment')&&!words){if(st)st.textContent=v==='comment'?'Type your comment, then Send.':'Type what should change, then Send.';return}
   if(v==='got'){if(st)st.textContent='Noted';return}
-  await AtlasRing.send({kind:v==='yes'?'yes':v==='change'?'change':v==='comment'?'comment':'pick '+v,text:'Slide '+id+(words?': '+words:''),data:{slide:id,verdict:v,round:1,outcome:(window.BlindPick&&BlindPick.outcome(id,v))||null},el,statusEl:st});
+  await AtlasRing.send({kind:v==='yes'?'yes':v==='change'?'change':v==='comment'?'comment':'pick '+v,text:'Slide '+id+(words?': '+words:''),data:{slide:id,verdict:v,round:4,outcome:(window.BlindPick&&BlindPick.outcome(id,v))||null},el,statusEl:st});
 }
 deck.addEventListener('click',e=>{
   if(e.target.closest('[data-replay]')){play(e.target.closest('.slide'));return}
@@ -778,7 +759,7 @@ deck.addEventListener('click',e=>{
     if(b.dataset.v==='done'){const ks=[...b.parentNode.querySelectorAll('[data-m].on')].map(x=>x.dataset.m);if(!ks.length){document.getElementById('st-'+id).textContent='Tap every one that fits first.';return}
       save(id,ks.join('+'),'',b);document.getElementById('say-'+id).hidden=true;const i=SLIDES.findIndex(x=>x.id===id);setTimeout(()=>go(i+1),900);return}
     if(b.dataset.v==='change'||b.dataset.v==='comment'){save(id,b.dataset.v,document.getElementById('w-'+id).value.trim(),b);document.getElementById('say-'+id).hidden=false;document.getElementById('w-'+id).focus()}
-    else{save(id,b.dataset.v,'',b);document.getElementById('say-'+id).hidden=true;const i=SLIDES.findIndex(x=>x.id===id);const S=SLIDES[i];/* DIFFER, THEN REFLECT (the author 6 Dec 10:29): same as our pick moves on; a different pick stays put */if(S&&!S.rubric&&S.rec&&b.dataset.v!==S.rec&&b.dataset.v!=='change'&&(window.BigCalls?BigCalls.isBig(S):S.matters===true))return;if(S&&S.trade&&S.rec&&b.dataset.v!==S.rec&&b.dataset.v!=='change'&&window.Reflect2){const sec=document.getElementById('s-'+id),tp=sec.querySelector('.tap');Reflect2(S,b.dataset.v,sec,tp,tp.querySelector('button[data-v="'+S.rec+'"]'));return}setTimeout(()=>go(i+1),900)}return}
+    else{save(id,b.dataset.v,'',b);document.getElementById('say-'+id).hidden=true;const i=SLIDES.findIndex(x=>x.id===id);const S=SLIDES[i];/* DIFFER, THEN REFLECT: same as our pick moves on; a different pick stays put */if(S&&!S.rubric&&S.rec&&b.dataset.v!==S.rec&&b.dataset.v!=='change'&&(window.BigCalls?BigCalls.isBig(S):S.matters===true))return;if(S&&S.trade&&S.rec&&b.dataset.v!==S.rec&&b.dataset.v!=='change'&&window.Reflect2){const sec=document.getElementById('s-'+id),tp=sec.querySelector('.tap');Reflect2(S,b.dataset.v,sec,tp,tp.querySelector('button[data-v="'+S.rec+'"]'));return}setTimeout(()=>go(i+1),900)}return}
   const sv=e.target.closest('[data-save]');
   if(sv){const id=sv.dataset.save;save(id,(ans[id]&&ans[id].v==='comment')?'comment':'change',document.getElementById('w-'+id).value.trim(),sv)}
 });
@@ -794,29 +775,23 @@ document.getElementById('approve').onclick=async()=>{
   const words=document.getElementById('apw').value.trim();const btn=document.getElementById('approve');const st=document.getElementById('apst');
   btn.textContent='Sending…';
   const taps=Object.fromEntries(Object.entries(ans).map(([k,a])=>[k,a.v]));
-  if(db){try{await db.doc('review/approve').set({verdict:AtlasClose.kind(),words,at:new Date().toISOString(),slide:'approve',taps,round:1})}catch(e){}}
+  if(db){try{await db.doc('review/approve').set({verdict:AtlasClose.kind(),words,at:new Date().toISOString(),slide:'approve',taps,round:4})}catch(e){}}
   const k=AtlasClose.kind();
-  const r=await AtlasRing.send({kind:k,text:(k==='approve'?document.title+': all yes':'Next round, with my feedback')+(words?': '+words:''),data:{taps,round:1},el:btn,statusEl:st,close:true});
+  const r=await AtlasRing.send({kind:k,text:(k==='approve'?document.title+': all yes':'Next round, with my feedback')+(words?': '+words:''),data:{taps,round:4},el:btn,statusEl:st,close:true});
   btn.textContent=r.told||r.saved?(k==='approve'?'Approved':'Next round sent'):'Do the next round with my feedback';if(r.told||r.saved){btn.classList.add('done');const fs=btn.closest('.slide,section');if(fs&&window.KindBand&&KindBand.set)KindBand.set(fs,'thrown');const fh=fs&&fs.querySelector('h2');if(fh&&k==='approve')fh.textContent='Approved. The ball is with us.'}
 };
 /* atlas-close v4.1 = decision card v2.4: looks like a real receipt (work order struck through, RECEIPT watermark, BUILT stamp, cost line for later), and every line's main action is Try it now, straight to the built place. paint() no longer draws over it (v4 bug: a db reload repainted the review over the receipt).
-   atlas-close v4 = decision card v2.2, the RECEIPT (the author 3 Dec 2026 07:33Z: "Okay after this is approved and it builds, once it's done, I think it should be
-   surfaced again as a receipt. With that receipt I can then approve it or ask questions and that's when the job is done").
+   atlas-close v4 = decision card v2.2, the RECEIPT: a job's life, shown on the page it was approved on.
    Life of a job: open (YOUR BALL) -> approved (BALL WITH US) -> built (BUILT · YOUR OK, receipt shown) -> accepted (DONE · JOB CLOSED). A question reopens it:
    band back to BALL WITH US, and the receipt comes back with the answer. The building thread republishes the page with
      const RECEIPT={at:'<iso>', items:[{id:'<slide id>', t:'what you asked for', built:'what we built, one line', link:'https://...'}]};
    and passes receipt:RECEIPT, send:async(kind,words)=>{...AtlasRing.send...} to init. The closing card then shows the receipt instead of the review:
    every row = what was built + Open it ›, then two buttons, "Accept, job done" and "Ask a question". Ledger counts a job done only at accept.
-   atlas-close v3.1 = decision card v2.0: sent() repaints KindDots so the closing card's band flips to "DECIDED · BALL WITH US" (the author 07:18Z).
-   atlas-close v3 = decision card v1.9 (the author 3 Dec 2026 07:15Z, on the review screen: "I should be able to click to the decision that wasn't made,
-   right? I click there and then I go to the thing. There should be navigation there"). Every review row is a button that goes to its card;
+   atlas-close v3.1 = decision card v2.0: sent() repaints KindDots so the closing card's band flips to "DECIDED · BALL WITH US".
+   atlas-close v3 = decision card v1.9: every review row is a button that goes to its card;
    rows still waiting say "Go to it". After the jump a "Back to review" chip stays at the bottom until he is back on the review.
    Needs each slide's section to have id "s-<slide id>" (the house deck does). Older notes follow.
    atlas-close v2 (kit/atlas-close/atlas-close.js) = decision card v1.5: the last screen is a review, and it tells the truth.
-   The author 3 Dec 2026 04:25Z: "unless everything is yes, it shouldn't be 'Approve the storyboard.' It should be 'Do the next round, given the feedback provided'".
-   The author 3 Dec 2026 07:02Z: "It's a bit odd because it says everything was a yes but everything was not a yes. I put comments in those places.
-   I think the last screen would be good as a summary... 'Okay this was yes, this was yes, this you left a comment, and this was the comment,
-   and this is what we're going to do about the comment'... Or maybe we don't even have to have intelligence there, just like a review page and then you click a button".
    Rules: a comment or a change on ANY card means it is not all yes. The close lists every card with what he did and his words in full,
    plus what we will do about it when the page knows (slide.plan, or plans[id]); otherwise "Goes into the next round". Then one button, true to the state.
    Use: AtlasClose.init({btn, ids:[Decide slide ids], ans, slides:SLIDES, review:<element>, head?, note?, approveText?, plans?});
@@ -854,9 +829,7 @@ window.AtlasClose=(function(){
   function esc(x){return String(x||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var rcss=document.createElement('style');rcss.textContent='.acrc{display:grid;gap:10px;width:100%}.acrc .rrow{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 8px;padding:9px 0;border-top:1px solid var(--rule,#ddd);font-size:13.5px;line-height:1.38}.acrc .rrow>i{font-style:normal;font-weight:700;color:var(--ok,#3f6b4a)}.acrc .rrow b{font:400 14.5px/1.25 var(--display,serif)}.acrc .rrow .bt{display:block;color:var(--ink2,#666)}.acrc .rrow a{justify-self:start;display:inline-block;margin-top:4px;font:700 12.5px var(--text,system-ui);color:var(--ink,#222);text-decoration:none;border:1.5px solid var(--rule,#ddd);border-radius:999px;padding:4px 11px}.acrc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acrc .two button{font:700 15px var(--text,system-ui);border-radius:14px;padding:14px 8px;cursor:pointer;border:2px solid var(--ink,#222)}.acrc .acc{background:var(--ok,#3f6b4a);border-color:var(--ok,#3f6b4a)!important;color:#fff}.acrc .ask{background:var(--card,#fff);color:var(--ink,#222)}.acrc textarea{width:100%;box-sizing:border-box;min-height:70px;font:15px var(--text,system-ui);border-radius:12px;border:1.5px solid var(--rule,#ddd);padding:10px}.acrc .rst{font-size:13px;color:var(--ink2,#666);margin:0}.acrc a:focus-visible,.acrc button:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}';document.head.appendChild(rcss);
   function band(st){var sec=o.review&&(o.review.closest('.slide,section'));if(sec&&window.KindBand&&KindBand.set)KindBand.set(sec,st)}
-  /* v4.1 (the author 3 Dec 07:50Z: "I think it's important to have something look like an actual receipt... a watermark or something that says, "Actually this was
-     a work order and this is the receipt"... "This is how much it cost," etc., later on... lightweight... "Okay this was done and built." And where I can go and
-     try it... If it was built then I need to be redirected to the place so that I can try it immediately").
+  /* v4.1: the receipt, and a way to try what it lists.
      Item: {id, t:'what you asked for', built:'what we built', go:'s-<slide id>' (a screen on this page; open:'<data-open id>' also opens that tile) or link:'https://...'}. RECEIPT.cost is optional (later).
      Each line's main action is "Try it now ›": go scrolls to that screen (with Back to receipt), link opens the place. paint() never draws over a receipt. */
   var r2=document.createElement('style');r2.textContent='.rcpt{position:relative;overflow:hidden;background:#fffdf6;color:#23211c;border-radius:4px;padding:16px 14px 22px;box-shadow:0 2px 10px rgba(0,0,0,.12);font:13.5px/1.4 var(--text,system-ui);--zz:linear-gradient(-45deg,transparent 6px,#fffdf6 0) 0 0/12px 12px repeat-x,linear-gradient(45deg,transparent 6px,#fffdf6 0) 0 0/12px 12px repeat-x}.rcpt::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;background:linear-gradient(-45deg,var(--bg,#f2eadb) 6px,transparent 0) 0 6px/12px 12px repeat-x,linear-gradient(45deg,var(--bg,#f2eadb) 6px,transparent 0) 0 6px/12px 12px repeat-x}.rcpt .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:900 54px/1 var(--display,serif);letter-spacing:.12em;color:rgba(63,107,74,.10);transform:rotate(-18deg)}.rcpt .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1.5px dashed #b9b2a3;padding-bottom:8px;margin-bottom:6px}.rcpt .rh b{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.12em}.rcpt .rh s{font:700 11px ui-monospace,Menlo,monospace;color:#8a8478;text-decoration:line-through}.rcpt .rh span{font:11px ui-monospace,Menlo,monospace;color:#6b665c}.rcpt .ln{position:relative;padding:9px 0;border-bottom:1px dotted #cfc8b8}.rcpt .ln b{display:block;font:400 15px/1.25 var(--display,serif)}.rcpt .ln .bt{display:block;color:#57534a;margin-top:2px}.rcpt .ln .st{font:700 10.5px ui-monospace,Menlo,monospace;color:#3f6b4a;letter-spacing:.06em}.rcpt .try{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;margin-top:7px;background:#23211c;color:#fffdf6;font:700 14px var(--text,system-ui);border-radius:10px;padding:10px;text-decoration:none}.rcpt .tot{display:flex;justify-content:space-between;font:12px ui-monospace,Menlo,monospace;color:#6b665c;padding-top:8px}.rcpt .stamp{position:absolute;right:10px;top:46px;transform:rotate(9deg);border:2.5px solid #3f6b4a;color:#3f6b4a;border-radius:6px;padding:2px 8px;font:900 13px ui-monospace,Menlo,monospace;letter-spacing:.1em;opacity:.85}.rcpt .try:focus-visible{outline:3px solid var(--seal,#c33);outline-offset:2px}';document.head.appendChild(r2);
@@ -896,17 +869,11 @@ paintAll();play(deck.children[0]);lastPlayed=0;
 })();
 
 /* atlas-place v2 (kit/atlas-place/atlas-place.js), pasted inline after the deck is drawn.
-   v2 adds WHAT'S NEW. The author, 3 Dec 2026 04:14Z: "it really needs a very very tight loop on 'you said this' and 'you showed this'...
-   If it's something new that you want to show me on something that already existed, then it needs to be more guided...
-   something blinks that says, 'Okay what's new? This is the place that I want you to focus on.'"
+   v2 adds WHAT'S NEW: an update says what is new, and the page opens on it.
    init({...,news:{id:'<slide id>',ver:'<unique per update>',say:'<the same words the update message uses>',el:'<optional CSS selector>'}})
    An unseen news item wins over his last place: the page opens on that slide, the thing blinks, and a note says what is new.
    Once he has looked at it, place memory takes over again. Pass news:null when an update adds nothing new.
-   v2.1 NEVER MOVE HIM MID-ROUND. The author, 3 Dec 2026 04:27Z: "when these artefacts are changed in place, the screen moves from the screen
-   I'm at to the new screen, which is disruptive... I have to be able to go through the entire experience and then I do round 2."
-   If he was on this page in the last 15 minutes, the page stays on his slide; the news shows as a tap-to-see note and a ringed dot.
-   The author, 3 Dec 2026 03:37Z: "when I go to an artefact and I'm on page 4 and then I close the artefact, it remembers where I ended...
-   every time I click it, it starts from the beginning and I don't know if I actually went through it."
+   v2.1 NEVER MOVE HIM MID-ROUND: if he was on this page in the last 15 minutes, the page stays on his slide; the news shows as a tap-to-see note and a ringed dot.
    Remembers, per person: the last slide, and every slide seen. Reopens there, marks seen dots, and says so.
    Saved to db data/users/<id>/place-<key> (private to the viewer; needs capabilities db + user), with localStorage as a fast first guess. */
 window.AtlasPlace=(function(){
@@ -917,7 +884,7 @@ window.AtlasPlace=(function(){
   function mark(){if(!dots)return;[].forEach.call(dots.children,function(d,i){if(st.seen[ids[i]])d.setAttribute('data-seen','');else d.removeAttribute('data-seen')})}
   function note(t){var n=document.getElementById('atlas-place-note');if(!n){n=document.createElement('p');n.id='atlas-place-note';n.setAttribute('role','status');
       document.body.appendChild(n)}
-    /* the note sits in the card, above its content, never floating over a button (G14, the author 3 Dec 10:05Z) */
+    /* the note sits in the card, above its content, never floating over a button (G14) */
     var sl=deck&&deck.children[Math.max(0,Math.min(deck.children.length-1,cur()))],inn=sl&&(sl.querySelector('.in')||sl);if(inn&&n.parentNode!==inn)inn.insertBefore(n,inn.firstChild);
     n.textContent=t;n.hidden=false;n.onclick=note.tap||null;n.style.cursor=note.tap?'pointer':'';note.tap=null;n.classList.toggle('new',!!note.isNew);clearTimeout(note.t);note.t=setTimeout(function(){n.hidden=true},note.isNew?12000:6000);note.isNew=false}
   function data(){return {slide:st.slide,id:ids[st.slide]||'',seen:Object.keys(st.seen),newsSeen:st.newsSeen,of:ids.length,at:new Date().toISOString()}}
@@ -949,19 +916,15 @@ window.AtlasPlace=(function(){
   return {init:init,seen:function(){return Object.keys(st.seen)}};
 })();
 
-/* atlas-fit v1 (kit/atlas-fit/atlas-fit.js): every page fits every screen, folded phone first.
-   The author 3 Dec 2026 (on his phone): "when I open the Samsung Fold 8, everything breaks"; he wants the
-   "Same decision card but now you have more real estate". (Working name "power pages" only: not a title; Microsoft sells Power Pages.)
+/* atlas-fit v1 (kit/atlas-fit/atlas-fit.js): every page fits every screen, folded phone first: the same card, more real estate.
+   (Working name "power pages" only: not a title; Microsoft sells Power Pages.)
    Bands by the width the page has, never by device name:
      narrow  < 600px  : one card per screen (the base, no media query)
      middle >= 600px  : open Fold / small tablet: two panes, card + buttons on one side, its picture on the other
      wide   >= 1024px : laptop: same two panes at a reading width, centred
    Resizing (opening or closing the Fold) keeps him on the same card by INDEX, not by pixel offset.
    Use after the deck is drawn: AtlasFit.init({deck, slides:SLIDES}). Works with the kit slide shape: .slide > .in.two > (.phw picture) + (.side card).
-   v2 MORE ROOM, MORE INFORMATION. The author 3 Dec 2026 06:02Z (first real open-Fold view, chat left + page right, with an expand button):
-   "Opened up there's more information opened up than there is closed because of the real estate. The amount of information that is being
-   conveyed to you is dependent on the real estate that is available, not just the same information jammed into multiple surface areas."
-   Tiers by the width the PAGE has (the half pane beside chat is narrow; expanded is wide):
+   v2 MORE ROOM, MORE INFORMATION: tiers by the width the PAGE has (the half pane beside chat is narrow; expanded is wide):
      tier 1 (<600)  : the card alone.
      tier 2 (>=600) : + elements with class "tier2" (per card kind, our default: DECIDE what changes with each answer; LEARN the longer why and
                       its source; USE the steps; DONE what it changed; FYI nothing), and the picture beside the card.
@@ -1000,9 +963,6 @@ window.AtlasFit=(function(){
   return {init:init,index:function(){return idx},tier:function(){var w=deck?deck.clientWidth:innerWidth;return innerWidth>=1024?3:innerWidth>=600?2:1}};
 })();
 /* blind-pick v1 (kit/house-kit/blind-pick.js): he picks first, then sees our pick.
-   The author 3 Dec 2026 05:42Z: "If you say 'recommended' then my inclination is to, I guess, defer to you because I don't know enough...
-   Also 'recommended' can be like, 'Yeah I genuinely agree.'... But I also want recommendations, right? That's the whole point."
-   05:43Z, on the fix (decisions that matter: you tap first, our pick is revealed after, with why): "Whatever this fix is, I want".
    Science: default effect, anchoring, automation bias. Fix: own view first, then the advice.
    Use, after the deck is drawn: BlindPick.init({deck, slides:SLIDES})
    A slide is BLIND when s.matters===true, or s.kind==='decide' and s.matters!==false. OUR default for "matters" (his to correct):
@@ -1010,14 +970,9 @@ window.AtlasFit=(function(){
    Each tap container gets data-mode="blind"|"shown"; read BlindPick.outcome(slideId,pickedKey) -> 'agreed'|'differed'|'deferred'
    and store it with his tap. On a blind slide, after his tap: our pick is revealed with s.why_rec; if he differed, his "say" box opens
    with "What made you pick that? (one line)". */
-/* blind-pick v2 = decision card v1.6 (the author 3 Dec 2026 07:03Z: "if I pick something that the AI didn't recommend, I should be able to
-   actually go back and change it, right, and be like, 'Actually no, I prefer actually going with the AI this time.'").
-   After a differing pick the reveal carries a "Go with your pick instead" button: one tap switches to our pick (it clicks our tile, so the
+/* blind-pick v2 = decision card v1.6: after a differing pick the reveal carries a "Go with your pick instead" button: one tap switches to our pick (it clicks our tile, so the
    page saves and rings as usual) and outcome() then returns 'switched' (picked differently, switched after the reveal). Log it as its own outcome. */
-/* blind-pick v2.1 = decision card v1.8 (the author 3 Dec 2026 07:06Z, page comment on a low-stakes card that hid our pick: "Actually I don't know
-   what decision I'm expected to make here. For a low-stakes thing I think "recommended" is okay to have recommended there because if it's
-   low-stakes and reversible I don't really care. Let's just move forward, type of thing").
-   Change: a card is BLIND only when s.matters===true. A Decide card without it shows our pick openly (outcome agreed->'deferred').
+/* blind-pick v2.1 = decision card v1.8: a card is BLIND only when s.matters===true. A Decide card without it shows our pick openly (outcome agreed->'deferred').
    Set matters:true only when the pick is hard to undo, costs money, goes outside, changes his goal, brand or story, or sets a standing rule. */
 window.BlindPick=(function(){
   var rec={},mode={},why={},first={};
@@ -1026,21 +981,20 @@ window.BlindPick=(function(){
     var css=document.createElement('style');css.textContent='.goours{all:unset;cursor:pointer;margin-top:6px;display:inline-block;font:700 13px var(--text,system-ui);padding:6px 12px;border-radius:999px;border:1.5px solid var(--ok,#3f6b4a);color:var(--ok,#3f6b4a)}.goours:focus-visible{outline:3px solid var(--seal,#c2412d);outline-offset:2px}.reveal{margin:6px 0 0;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1.5px solid var(--ok)}.reveal.diff{background:color-mix(in srgb,var(--gold) 14%,var(--card));border-color:var(--gold)}';document.head.appendChild(css);
     (o.slides||[]).forEach(function(s){
       var sec=document.getElementById('s-'+s.id);if(!sec||!s.rec)return;var tap=sec.querySelector('.tap');if(!tap)return;
-      var blind=s.rubric?false:(window.BigCalls?BigCalls.isBig(s):s.matters===true);/* v2.1 + 6 Dec: big calls, as he tunes them, hide our pick */rec[s.id]=s.rec;mode[s.id]=blind?'blind':'shown';why[s.id]=s.why_rec||'';
+      var blind=s.rubric?false:(window.BigCalls?BigCalls.isBig(s):s.matters===true);/* v2.1: big calls, as he tunes them, hide our pick */rec[s.id]=s.rec;mode[s.id]=blind?'blind':'shown';why[s.id]=s.why_rec||'';
       tap.setAttribute('data-mode',mode[s.id]);if(!blind)return;
       var rb=tap.querySelector('button.rec');var badge=rb&&rb.querySelector('.badge');
       if(rb){rb.classList.remove('rec');rb.setAttribute('aria-label',(rb.getAttribute('aria-label')||'').replace(' (recommended)',''))}if(badge)badge.hidden=true;
       tap.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;if(!first[s.id])first[s.id]=b.getAttribute('data-v');
         setTimeout(function(){if(rb)rb.classList.add('rec');if(badge)badge.hidden=false;
-          var k=b.getAttribute('data-v'),own=k==='change',d=k!==s.rec,r=sec.querySelector('.reveal');var rfo=sec.querySelector('.reflect');if(rfo)rfo.remove();if(d&&!own&&window.Reflect2){if(r)r.remove();var sy=document.getElementById('say-'+s.id);if(sy)sy.hidden=true;Reflect2(s,k,sec,tap,rb);return}/* v2.2 fix (the author 3 Dec 10:02Z: tapping Write something else said Same as our pick) */if(!r){r=document.createElement('p');r.className='reveal';r.setAttribute('role','status');tap.after(r)}
+          var k=b.getAttribute('data-v'),own=k==='change',d=k!==s.rec,r=sec.querySelector('.reveal');var rfo=sec.querySelector('.reflect');if(rfo)rfo.remove();if(d&&!own&&window.Reflect2){if(r)r.remove();var sy=document.getElementById('say-'+s.id);if(sy)sy.hidden=true;Reflect2(s,k,sec,tap,rb);return}/* v2.2 fix: tapping Write something else now reports your own words, not Same as our pick */if(!r){r=document.createElement('p');r.className='reveal';r.setAttribute('role','status');tap.after(r)}
           r.classList.toggle('diff',d);r.textContent=(own?'Your own words. Our pick was '+s.rec:d?'You picked differently. Our pick was '+s.rec:'Same as our pick')+(why[s.id]?': '+why[s.id]:'.');if(d&&rb){var sw=document.createElement('button');sw.type='button';sw.className='goours';sw.textContent='Go with our pick ('+s.rec+') instead';sw.onclick=function(){rb.click();sw.remove()};r.appendChild(document.createElement('br'));r.appendChild(sw)}if(!d&&first[s.id]&&first[s.id]!==s.rec&&k===s.rec){r.textContent='Switched to our pick ('+s.rec+'). Counted as switched after the reveal.'}
           if(d){var say=document.getElementById('say-'+s.id),w=document.getElementById('w-'+s.id);if(say){say.hidden=false;if(w){if(!own)w.placeholder='What made you pick that? (one line)';w.focus()}}}},60)},true);
     })}
   return {init:init,first:function(id){return first[id]},outcome:outcome,mode:function(id){return mode[id]}};
 })();
 
-/* DIFFER, THEN REFLECT (the author 6 Dec 10:29: "if it's your pick then it just moves forward. If it's not, that's the learning experience... What is it that made you choose that?
-   ... Guiding and leading me to more disciplined decision-making"). On a card whose pick was hidden, a different pick stays on the screen: his choice and ours side by side
+/* DIFFER, THEN REFLECT: on a card whose pick was hidden, a different pick stays on the screen: his choice and ours side by side
    with their trade-offs, our reason, then "What made you choose X?" with four disciplined reasons and one line. Keep moves on and records the reason as a candidate rule;
    Switch takes our pick and moves on. Own words keep the old say box. */
 window.Reflect2=function(s,k,sec,tap,rb){if(s.rubric&&window.Rubric)return Rubric.reflect(s,k,sec,tap,rb);
@@ -1073,9 +1027,7 @@ AtlasPlace.init({deck,dots,ids:SLIDES.map(s=>s.id),key:'sample-day-one',news:{id
 
 /*VOICE*/
 
-/* screen-note v1 (kit/house-kit/screen-note.js), 4 Dec 2026.
-   The author 01:00Z: "I should also be able to comment on all of the screens ... It might be something about the screen itself.
-   Feedback might just be a comment or a thought ... on all of the artefacts". And: "I should be able to attach screenshots."
+/* screen-note v1 (kit/house-kit/screen-note.js): a note on any screen, words or a screenshot.
    A small "Note on this screen" button sits at the foot of every screen (inline, never floating over buttons). It opens a sheet: words + a screenshot (pick, take, or paste).
    The note rings the owning thread through AtlasRing (kind 'note', with the screen id and the picture's url).
    Needs: atlas-ring.js loaded first. Declare capabilities {comments:{}, db:{}, user:{}, assets:{}, mcp:{... fire_trigger}}.
@@ -1119,7 +1071,7 @@ window.ScreenNote=(function(){
 })();
 
 ScreenNote.init();
-/* COMMENT ON ANY PART (the author 6 Dec 10:49: "Should be a comment on this page everywhere... Ideally it would be somewhere on the bottom right of each component"): a small bubble at the bottom right of each part opens the note sheet about that part. */
+/* COMMENT ON ANY PART: a small bubble at the bottom right of each part opens the note sheet about that part. */
 (function(){var MAP=[['.spine','these steps'],['.avr','the advisers'],['.rub','your rubric'],['.rvw','what happened'],['.sendb','what leaves'],['.connb','what it may do'],['.kvis','this picture'],['.rw','choice'],['.stopl','what would change our mind'],['.dec','your steps and principles'],['.kwhy','why we decide'],['.mapbox','the picture'],['.ktie','why this here']];
   document.querySelectorAll('.slide').forEach(function(sec){var h=((sec.querySelector('h2')||{}).textContent||'').trim();MAP.forEach(function(m){sec.querySelectorAll(m[0]).forEach(function(el){if(el.querySelector(':scope > .cmt'))return;var lab=m[1];if(m[0]==='.rw'){var b=el.querySelector('.rwh b');lab='choice '+(b?b.textContent:'')}if(m[0]==='.spine .sp'){var bb=el.querySelector('b');lab=(bb?bb.textContent.replace(/^\d/,''):'line').toLowerCase()}var c=document.createElement('button');c.type='button';c.className='cmt';c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';c.setAttribute('aria-label','Comment on '+lab);c.dataset.cmt=sec.id+' · '+lab;c.dataset.lab=h+' · '+lab;el.classList.add('hascmt');el.appendChild(c)})})});
   document.addEventListener('click',function(e){var c=e.target.closest('.cmt');if(!c)return;e.stopPropagation();e.preventDefault();if(window.__snOpen)window.__snOpen(c.dataset.cmt,c.dataset.lab)},true);
@@ -1127,9 +1079,9 @@ ScreenNote.init();
 })();
 </script>
 <script>
-/* fit-text v1 (10 Dec 2026 13:34, the author 13:31: "I've sent multiple times feedback about this overflow that still hasn't been fixed").
+/* fit-text v1: every line of a drawing is measured with the fonts the reader really has.
    The build's fit check measured with a stand-in font, so a line could pass there and still run past its box on his phone.
-   Here every line of a drawing is measured with the fonts the reader really has, and shrunk until it fits its box (never below 60%). */
+   Here every line is measured in the browser and shrunk until it fits its box (never below 60%). */
 (function(){
   function room(t,vb){var x=parseFloat(t.getAttribute('x'))||0,a=t.getAttribute('text-anchor')||'start',W=vb.x+vb.width,pad=12;
     return a==='middle'?2*Math.min(x-vb.x-pad,W-pad-x):a==='end'?x-vb.x-pad:W-pad-x}
@@ -1148,7 +1100,7 @@ ScreenNote.init();
 })();
 </script>
 <script>
-/* Rubric chips: a name that does not fit its chip is shortened with an ellipsis, measured in the browser with the fonts it really has, never left blank (the author 7 Dec 15:26: "seems something wrong with the size?") */
+/* Rubric chips: a name that does not fit its chip is shortened with an ellipsis, measured in the browser with the fonts it really has, never left blank */
 (function(){
   function fit(){document.querySelectorAll('.rub-ch svg .rcs').forEach(function(t){
     var r=t.previousElementSibling;if(!r||r.tagName.toLowerCase()!=='rect')return;

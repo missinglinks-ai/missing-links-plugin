@@ -1,4 +1,4 @@
-/* decision-slide v1 (kit/house-kit/decision-slide.css), from exemplars/decide-by-storyboard.html (the author approved 3 Dec 05:20Z; 05:15Z asked to 'lock that sort of formatting'). Needs part-colours.css. JS: copy tapHtml() and slideHtml() from that exemplar. */
+/* decision-slide v1 (kit/house-kit/decision-slide.css), from the decide-by-storyboard pattern in kit/house-kit/EXEMPLARS.md (the author approved 3 Dec 05:20Z; 05:15Z asked to 'lock that sort of formatting'). Needs part-colours.css. JS: copy tapHtml() and slideHtml() from kit/storyboard/template.html. */
 .dyk{display:grid;gap:3px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c3) 12%,var(--card));border:1.5px solid var(--c3)}
 .dyk p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .dyk .dykh{display:flex;align-items:center;gap:6px;font:400 15px/1.2 var(--display);color:var(--c3)}

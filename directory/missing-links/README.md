@@ -53,7 +53,7 @@ Nothing. Missing Links is free for good, and nothing of yours is locked. The Atl
 - **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), the radar (daily) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
 - **Commands**: `/setup` runs the setup.
 - **Hooks**: none in this edition. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.
-- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. The 18 acceptance tests on the probability code (`references/bayes.md`) run in the marketplace edition.
+- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. The 39 acceptance tests on the probability code (`references/bayes.md`) and the 37 listing tests run in the marketplace edition.
 
 **Atlas on your computer.** You can optionally use your own Atlas Library. If requested, setup walks you through it (`skills/missing-links/references/atlas-setup.md`): install the Atlas desktop app, enter its licence, press Connect so Atlas adds its own connector to Claude, then Claude places the method's skills and fills your Library in waves, after your yes. This needs the Claude desktop app, Claude Code or Cowork on that computer. The connector entry itself isn't in this plugin, because Atlas writes it for your computer when you press Connect; the plugin checks that it is there and stops the jobs that need it if it isn't.
 
@@ -88,6 +88,15 @@ Not inside:
 - **A page looks plain.** The two typefaces come from Google Fonts. Where they cannot load, the page uses your device's own and everything else works.
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
+
+## What changed in 0.2.12 (16 Dec 2026)
+
+- Carries the public privacy fixes; the release check runs the 37 listing tests.
+- The directory edition's start pack, send rules and exemplars name only kit files it ships; the page template carries no dated record; the kit's check refuses the wrong-thread trigger id by its hash.
+
+## What changed in 0.2.11 (16 Dec 2026)
+
+- Answers from Exa that arrive with each probability rounded to four decimals (a total such as 1.0001) are accepted again, so their evidence counts in the sealed guess instead of dropping out.
 
 ## What changed in 0.2.10 (16 Dec 2026)
 
@@ -160,9 +169,9 @@ Not inside:
 
 - `/setup` now runs the missing-links skill's own setup. In 0.1.0 it named a skill that wasn't in the plugin.
 - The skill names the Exa tool it calls (`web_search_advanced_exa` with typed questions) and keeps a `score` answer out of the sealed guess.
-- `references/bayes.md` holds the hardened version, as code to save as `bayes.py`: it passes all 18 acceptance tests and refuses bad input instead of turning it into a number.
+- `references/bayes.md` holds the hardened version, as code to save as `bayes.py`: it passes all 39 acceptance tests and refuses bad input instead of turning it into a number.
 - The guess of your pick and the guess of whether the decision held are sealed and scored apart.
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.2.10, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.2.12, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

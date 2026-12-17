@@ -15,7 +15,7 @@ Why: on 2 Dec a new thread built a page from a blank file and lost the approved 
 | `../atlas-fit/` | Every screen, folded phone first: two panes on the open Fold, same card kept on resize; fit-check.js at three sizes (3 Dec). |
 | `blind-pick.js` | On decisions that matter he picks first, then sees our pick; taps logged as agreed, deferred or differed (the author 3 Dec 05:43Z). |
 | `card-kinds.js` | Kind band on every card: DECIDE (seal), LEARN, USE, DONE, FYI (the author 3 Dec 05:39Z). `KindClose(kind,id)`: only DECIDE asks Yes / Change; other kinds close with Got it + Add a comment (06:37Z, START-PACK 22, check.js G10). |
-| `decision-slide.css` | Decision slide format: quote, Did you know?, question, picture tiles (the author approved 3 Dec 05:20Z). Exemplar: exemplars/decide-by-storyboard.html. |
+| `decision-slide.css` | Decision slide format: quote, Did you know?, question, picture tiles (the author approved 3 Dec 05:20Z). Pattern: decide-by-storyboard in kit/house-kit/EXEMPLARS.md. |
 | `part-colours.css` | Colour per part on every page, light and dark (the author tapped A, 3 Dec 04:20Z). Paste after the template :root. |
 | `said-check.js` | What we say = what he sees: the update message must name the page by its title and use its `news.say` words (3 Dec, START-PACK step 9). |
 | `SEND.md` + `send-check.js` | Send must reach Claude: own scheduled task, declared capabilities, post-publish check (3 Dec). |

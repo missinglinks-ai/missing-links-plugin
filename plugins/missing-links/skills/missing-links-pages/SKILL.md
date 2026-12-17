@@ -11,7 +11,7 @@ A published page belongs to the account that published it, so pages never travel
 
 ## What is here
 
-- `assets/kit/`: the page kit. `storyboard/build.js` builds a page from one content file and runs every check (`house-kit/check.js`, `atlas-fit/fit-check.js`); `storyboard/compose.js` builds one from a list of cards; `storyboard/starter-content.js` is the blank to fill. `house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet. `storyboard/pages.json` starts empty: it fills with this person's own pages.
+- `assets/kit/`: the page kit. `storyboard/build.js` builds a page from one content file and runs every check (`kit/house-kit/check.js`, `atlas-fit/fit-check.js`); `storyboard/compose.js` builds one from a list of cards; `storyboard/starter-content.js` is the blank to fill. `kit/house-kit/DECISION-CARD.md` and `START-PACK.md` hold the rules each card must meet. `storyboard/pages.json` starts empty: it fills with this person's own pages.
 - `assets/kit-tools/`: two helpers the kit's notes name.
 - `assets/design-system/`: the Missing Links design system (tokens, components, the card kinds and the guides: cards, the person, the Lattice, the buttons, start here).
 

@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.2.12",
- "made": "2026-12-16",
+ "version": "0.2.13",
+ "made": "2026-12-17",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -327,6 +327,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retires the shared reports folder and the 0.2.8 wording of two schedules.",
  "changes": [
+  "0.2.13: three worked examples in the main skill, each asking for your yes before anything is kept; a report check in the main skill that reads a report's words before they are written, which no step calls yet; the pages kit's send check reads a trigger id in single or double quotes; the start pack and decision card agree on classic mode and on where the sealed fingerprint is kept",
   "0.2.12: carries the public privacy fixes; the release check runs the 37 listing tests",
   "0.2.11: accept Exa answers rounded to four decimals (totals within 0.001 of one) instead of dropping them from the sealed guess",
   "0.2.10: retires the shared reports folder and the 0.2.8 wording of the morning check and radar (offered on a yes, files kept); reports carry nothing from the record; one procedure in the bisociation skill",
@@ -349,10 +350,10 @@
   }
  },
  "files_sha256": {
-  ".claude-plugin/plugin.json": "5671929352bbeff2dc51c695cf52ffc3b2317e9e05f53b50aba2b36fcf255912",
+  ".claude-plugin/plugin.json": "3cf22ec3b876914cb754f15f49e2e72ad0757a937847a53969d325e4f51d4244",
   ".mcp.json": "6af06ca09eb4859e7bae80cc77d2b4b643ebe472d4ed25649f235310ef3d587b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "README.md": "fbd6528092983295d2b8a74da78a36188ea8c81208daf1b0c6b097459ae63a29",
+  "README.md": "9caab365ef6b199625d22a80c987cfba8db8ca939556108425b4e5b17ff588fa",
   "commands/setup.md": "6cd4887d213ff9d526b727cd34622757c8ec1c317570fb632e59beba971c10d3",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",
   "skills/atlas-context-discovery/JIT-CONTEXT.md": "fc627f7e97353cb15f98b93ff30c1d07412422fb13d7eb2d06fb16e787e0f7c1",
@@ -407,7 +408,7 @@
   "skills/missing-links-pages/assets/design-system/tokens.json": "045c3762422fa688a34f4f0501b047c25b15d05362a8de234ecb96bd95ade71a",
   "skills/missing-links-pages/assets/kit-tools/force_light.py": "88b4d3cf2c5f10adfa323b70209e72053526d2082b69f36b206fbc4e78333c0a",
   "skills/missing-links-pages/assets/kit-tools/make_content.py": "cc915214fe221cf84bd18de405bf33832de54fa982a95caaab0b19d6284063c5",
-  "skills/missing-links-pages/assets/kit/START-PACK.md": "a34860e08cc0eeddd1cd2ac6f290c56a8c349291762fdee2447c6994662e32b8",
+  "skills/missing-links-pages/assets/kit/START-PACK.md": "68dadae9f36d85d85c2d1dd89f1d56d74b29adbef5e5ccf7bc3e8e9adcc85330",
   "skills/missing-links-pages/assets/kit/atlas-close/README.md": "5d98dbfbde0db2aaa086fdef9f8d1d8ee72555dbc6439ab6f990ff07c28deef8",
   "skills/missing-links-pages/assets/kit/atlas-close/atlas-close-v1.js": "b004295a6341fe31092f2407be6b02520f6c264f37f6a093a363596e32751490",
   "skills/missing-links-pages/assets/kit/atlas-close/atlas-close.js": "f108ce13ab858984fce4b005686a9388365b1428fdef54d231692ecba01dc2b9",
@@ -418,14 +419,14 @@
   "skills/missing-links-pages/assets/kit/atlas-place/atlas-place.js": "854353ec046f9c5cb0a587a8c8b6e27285b9ac3ed8945830b6c845a7fb19ba46",
   "skills/missing-links-pages/assets/kit/atlas-ring/README.md": "d86c7847b117046a6e33dae4328070c84df7b6697a9eb60be9489f44568ce7f2",
   "skills/missing-links-pages/assets/kit/atlas-ring/atlas-ring.js": "c5d6d2594168bf0d2d5eb8d4ab6d9c1ab9109516698f50e7f973c51e06bd0934",
-  "skills/missing-links-pages/assets/kit/house-kit/DECISION-CARD.md": "942b34a9d6f3abcc35891ab7380824cb8f7aa5776517edfd91e2f59ffbd057c9",
+  "skills/missing-links-pages/assets/kit/house-kit/DECISION-CARD.md": "c780f6a1349516d063fdb8590260811afac982d0aa0b717f31e88a9263eb2223",
   "skills/missing-links-pages/assets/kit/house-kit/EXEMPLARS.md": "d73240c10cd425eac72551359a7dfd66153f33e20786aecc419fa02d5578e199",
   "skills/missing-links-pages/assets/kit/house-kit/README.md": "199bed0dda77999bd266c2f4b5afc3d171ec012e687a0d270583687a2c1db625",
   "skills/missing-links-pages/assets/kit/house-kit/ROUNDS.md": "e643519a58d19e1135ff95e73c596a9adc89a5aca02d701d91f38b6330054128",
   "skills/missing-links-pages/assets/kit/house-kit/SEND.md": "92c9fc1207799cefe26cd3e726d730d0e51d96f16c317f7d2c63c0e28d610088",
   "skills/missing-links-pages/assets/kit/house-kit/blind-pick.js": "8d86d48b58cd9ea82988ba265a165fd1ab16ae25687fe121390684c37ae555d1",
   "skills/missing-links-pages/assets/kit/house-kit/card-kinds.js": "a163bc09a87c87804572c9ef5b57f53f30abe95f9b29aba35fa2bf04392d793d",
-  "skills/missing-links-pages/assets/kit/house-kit/check.js": "4536ab02a741b3f256e584955a724701c37caa4eb4f4441e798367397398df77",
+  "skills/missing-links-pages/assets/kit/house-kit/check.js": "2764c269458023293fed73971bdcf451c772bbf8d419f717478163b2410fb930",
   "skills/missing-links-pages/assets/kit/house-kit/decision-slide.css": "cb9945d3f1fd77c1ca37e5ccb69614a3ef85e1e7068da48dd3e9944c365773e8",
   "skills/missing-links-pages/assets/kit/house-kit/part-colours.css": "324d7a646a6cac3934561ff64abc7274a118e919d175c64b265e721496fab1a1",
   "skills/missing-links-pages/assets/kit/house-kit/polish-rubric.md": "0e02b5d3a12a0b7f27cdc536dab5a5da0654b8309670a30dc23efe3f97800ebd",
@@ -433,7 +434,7 @@
   "skills/missing-links-pages/assets/kit/house-kit/screen-note.js": "092d2748a3feae70f9f9536a14c1acaba85f1d87e1d893b6d3339d69dd0e719a",
   "skills/missing-links-pages/assets/kit/house-kit/send-check.js": "4e6fdc101dad0c6c97b80580cd1f1d7bb62edf91aaa21ee1120ceabbaf8abd31",
   "skills/missing-links-pages/assets/kit/storyboard/README.md": "0f45fcca10f17720fc267c3e761b92c3737b27e047212893ca3db823a29d4aed",
-  "skills/missing-links-pages/assets/kit/storyboard/build.js": "4346c8cf0b1c35320dd37f4385fd262ff4d7638ce2e26ab57d941998aaada77c",
+  "skills/missing-links-pages/assets/kit/storyboard/build.js": "0643d49b7f7e2cc7af5af5170c479860d1f847fae72a0970afa9f214c9ac0fd2",
   "skills/missing-links-pages/assets/kit/storyboard/compose.js": "24c9140563b9bc95b87975404689861268ac795208a1a7ce21b18b813d5f369e",
   "skills/missing-links-pages/assets/kit/storyboard/kinds.part.js": "ebc4fa2dba2a68709ad69e83e62713fbaceac0923902a8c25acc2cd109680e22",
   "skills/missing-links-pages/assets/kit/storyboard/missinglink-unified.part.js": "bf71f1a19aaea2bc24358ed9acfee96063648e969b0bdc18ad6117f5e5db3933",
@@ -445,7 +446,7 @@
   "skills/missing-links-pages/assets/kit/storyboard/template.html": "14551a7f3c470cb67bb0e496d4e61cc920cf3a723d45eaf16dc57ba5e59a3007",
   "skills/missing-links-pages/assets/kit/storyboard/voice.js": "f87cd7b1c13756e5ae5a08750b4f9fedb669721ff570247805676a957547353d",
   "skills/missing-links-reconcile/SKILL.md": "f52007b7f57c07f8cea07941e372b1f2ac6943cbc7665b5016a7386c2d0fd237",
-  "skills/missing-links/SKILL.md": "b5856ee3953231f5ff1fc697d3f92508b5ff8b32853b811fd09c6a56f66b4fdd",
+  "skills/missing-links/SKILL.md": "b50be859e62ea2dfe88219735bba5340e01f8b72a6062f785be4b5c5cce98d67",
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
   "skills/missing-links/references/atlas-setup.md": "35fd1ed256701d393d16bcfac47eb7367938748a70d86d067858535cf38837c8",
   "skills/missing-links/references/boot-pack-r5.md": "d99f08f0f33aef21682e1e3913d15fdb32eb21578b974244a3726f0e216e67d5",
@@ -454,8 +455,11 @@
   "skills/missing-links/references/report.md": "40ea75778b0882248c49e51f2cc85f63682bb8d5ec79449bf063e46943153c3d",
   "skills/missing-links/references/setup.md": "ab514f009a21294d133094e566383e0972bb384c49381450cb8a722f0f2392c3",
   "skills/missing-links/references/words.md": "60125850cbe4b23754d7f85f843b2fa915233133d70ed940856a119fb6b25366",
+  "skills/missing-links/references/worked-examples.md": "a3cbe79285155a98a1c41e6c934f49ccde67a5098a0d74fcaef7d4f279ae9061",
   "skills/missing-links/scripts/bayes.py": "6857109b3ec3ce8ed6f9077d2dd84e5b05b527f56b4a4c4cee6867db1612dd69",
+  "skills/missing-links/scripts/check_report.py": "fae31d64014dd37f00f188687c275f8a92dc4fce0db647b52b7cd80748fa4b7d",
   "tests/regression.py": "1d8b84319eea46d9ff2a1887b58a0956b00846c8b1afaba68569413a6a3d1822",
-  "tests/test_listing.py": "457aecbd94cd95eb1555709dfc8dccac32e5062f7bdb8431a065175c69858ee5"
+  "tests/test_check_report.py": "ac1662c887004c3ed580dd113369ce8ceb11c5d54a99f738e035ce41a75dae42",
+  "tests/test_listing.py": "9507fedddba6cb375759c89dd8fd26781a956d29f8bce089edc7010cbfc2e7d7"
  }
 }

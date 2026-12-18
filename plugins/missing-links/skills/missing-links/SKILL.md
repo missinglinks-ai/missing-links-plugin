@@ -57,6 +57,7 @@ Before running the probability code, show its source and inputs and obtain appro
 - **Two guesses, kept apart.** The sealed guess above forecasts the person's pick, and is scored at their tap. Whether the decision held is a second guess: seal it separately, as `seal(card_id + ':outcome', forecast, at)` over the done-when results, and score it at the check date against what happened. Never score one with the other, and never show one as the other.
   - A source with no scored record counts at weight 0.5. After five scored calls, use `earned_weight(scores)`: a source that has been right gets a bigger hand, and one that has been wrong loses it.
 - **Plain words for every number.** Say each chance the way `references/plain-words.md` says it: marbles in jars, a lean and not a promise, and how many marbles are in play. The pack's house rule still holds: words first, and the numbers behind "show the working".
+- **Worked examples.** `references/worked-examples.md` walks three invented examples of keeping a call and its outcome, with the person's yes asked before each write. Follow their order; never copy their words to a real person.
 
 ## Other skills in this plugin
 

@@ -114,10 +114,10 @@ const INPAGE=()=>{
   if(/AtlasRing|data-v="yes"|bigbtn/.test(html)){
     // the real config calls, not usage examples inside a /* */ comment (the full atlas-ring.js header carries examples): every call in the page can wire the send, and every trigger id inside each
     const src=html.replace(/\/\*[\s\S]*?\*\//g,'');const cfg=[...src.matchAll(/AtlasRing\.config\(\{[^}]*\}\)/g)].map(m=>m[0]).join('\n');
-    const hasTrig=/trigger\s*:\s*'trig_[A-Za-z0-9]+'/.test(cfg),isClassic=/classic\s*:\s*true\b/.test(cfg);
+    const hasTrig=/trigger\s*:\s*(['"])trig_[A-Za-z0-9]+\1/.test(cfg),isClassic=/classic\s*:\s*true\b/.test(cfg);
     // every trigger id that ever appeared in this kit's own files (check.js and kit/storyboard/template.html, over the repository's history), held as the first 16 hex characters of their SHA-256: that prefix is enough to tell these ids from any other, and it keeps the line under the data floor's key pattern; no page may ring one
     const REFUSED=['a97fa2b38f6f04c7','d5d2271b3b90eb39'];
-    const wrongThread=[...cfg.matchAll(/trigger\s*:\s*'(trig_[A-Za-z0-9]+)'/g)].some(m=>REFUSED.includes(crypto.createHash('sha256').update(m[1]).digest('hex').slice(0,16)));
+    const wrongThread=[...cfg.matchAll(/trigger\s*:\s*(['"])(trig_[A-Za-z0-9]+)\1/g)].some(m=>REFUSED.includes(crypto.createHash('sha256').update(m[2]).digest('hex').slice(0,16)));
     // classic mode (4 Dec 2026, SEND.md): a classic claude.ai project has no scheduled task; the ring keeps every tap and sends one comment at the closing tap
     if(!/AtlasRing\.send|window\.AtlasRing/.test(html))g0.push('no atlas-ring: taps cannot reach Claude (paste kit/atlas-ring/atlas-ring.js)');
     else if(hasTrig&&isClassic)g0.push('Send wired two ways: AtlasRing.config has both a trigger id and classic:true. Pick one: trigger:\'trig_...\' in a session project, or classic:true (no trigger) in a classic claude.ai project. See kit/house-kit/SEND.md');

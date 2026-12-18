@@ -51,7 +51,7 @@ Nothing. Missing Links is free for good, and nothing of yours is locked. The Atl
 - **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), the radar (daily) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
 - **Commands**: `/setup` runs the setup.
 - **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.
-- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 37 listing tests.
+- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 51 listing tests.
 
 **Atlas on your computer.** You can optionally use your own Atlas Library. If requested, setup walks you through it (`skills/missing-links/references/atlas-setup.md`): install the Atlas desktop app, enter its licence, press Connect so Atlas adds its own connector to Claude, then Claude places the method's skills and fills your Library in waves, after your yes. This needs the Claude desktop app, Claude Code or Cowork on that computer. The connector entry itself isn't in this plugin, because Atlas writes it for your computer when you press Connect; the plugin checks that it is there and stops the jobs that need it if it isn't.
 
@@ -86,6 +86,15 @@ Not inside:
 - **A page looks plain.** The two typefaces come from Google Fonts. Where they cannot load, the page uses your device's own and everything else works.
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
+
+## What changed in 0.2.13 (17 Dec 2026)
+
+- The pages kit's send check reads a trigger id written in double quotes as well as single quotes, so a page cannot slip a wrong thread past it that way.
+- The start pack says a page in classic mode needs no `fire_trigger` call and no `mcp` capability, as the send rules already did.
+- The start pack and the decision card say where a card's sealed guess is kept: in the place you chose for your record (your own storage, Drive, or the Missing Links service), and in the chat or the page's own record only when you keep no saved record.
+- The main skill carries three worked examples, with invented people and decisions, each asking for your yes before anything is kept.
+- New in this version: the main skill carries a report check. It reads a report's words, and your words for a "Still broken" answer, before they are written anywhere, and refuses three kinds: at least six words in a row copied from your record or notes; at least two capitalised words in a row, unless every one of them is a word of your own name or a common word, and any email address (this is how it looks for other people's names, so it does not catch a single first name or a name written without capitals: read the words yourself before you say yes); and passwords or keys (a password, secret, token or key name with a value, or a run shaped like a key). A refusal shows only the kind that matched and its line number, never the words themselves, and asks for the words again in general terms; nothing is written. No step in this version calls the check yet.
+- The release's own listing tests are stricter, and a checkout without the full history now skips the history test it cannot run instead of failing it.
 
 ## What changed in 0.2.12 (16 Dec 2026)
 
@@ -172,4 +181,4 @@ Not inside:
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.2.12, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.2.13, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

@@ -422,16 +422,16 @@ class ReleaseBoundaries(unittest.TestCase):
         that the kit's check makes as a written list: the trigger is the person's own, made in this
         chat with create_trigger and never copied from a sample, a template, an exemplar or another
         page; not a trigger id and classic:true together; not neither outside classic mode; a
-        fire_trigger call; and the SEND.md capability set. SEND.md holds no hashes to compare a
-        trigger against, so the refusal rule stands in words. The edition ships no checker either, so
-        its pack gives no checker command."""
+        fire_trigger call except in classic mode, as SEND.md says; and the SEND.md capability set.
+        SEND.md holds no hashes to compare a trigger against, so the refusal rule stands in words.
+        The edition ships no checker either, so its pack gives no checker command."""
         pack = (PLUGIN.parents[1] / "directory" / "missing-links" / "skills/missing-links-pages/assets/kit/START-PACK.md")
         text = pack.read_text(encoding="utf-8")
         step2 = next((line for line in text.splitlines()
                       if line.startswith("2. **Check:**")), "")
         self.assertTrue(step2, "the directory START-PACK has no step 2")
         for phrase in ("trigger id", "create_trigger", "never copy", "classic:true", "classic mode",
-                       "fire_trigger", "capability set"):
+                       "fire_trigger", "except in classic mode", "capability set"):
             self.assertIn(phrase, step2,
                           "the directory START-PACK step 2 does not list the send check named by: %s" % phrase)
         for command in ("node check.js", "SKIP_G0"):
@@ -464,6 +464,32 @@ class ReleaseBoundaries(unittest.TestCase):
             self.assertNotIn("DECIDE cards (and any slide with `matters:true`)", pack,
                              "START-PACK item 18 still hides the pick on every DECIDE card in %s" % where)
 
+    def test_the_fingerprint_is_kept_where_the_person_chose(self):
+        """The sealed guess's fingerprint is kept where the person chose to keep their record, not always on
+        Drive: START-PACK item 34 and DECISION-CARD say so in both editions, and neither they nor the
+        builder's message send it to Drive regardless."""
+        old, only, elsewhere = "uploaded to Drive working/lattice", "only when they keep no saved record", "another place"
+        build = (PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/build.js").read_text(encoding="utf-8")
+        self.assertFalse(old in build, "build.js still says the fingerprint always goes to Drive")
+        self.assertIn(only, build, "build.js does not say the chat or the page keeps the fingerprint only for a "
+                                   "person who keeps no saved record")
+        self.assertNotIn(elsewhere, build, "build.js keeps the fingerprint in the chat or on the page for a person "
+                                           "who chose another place")
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            where = "/".join(edition.parts[-2:])
+            kit = edition / "skills/missing-links-pages/assets/kit"
+            step34 = next((line for line in (kit / "START-PACK.md").read_text(encoding="utf-8").splitlines()
+                           if line.startswith("34. ")), "")
+            self.assertTrue(step34, "START-PACK has no item 34 in %s" % where)
+            self.assertIn(only, step34, "START-PACK item 34 in %s does not say the chat or the page keeps the "
+                                        "fingerprint only for a person who keeps no saved record" % where)
+            self.assertNotIn(old, step34, "START-PACK item 34 in %s still sends the fingerprint to Drive" % where)
+            card = (kit / "house-kit/DECISION-CARD.md").read_text(encoding="utf-8")
+            self.assertIn(only, card, "DECISION-CARD in %s does not say where the fingerprint goes" % where)
+            for name, text in (("START-PACK item 34", step34), ("DECISION-CARD", card)):
+                self.assertNotIn(elsewhere, text, "%s in %s keeps the fingerprint in the chat or on the page for a "
+                                                  "person who chose another place" % (name, where))
+
 
 class NoPrivateDataInThePackage(unittest.TestCase):
     """Both editions are public. Pages, scheduled tasks and answers of the people who built the kit stay out of them."""
@@ -488,8 +514,8 @@ class NoPrivateDataInThePackage(unittest.TestCase):
         """(line number, problem) for every private reference on an unmarked line of the text, and for
         every line marked `# listing-scan: sample` that is not the scan's own pattern or a built-up
         sample string: this is how the scan reads its own file, which is a shipped file like any other.
-        A marked line may hold only the scan's own machinery - a private reference inside a
-        re.compile(...) pattern source, or the UPDATE_URL constant the scan allows - and must hold one
+        A marked line may hold only the scan's own machinery - a private reference inside the
+        re.compile(...) of one of its own patterns, or the UPDATE_URL constant the scan allows - and must hold one
         of those or a string built up from pieces, so a marker cannot shield anything else."""
         found = []
         for n, line in enumerate(text.splitlines(), 1):
@@ -501,19 +527,19 @@ class NoPrivateDataInThePackage(unittest.TestCase):
         return found
 
     def marked_line_problems(self, n, body):
-        """What the scan rejects in a line marked as its own: a private reference that is not inside a
-        re.compile(...) pattern source and is not the UPDATE_URL constant, or a marked line holding no
-        pattern and no sample built up from string pieces."""
+        """What the scan rejects in a line marked as its own: a private reference that is not inside the
+        re.compile(...) of one of PRIVATE_REFERENCES, spelled as this file writes it, and is not the
+        UPDATE_URL constant, or a marked line holding no pattern and no sample built up from string pieces."""
         hits = [(kind, m) for kind, pattern in self.PRIVATE_REFERENCES.items() for m in pattern.finditer(body)]
+        own = [(m.start(), m.end()) for pattern in self.PRIVATE_REFERENCES.values()
+               for m in re.finditer(re.escape('re.compile(r"%s")' % pattern.pattern), body)]
         problems = []
         if not hits and not re.search(r'"\s*[+*]', body):
             problems.append((n, "marked as the scan's own but holds no pattern and no built-up sample string"))
         for kind, m in hits:
             if self.UPDATE_URL.endswith(m.group(0)):
                 continue
-            at = body.rfind("re.compile(", 0, m.start())
-            end = body.find(")", at + len("re.compile(")) if at >= 0 else -1
-            if at < 0 or (end >= 0 and m.end() > end):
+            if not any(start <= m.start() and m.end() <= end for start, end in own):
                 problems.append((n, "marked as the scan's own but holds %s: %s" % (kind, m.group(0))))
         return problems
 
@@ -553,6 +579,13 @@ class NoPrivateDataInThePackage(unittest.TestCase):
         problems = [problem for _, problem in self.private_lines(text)]
         self.assertTrue(any("link to a published page" in problem for problem in problems), problems)
         self.assertTrue(any("no pattern" in problem for problem in problems), problems)
+
+    def test_a_marker_does_not_shield_a_private_reference_in_an_unrelated_regular_expression(self):
+        """A marked line may hold a private reference only inside the re.compile(...) of one of the scan's
+        own patterns: a fixed trigger written out inside any other re.compile(...) still fails."""
+        text = 'x = re.compile(r"%s")  %s\n' % ("trig_" + "Ab3" * 7, self.SAMPLE_MARK)
+        problems = [problem for _, problem in self.private_lines(text)]
+        self.assertTrue(any("fixed scheduled task" in problem for problem in problems), problems)
 
     def test_only_the_update_link_is_allowed_on_the_start_page(self):
         text = self.UPDATE_URL + " https://claude.ai/artifact/" + "Ab3" * 7
@@ -642,6 +675,7 @@ class KitFilesNamedInText(unittest.TestCase):
         "slides.raw.js": "the working file the kit's content helper writes",
         "article.raw.html": "the working file the kit's content helper writes",
         "bayes.py": "saved by the person from the directory edition's bayes reference",
+        "check_report.py": "saved by the person from the directory edition's check-report reference",
         "atlas_bayes.py": "the author's own Lattice file, never shipped",
         "project_start.py": "the design system's own start-here script, not carried by this plugin",
         "bands.css": "the design system's own stylesheet part, not carried by this plugin",
@@ -704,6 +738,118 @@ class KitFilesNamedInText(unittest.TestCase):
                 found.append("%s: %d" % (path.relative_to(PLUGIN.parents[1]), count))
             self.assertEqual(found, [], "shipped files that name a path under exemplars/ (the pages are not "
                                          "shipped; EXEMPLARS.md's one mapping sentence is the exception): %s" % found)
+
+
+BROWSER_ABSENT = "Error: Cannot find module 'playwright'"
+# build.js ends its checks with process.exit(ok?0:1) and this closing line when one of them failed
+BROWSER_ABSENT_EXIT = 1
+BUILD_STOPPED = "BUILD FAIL: fix the content (or the kit, if every page would fail) and build again."
+# what a build of the classic two-card sample printed where the browser library is not installed, with its
+# paths cut to the kit's own and node's closing version line, which differs from machine to machine, left out
+BROWSER_ABSENT_STDOUT = (
+    'built rt.html\n'
+    '== polish check (check.js deck)\n'
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
+    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
+    '    at require (node:internal/modules/helpers:191:16)\n'
+    '    at kit/house-kit/check.js:129:163\n'
+    '    at Object.<anonymous> (kit/house-kit/check.js:162:3) {\n'
+    "  code: 'MODULE_NOT_FOUND',\n"
+    '  requireStack: [\n'
+    "    'kit/house-kit/check.js'\n"
+    '  ]\n'
+    '}\n'
+    '\n'
+    '== fit check (folded, open, laptop)\n'
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
+    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
+    '    at require (node:internal/modules/helpers:191:16)\n'
+    '    at Object.<anonymous> (kit/atlas-fit/fit-check.js:5:18)\n'
+    '    at Module._compile (node:internal/modules/cjs/loader:1856:14) {\n'
+    "  code: 'MODULE_NOT_FOUND',\n"
+    '  requireStack: [\n'
+    "    'kit/atlas-fit/fit-check.js'\n"
+    '  ]\n'
+    '}\n'
+    '\n'
+    'BUILD FAIL: fix the content (or the kit, if every page would fail) and build again.\n'
+)
+BROWSER_ABSENT_STDERR = (
+    'node:internal/modules/cjs/loader:1502\n'
+    '  const err = new Error(message);\n'
+    '              ^\n'
+    '\n'
+    "Error: Cannot find module 'playwright'\n"
+    'Require stack:\n'
+    '- kit/house-kit/check.js\n'
+    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1502:15)\n'
+    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1073:27)\n'
+    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1097:10)\n'
+    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1118:12)\n'
+    '    at Module._load (node:internal/modules/cjs/loader:1287:25)\n'
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
+    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
+    '    at require (node:internal/modules/helpers:191:16)\n'
+    '    at kit/house-kit/check.js:129:163\n'
+    '    at Object.<anonymous> (kit/house-kit/check.js:162:3) {\n'
+    "  code: 'MODULE_NOT_FOUND',\n"
+    '  requireStack: [\n'
+    "    'kit/house-kit/check.js'\n"
+    '  ]\n'
+    '}\n'
+    '\n'
+    'node:internal/modules/cjs/loader:1505\n'
+    '  throw err;\n'
+    '  ^\n'
+    '\n'
+    "Error: Cannot find module 'playwright'\n"
+    'Require stack:\n'
+    '- kit/atlas-fit/fit-check.js\n'
+    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1502:15)\n'
+    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1073:27)\n'
+    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1097:10)\n'
+    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1118:12)\n'
+    '    at Module._load (node:internal/modules/cjs/loader:1287:25)\n'
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
+    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
+    '    at require (node:internal/modules/helpers:191:16)\n'
+    '    at Object.<anonymous> (kit/atlas-fit/fit-check.js:5:18)\n'
+    '    at Module._compile (node:internal/modules/cjs/loader:1856:14) {\n'
+    "  code: 'MODULE_NOT_FOUND',\n"
+    '  requireStack: [\n'
+    "    'kit/atlas-fit/fit-check.js'\n"
+    '  ]\n'
+    '}\n'
+    '\n'
+)
+
+
+def usable_build_problems(result, page):
+    """What is wrong with a build that should have written a usable page: no page, or a build that did not
+    exit 0 with BUILD PASS and no error. The one exit that is not a defect is where the browser library is
+    not installed: the build writes the page, the checks pass G0 and then stop at loading the browser, so
+    the build exits 1 with its closing BUILD FAIL line as the last non-empty line of stdout, every error names
+    that missing module and nothing else, and no other line on stdout or stderr carries FAIL (a failed gate
+    prints one: FAIL: G0, FAIL: n issue(s), FIT FAIL)."""
+    problems = [] if page.exists() else ["the build wrote no page"]
+    errors = re.findall(r"^\w*Error\b.*$", result.stderr, re.M)
+    printed = [line for line in result.stdout.splitlines() if line.strip()]
+    if result.returncode == 0:
+        if "BUILD PASS" not in result.stdout:
+            problems.append("the build exited 0 without BUILD PASS: %s" % result.stdout[-200:])
+        if "Error" in result.stderr:
+            problems.append("the build exited 0 with an error: %s" % result.stderr[-200:])
+    elif (result.returncode != BROWSER_ABSENT_EXIT or not errors
+          or any(error.strip() != BROWSER_ABSENT for error in errors)):
+        problems.append("the build exited %d: %s" % (result.returncode, (result.stderr or result.stdout)[-200:]))
+    elif printed[-1:] != [BUILD_STOPPED]:
+        problems.append("the build stopped at the browser without BUILD FAIL as its last line: %s"
+                        % result.stdout[-200:])
+    else:
+        gates = [line for line in printed[:-1] + result.stderr.splitlines() if re.search(r"\bFAIL\b", line)]
+        if gates:
+            problems.append("the build failed a gate besides loading the browser: %s" % "; ".join(gates)[-200:])
+    return problems
 
 
 class KitNodeChecks(unittest.TestCase):
@@ -787,9 +933,9 @@ class KitNodeChecks(unittest.TestCase):
         self.assertTrue(ids, "the repository's history names no trigger id for the kit's own files")
         return ids
 
-    def run_check(self, trigger, title="Sample page", configs=None):
-        """Runs the kit's check on a sample page wired with the given trigger, or with the given
-        AtlasRing.config call texts (one per line, so a page can wire its ring more than once)."""
+    def run_check(self, trigger, title="Sample page", configs=None, check=None):
+        """Runs the kit's check (or a copy of it) on a sample page wired with the given trigger, or with
+        the given AtlasRing.config call texts (one per line, so a page can wire its ring more than once)."""
         import shutil, subprocess, tempfile
         if not shutil.which("node"):
             self.skipTest("node is absent: the kit's Node checks cannot run here")
@@ -799,7 +945,7 @@ class KitNodeChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             sample = Path(tmp) / "sample.html"
             sample.write_text(page, encoding="utf-8")
-            return subprocess.run(["node", str(self.CHECK), str(sample), "deck"],
+            return subprocess.run(["node", str(check or self.CHECK), str(sample), "deck"],
                                   capture_output=True, text=True, timeout=60)
 
     def test_check_js_refuses_every_id_the_kit_ever_carried(self):
@@ -857,6 +1003,32 @@ class KitNodeChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0,
                             "a refused id as the second trigger in one call did not fail the check")
 
+    def test_check_js_refuses_a_double_quoted_refused_id_in_a_later_config_call(self):
+        """A trigger id written in double quotes is read like one in single quotes. The refused ids live
+        only in the history, so a copy of check.js refuses a made-up id here, which needs no history."""
+        import hashlib, tempfile
+        planted = "trig_" + "PlantedTestId0001"
+        prefix = hashlib.sha256(planted.encode()).hexdigest()[:16]
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "check.js"
+            copy.write_text(self.REFUSED.sub("const REFUSED=['%s']" % prefix, self.CHECK.read_text(encoding="utf-8"),
+                                             count=1), encoding="utf-8")
+            self.assertEqual(self.refused_hashes(copy), {prefix})
+            result = self.run_check(None, check=copy,
+                                    configs=["AtlasRing.config({label:'first', trigger:'trig_ok'});",
+                                             'AtlasRing.config({label:"x",trigger:"%s"});' % planted])
+        self.assertIn("Send rings the wrong thread", result.stdout,
+                      "a refused id in double quotes in a later config call was not refused")
+        self.assertNotEqual(result.returncode, 0,
+                            "a refused id in double quotes in a later config call did not fail the check")
+
+    def test_check_js_reads_a_trigger_only_when_its_quotes_match(self):
+        # A trigger id opened with one kind of quote and closed with the other is not an id: a page whose only
+        # config call carries one has no send wired, rather than the id cut short at the wrong quote.
+        result = self.run_check(None, configs=["AtlasRing.config({label:'sample', trigger:\"trig_ok'x\"});"])
+        self.assertIn("Send not wired", result.stdout,
+                      "a trigger with mismatched quotes was read as a wired id")
+
     def test_check_js_refuses_exactly_the_ids_the_kit_ever_carried(self):
         self.assert_refused_matches_history()
 
@@ -881,7 +1053,8 @@ class KitNodeChecks(unittest.TestCase):
     def test_a_git_log_failure_fails_the_history_check_rather_than_skipping_it(self):
         """In a readable checkout, a git log that errors or times out fails the history check with the
         command and its error, not a skip: a skip there let the release check pass without verifying
-        the refused ids."""
+        the refused ids. A checkout whose history cannot be read skips, as the neighbouring tests do."""
+        self.ids_or_skip()
         with self.assertRaises(AssertionError) as wrong:
             self.history(log_command=["git", "log", "--no-such-option"])
         self.assertIn("--no-such-option", str(wrong.exception))
@@ -932,14 +1105,127 @@ class KitNodeChecks(unittest.TestCase):
             content.write_text("module.exports=" + json.dumps(facts, indent=1) + ";\n", encoding="utf-8")
             usable = subprocess.run(["node", str(build), "build", str(content), str(page)],
                                     capture_output=True, text=True, timeout=60)
-            self.assertTrue(page.exists(),
-                            "a depth-passing build wrote no page: %s" % ((usable.stderr or usable.stdout)[-200:]))
+            self.assertEqual(usable_build_problems(usable, page), [])
             text = page.read_text(encoding="utf-8")
             self.assertIn('<meta name="atlas-house-kit" content="v1">', text)
             g0 = subprocess.run(["node", str(self.CHECK), str(page), "deck"],
                                 capture_output=True, text=True, timeout=60)
             self.assertNotIn("G0 not built", g0.stdout + g0.stderr,
                              "the built page does not pass check.js G0: %s" % ((g0.stdout or g0.stderr)[-200:]))
+
+    def usable_build_problems_with_a_page(self, **result):
+        import tempfile, types
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "rt.html"
+            page.write_text("<title>Sample page</title>", encoding="utf-8")
+            return usable_build_problems(types.SimpleNamespace(**result), page)
+
+    def test_a_crashed_usable_build_is_a_defect(self):
+        """A builder that crashes after writing the page fails the usable-page test."""
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=2, stdout="", stderr="Error: boom"), [])
+
+    def test_a_clean_usable_build_is_no_defect(self):
+        self.assertEqual(self.usable_build_problems_with_a_page(returncode=0, stdout="BUILD PASS", stderr=""), [])
+
+    def test_a_killed_usable_build_is_a_defect(self):
+        # A build killed by a signal is no browser-absent stop, whatever it left on stderr.
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=-9, stdout=BROWSER_ABSENT_STDOUT,
+                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+
+    def test_a_browser_absent_build_without_build_fail_is_a_defect(self):
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT, stdout="",
+                                                                   stderr=BROWSER_ABSENT), [])
+
+    def test_a_browser_absent_build_with_another_failure_is_a_defect(self):
+        # A page that fails G0 stops check.js before the browser loads, so only the fit check names the missing
+        # module: the build's stdout then carries check.js's own G0 failure beside the closing BUILD FAIL line.
+        stdout = ("built rt.html\n== polish check (check.js deck)\nG0 not built from the house kit\n"
+                  "  page does not remember where he was: paste kit/atlas-place/atlas-place.js and call "
+                  "AtlasPlace.init({deck,dots,ids,key})\nFAIL: G0\n"
+                  "== fit check (folded, open, laptop)\n" + BUILD_STOPPED + "\n")
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT, stdout=stdout,
+                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+
+    def test_a_browser_absent_build_that_stops_only_at_the_browser_is_no_defect(self):
+        self.assertEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
+                                                                stdout=BROWSER_ABSENT_STDOUT,
+                                                                stderr=BROWSER_ABSENT_STDERR), [])
+
+    def test_a_browser_absent_build_whose_closing_line_is_not_last_is_a_defect(self):
+        # The closing BUILD FAIL line is what the build prints last; anything after it is a build that went on.
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
+                                                                   stdout=BROWSER_ABSENT_STDOUT + "built rt.html\n",
+                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+
+    def test_a_browser_absent_build_with_a_failed_gate_on_stderr_is_a_defect(self):
+        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
+                                                                   stdout=BROWSER_ABSENT_STDOUT,
+                                                                   stderr=BROWSER_ABSENT_STDERR + "FAIL: G0\n"), [])
+
+
+def worked_example_defects(text):
+    """One line per defect in a worked-examples text. Empty means it keeps the rule."""
+    defects = []
+    parts = re.split(r"(?m)^## ", text)[1:]
+    if len(parts) != 3:
+        defects.append(f"expected 3 examples, found {len(parts)}")
+    for number, part in enumerate(parts, 1):
+        if "Fictional example." not in part:
+            defects.append(f"example {number}: not labelled fictional")
+        asked = answered = False
+        writes = 0
+        for line in part.splitlines():
+            if "Shall I keep this?" in line:
+                asked, answered = True, False
+            elif asked and re.fullmatch(r'[A-Z][a-z]+: "yes"', line.strip()):
+                answered = True
+            elif re.search(r"`calls_(?:record|outcome)`", line):
+                writes += 1
+                if not (asked and answered):
+                    defects.append(f"example {number}: a write with no question and yes before it")
+                if "`confirm`" not in line:
+                    defects.append(f"example {number}: a write that does not name confirm")
+                if "`calls_outcome`" in line:
+                    results = re.findall(r"result `(\w+)`", line)
+                    if len(results) != 1 or results[0] not in ("held", "not_yet", "own"):
+                        defects.append(f"example {number}: an outcome with no single known result")
+                    elif results[0] == "own" and "words" not in line:
+                        defects.append(f"example {number}: result own without the person's words")
+                asked = answered = False
+        if writes == 0:
+            defects.append(f"example {number}: no write shown")
+        if asked:
+            defects.append(f"example {number}: a question with no write after it")
+    if re.search(r"\b(?:19|20)\d\d\b|\b\d{1,2}:\d{2}\b", text):
+        defects.append("a year or a clock time written as digits")
+    return defects
+
+
+class WorkedExamples(unittest.TestCase):
+    def test_three_labelled_fictional_examples_with_a_yes_before_each_write(self):
+        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+            base = edition / "skills" / "missing-links"
+            text = (base / "references" / "worked-examples.md").read_text(encoding="utf-8")
+            self.assertEqual(worked_example_defects(text), [], edition)
+            outcomes = [line for line in text.splitlines() if "`calls_outcome`" in line and "result `" in line]
+            self.assertIn("result `held`", outcomes[-1], edition)
+            self.assertIn("references/worked-examples.md", (base / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_the_rule_goes_red_on_each_planted_defect(self):
+        path = PLUGIN / "skills" / "missing-links" / "references" / "worked-examples.md"
+        good = path.read_text(encoding="utf-8")
+        self.assertEqual(worked_example_defects(good), [])
+        planted = {
+            "a write with no yes before it": good.replace('Ines: "yes"\n', "", 1),
+            "a write that does not name confirm": good.replace("`calls_record` with `confirm`", "`calls_record`", 1),
+            "an outcome with no result": good.replace(" result `not_yet` and", "", 1),
+            "a held call closed as own": good.replace("result `held`", "result `own`", 1),
+            "a year in digits": good + "\nIn 2031.\n",
+            "a fourth example": good + "\n## Example 4: one too many\n\nFictional example.\n",
+        }
+        for name, text in planted.items():
+            self.assertNotEqual(text, good, name)
+            self.assertNotEqual(worked_example_defects(text), [], name)
 
 
 if __name__ == "__main__":

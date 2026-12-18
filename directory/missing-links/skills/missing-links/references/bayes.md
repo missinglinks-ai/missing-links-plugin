@@ -144,4 +144,5 @@ def earned_weight(scores,base=1.0):
     m=sum(_number(s,hi=2.) for s in scores)/len(scores)
     # Existing 0.5 cutoff retained for compatibility, not endorsed for multiclass.
     return max(0.0,base*(1-m/0.5)) if m<0.5 else 0.0
+
 ```

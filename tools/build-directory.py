@@ -34,6 +34,8 @@ DECLARED = 'skills/missing-links-reconcile/references/declared.json'
 
 BAYES_SRC = 'skills/missing-links/scripts/bayes.py'
 BAYES_MD = 'skills/missing-links/references/bayes.md'
+CHECK_REPORT_SRC = 'skills/missing-links/scripts/check_report.py'
+CHECK_REPORT_MD = 'skills/missing-links/references/check-report.md'
 CSS_SRC = 'skills/missing-links-pages/assets/design-system/components/bundle.css'
 CSS_MD = 'skills/missing-links-pages/assets/design-system/components/bundle-css.md'
 
@@ -105,7 +107,7 @@ SWAPS = {
         ("1. **Pages:** start from the kit, never a blank file:\n   - storyboard: `kit/storyboard/template.html`, filled by `kit/storyboard/build.js`\n   - public page: the free-page pattern in `kit/house-kit/EXEMPLARS.md`\n   Stamp line 2 with `<meta name=\"atlas-house-kit\" content=\"v1\">`. The patterns to copy are in `kit/house-kit/EXEMPLARS.md`.\n",
          "1. **Pages:** build from the design system's components (`components/bundle-css.md` holds the stylesheet), never a blank file. The patterns to copy are in `kit/house-kit/EXEMPLARS.md`. Stamp line 2 with `<meta name=\"atlas-house-kit\" content=\"v1\">`.\n"),
         ("2. **Check:** run `node kit/house-kit/check.js <file> deck|steps` until it passes (G0 = built from the kit), then take one phone screenshot and look at it. Only then does the author see the page.\n",
-         "2. **Check:** check every card against this pack and `kit/house-kit/DECISION-CARD.md` until it passes; the kit's build code and automatic checks run in the marketplace edition (see the README), so check the page's send wiring in the words of the kit's check: the page's trigger must be one the person made in this chat with `create_trigger`; never copy a trigger id from a sample, a template, an exemplar or another page; not both a trigger id and `classic:true`; not neither, unless the page is in classic mode; a `fire_trigger` call present; and the publish declares the `kit/house-kit/SEND.md` capability set. Then take one phone screenshot and look at it. Only then does the author see the page.\n"),
+         "2. **Check:** check every card against this pack and `kit/house-kit/DECISION-CARD.md` until it passes; the kit's build code and automatic checks run in the marketplace edition (see the README), so check the page's send wiring in the words of the kit's check: the page's trigger must be one the person made in this chat with `create_trigger`; never copy a trigger id from a sample, a template, an exemplar or another page; not both a trigger id and `classic:true`; not neither, unless the page is in classic mode; a `fire_trigger` call present, except in classic mode (a classic page has no trigger and no `mcp` capability); and the publish declares the `kit/house-kit/SEND.md` capability set. Then take one phone screenshot and look at it. Only then does the author see the page.\n"),
         ("(`SKIP_G0=1 node check.js ...` runs only the drawing gates, for testing older pages.)",
          "(for testing older pages, only the drawing gates apply; check them by eye.)"),
         ("make your OWN poke-only scheduled task and put its id in `AtlasRing.config({trigger:'trig_...'})` (never another thread's id; check.js fails a page with no id, unless it is in classic mode).",
@@ -180,8 +182,8 @@ SWAPS = {
          '- `references/bayes.md` holds the hardened version, as code to save as `bayes.py`:'),
         ('- **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n',
          '- **Hooks**: none in this edition. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.\n'),
-        ('`tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 37 listing tests.',
-         'The 39 acceptance tests on the probability code (`references/bayes.md`) and the 37 listing tests run in the marketplace edition.'),
+        ('`tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 51 listing tests.',
+         'The 39 acceptance tests on the probability code (`references/bayes.md`) and the 51 listing tests run in the marketplace edition.'),
         ('## What\'s included: connectors, skills, commands, hooks', '## What\'s included: connectors, skills, commands'),
         ('  - **Exa Decisions** (optional): typed probabilities from web evidence, used as one source among others. It needs an Exa sign-in.',
          '  - **Exa** (optional): typed probabilities from web evidence, used as one source among others. This edition does not carry it: add Exa\'s own connector from Claude\'s connector directory.'),
@@ -199,6 +201,7 @@ SWAPS = {
         ('"probe": "node assets/kit/storyboard/build.js build <content.js> <out.html> runs and its checks pass"',
          '"probe": "a page built from the design system shows each card with the method"'),
         ('skills/missing-links/scripts/bayes.py', BAYES_MD),
+        ('skills/missing-links/scripts/check_report.py', CHECK_REPORT_MD),
     ],
 }
 
@@ -261,13 +264,25 @@ def build(dest):
         if p.name in ('SKILL.md',) or rel.startswith('commands/'):
             text = front_matter(text, rel)
         target.write_text(text, encoding='utf-8')
-    (dest / BAYES_MD).write_text(
-        '# The sealed-guess code\n\nThe probability code the missing-links skill uses for the sealed guess. '
+    # The three fenced references below are read and written as bytes, never
+    # through text mode: text-mode translation would rewrite the line endings, and
+    # the fence must hold the source's bytes byte for byte, trailing newlines
+    # included, whatever line endings the source was checked out with.
+    (dest / BAYES_MD).write_bytes(
+        ('# The sealed-guess code\n\nThe probability code the missing-links skill uses for the sealed guess. '
         'Only with explicit approval for isolated offline calculation, save the block below as `bayes.py` and run it with your code tool; it needs only Python\'s standard library.\n\n'
-        '```python\n' + (SRC / BAYES_SRC).read_text(encoding='utf-8').rstrip('\n') + '\n```\n', encoding='utf-8')
-    (dest / CSS_MD).write_text(
-        '# The design system stylesheet\n\nThe components\' stylesheet. Put it in a page\'s `<style>` after the tokens.\n\n'
-        '```css\n' + (SRC / CSS_SRC).read_text(encoding='utf-8').rstrip('\n') + '\n```\n', encoding='utf-8')
+        '```python\n' + (SRC / BAYES_SRC).read_bytes().decode('utf-8') + '\n```\n').encode('utf-8'))
+    (dest / CHECK_REPORT_MD).write_bytes(
+        ('# The report-word check\n\n'
+        'The check report words and verdict words go through before those words are written anywhere (pack section 13). '
+        'Save the block below as `check_report.py` and run it with your code tool, with the words to check on standard input; '
+        "it needs only Python's standard library. The words are written only after the checker exits 0 (PASS), "
+        "or after exit 3 and the person's yes on the exact words shown, the same as the exit list inside the block; "
+        'no unchecked words are written to any file, so saving the checker itself breaks no rule.\n\n'
+        '```python\n' + (SRC / CHECK_REPORT_SRC).read_bytes().decode('utf-8') + '\n```\n').encode('utf-8'))
+    (dest / CSS_MD).write_bytes(
+        ('# The design system stylesheet\n\nThe components\' stylesheet. Put it in a page\'s `<style>` after the tokens.\n\n'
+        '```css\n' + (SRC / CSS_SRC).read_bytes().decode('utf-8') + '\n```\n').encode('utf-8'))
     manifest = dest / '.claude-plugin' / 'plugin.json'
     pj = json.loads(manifest.read_text())
     pj['icon'] = '.claude-plugin/icon.png'

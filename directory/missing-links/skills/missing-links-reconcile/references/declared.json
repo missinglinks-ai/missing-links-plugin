@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.2.13",
- "made": "2026-12-17",
+ "version": "0.2.14",
+ "made": "2026-12-18",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -165,10 +165,7 @@
   },
   "missing-links": {
    "kind": "connector",
-   "type": "http",
-   "url": "https://mcp.missinglinks.ai/mcp",
    "required": false,
-   "sign_in": "per person, on the plugin's Connectors tab",
    "tools": [
     "ml_index",
     "ml_search",
@@ -176,7 +173,8 @@
     "ml_save"
    ],
    "probe": "`ml_index`, `ml_search`, `ml_fetch` and `ml_save` from the connector named `missing-links` are in the tool list (the Atlas app's own connector also has atlas_* tools, so a tool name alone does not say which one answered)",
-   "on_missing": "carry on from the record; say once it is one tap to connect"
+   "on_missing": "carry on from the record; this edition does not carry the connector",
+   "what": "the Missing Links connector: in the marketplace edition, not carried in this edition"
   },
   "exa-decisions": {
    "kind": "connector",
@@ -326,6 +324,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retires the shared reports folder and the 0.2.8 wording of two schedules.",
  "changes": [
+  "0.2.14: the directory edition carries no Missing Links connector (the marketplace edition still does); the answer-name step names an answer to a receipt before it is written, after the answers already saved for that receipt and not reusing their names (two chats answering at the same moment are not put in order)",
   "0.2.13: three worked examples in the main skill, each asking for your yes before anything is kept; a report check in the main skill that reads a report's words before they are written, which no step calls yet; the pages kit's send check reads a trigger id in single or double quotes; the start pack and decision card agree on classic mode and on where the sealed fingerprint is kept",
   "0.2.12: carries the public privacy fixes; the release check runs the 37 listing tests",
   "0.2.11: accept Exa answers rounded to four decimals (totals within 0.001 of one) instead of dropping them from the sealed guess",
@@ -350,10 +349,10 @@
  },
  "files_sha256": {
   ".claude-plugin/icon.png": "a4c5935b29b39c30247310957b486fa979c0bbdc86f6e20ff21d225f04275eb1",
-  ".claude-plugin/plugin.json": "2d151dfa0db56d3b91756efa06bafa1f07b240f87542657865e2b14f17e80c77",
-  ".mcp.json": "56dfc4a647e3a3989d53600ba33e16d9e7e817518c151c31665b3cdd9d188902",
+  ".claude-plugin/plugin.json": "5e552e5ad4f7031d2cfccfbfb7210c608175f3bd20afd49cfc2c7844c6968d66",
+  ".mcp.json": "ff6e263037c749a928060775b2d6c540ea52ae455ff96627e00794206d5fd517",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "README.md": "0e7c9b5920316ef7202b4356f415c761b2b06fdff85e7b5c2e7e2bdc6bfa7123",
+  "README.md": "5115fe15933bf41bad565f5d310b849820e6fb3c70ce6b887e88d1677e669609",
   "commands/setup.md": "547c6e59a74b8a3bdfee991495405cc6dbd9a5c39ea29a548c7458b8db62f130",
   "skills/atlas-context-discovery/JIT-CONTEXT.md": "fc627f7e97353cb15f98b93ff30c1d07412422fb13d7eb2d06fb16e787e0f7c1",
   "skills/atlas-context-discovery/README.md": "a8866347d7594332885fc54624f9639fc118d50cd788368ed0deea5467bb7b16",
@@ -365,6 +364,7 @@
   "skills/atlas-radar/SKILL.md": "53b8b45e50032a2c15f76e33c5f11f7d8805f8c8d42fdfce442a56763e983df4",
   "skills/kdd-bisociation/SKILL.md": "838a1ff06a0d238c30030819905075bc99e037a1e32990eacd1cd89f4896583c",
   "skills/missing-links/SKILL.md": "994134ec2221656a3750cf13b7a2a16565ffcad7e6d91f22784a2b61a8f00af4",
+  "skills/missing-links/references/answer-name.md": "d379a0f47f5dea858ca51be53d185bd2eb71e5166f83729a40778ad8910e6a78",
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
   "skills/missing-links/references/atlas-setup.md": "35fd1ed256701d393d16bcfac47eb7367938748a70d86d067858535cf38837c8",
   "skills/missing-links/references/bayes.md": "9e5824f6ceed6dd04dd71c435960ba35531d25c0c028304f22b8e9dee0346163",
@@ -409,6 +409,6 @@
   "skills/missing-links-pages/assets/kit/house-kit/SEND.md": "95254d6f4d5ea3c760d7e09dbf5e847bd4dfa112d671f293b6ac4ae79cf92d64",
   "skills/missing-links-pages/assets/kit/house-kit/polish-rubric.md": "c79460dcbe552a372a25eed892a3793391dbb4118d51572621ad5a447e9c711e",
   "skills/missing-links-pages/assets/kit/storyboard/pages.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-  "skills/missing-links-reconcile/SKILL.md": "16aaadb6e2cbf6cec910e7718b0a300a2bea7e052806f75b175895309106f1bd"
+  "skills/missing-links-reconcile/SKILL.md": "da598568945710e4725f0d489306e2aff85afc90a768a3fa50b4fb3805415a9a"
  }
 }

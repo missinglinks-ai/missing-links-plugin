@@ -4,8 +4,8 @@
 Anthropic's plugin directory accepts, from organizations that are not Verified, only Markdown,
 text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files, 500 KiB of non-image files in all, no hooks,
 and only the allowed front-matter keys. The marketplace edition (plugins/missing-links) keeps the
-session hook, the page-kit code and the tests; the directory edition carries the same skills and
-connectors without them, and says so in its README.
+session hook, the page-kit code and the tests; the directory edition carries the same skills without
+them and without the Missing Links and Exa connectors, and says so in its README.
 
   python3 tools/build-directory.py           rebuild directory/missing-links
   python3 tools/build-directory.py --check   exit 1 if the committed edition is stale or breaks a rule
@@ -40,8 +40,9 @@ CSS_SRC = 'skills/missing-links-pages/assets/design-system/components/bundle.css
 CSS_MD = 'skills/missing-links-pages/assets/design-system/components/bundle-css.md'
 
 EDITION_NOTE = (
-    '> **Directory edition.** The same skills, command and Missing Links connector as the marketplace edition, without Exa '
-    '(add Exa\'s own connector from Claude\'s connector directory) and '
+    '> **Directory edition.** The same skills and command as the marketplace edition, without the Missing Links connector '
+    '(it is in the marketplace edition and not in this one), without Exa (add Exa\'s own connector from Claude\'s '
+    'connector directory) and '
     'without three things the Claude directory accepts only from verified publishers: the one-line '
     'session hook, the page kit\'s build code (Node) and the Python tests. Pages are built from the '
     'design system and the card rules carried here. For the build checks, add the marketplace '
@@ -81,7 +82,7 @@ SWAPS = {
     ],
     'skills/missing-links-reconcile/SKILL.md': [
         ("   - a connector: they connect it on this plugin's Connectors tab;",
-         "   - a connector: Missing Links, on this plugin's Connectors tab; Exa, from Claude's connector directory (Customize, then Connectors);"),
+         "   - a connector: Notion, Asana and HubSpot, on this plugin's Connectors tab; Exa, from Claude's connector directory (Customize, then Connectors); the Missing Links connector is in the marketplace edition, not in this one;"),
     ],
     'skills/atlas-context-discovery/SKILL.md': [
         ('- `TESTS.txt`: the cases this skill was checked against.\n', ''),
@@ -190,9 +191,16 @@ SWAPS = {
         ('`mcp.exa.ai` (Exa Decisions, only if you connect it; Exa is a connector listed in Claude\'s own directory)',
          '`mcp.exa.ai` (only if you add Exa\'s own connector from Claude\'s directory)'),
         ("- **Connectors** (on this plugin's Connectors tab; each person signs in with their own account):",
-         "- **Connectors** (Missing Links on this plugin's Connectors tab, each person signs in with their own account; Exa from Claude's directory):"),
-        ('  - **Missing Links** (`https://mcp.missinglinks.ai/mcp`): your own Library.',
-         '  - **Missing Links** (`https://mcp.missinglinks.ai/mcp`, carried here; each person signs in with their own account): your own private space.'),
+         "- **Connectors** (the helpers on this plugin's Connectors tab, each person signs in with their own account; Exa from Claude's directory):"),
+        ('  - **Missing Links** (`https://mcp.missinglinks.ai/mcp`): your own Library. Claude searches it before asking you about yourself. Each person signs in to their own space.',
+         '  - **Missing Links**: in the marketplace edition, not in this one. The method works from your record without it.'),
+        ('- Your record lives where you choose: in your private space on the Missing Links connector, or, if you want, in a folder named "Missing Links" in your own storage (for example OneDrive).',
+         '- Your record lives, if you want one, in a folder named "Missing Links" in your own storage (for example OneDrive).'),
+        ('- The hosted connector uses WorkOS sign-in and stores',
+         '- This edition does not carry the Missing Links connector, so it reaches no hosted Missing Links space. In the marketplace edition, the hosted connector uses WorkOS sign-in and stores'),
+        ('`mcp.missinglinks.ai` (the Missing Links connector, after you sign in), ', ''),
+        ("- **The Missing Links connector shows no tools.** Open the plugin's Connectors tab and sign in. The method still works from your record without it.",
+         '- **No Missing Links connector.** This edition does not carry it; it is in the marketplace edition. The method works from your record without it.'),
     ],
     DECLARED: [
         # The test count changes whenever a test is added, so this one is matched by pattern.
@@ -289,16 +297,21 @@ def build(dest):
     pj['privacyPolicyUrl'] = PRIVACY_URL
     # The listing reads this description: it must not claim connectors this edition does not carry;
     # it may say where a customer adds one (Exa, from Claude's connector directory).
-    carried = ' Carries the Missing Links connector, Exa Decisions and the method\'s skills.'
-    if carried not in pj['description']:
-        raise SystemExit('build-directory: expected connector sentence not found in plugin.json description')
-    pj['description'] = pj['description'].replace(carried, ' Carries the Missing Links connector, optional helpers (Notion, Asana, HubSpot) and the method\'s skills; Exa is added from Claude\'s connector directory.')
+    # Nor may it claim the hosted private space, which only the Missing Links connector reaches.
+    for old, new in ((' Carries the Missing Links connector, Exa Decisions and the method\'s skills.',
+                      ' Carries optional helpers (Notion, Asana, HubSpot) and the method\'s skills; Exa is added from Claude\'s connector directory.'),
+                     (' (Google Drive or OneDrive, both optional) or in a private space we host on Azure in Singapore.',
+                      ' (Google Drive or OneDrive, both optional).')):
+        if old not in pj['description']:
+            raise SystemExit(f'build-directory: expected text not found in plugin.json description: {old[:70]}...')
+        pj['description'] = pj['description'].replace(old, new)
     manifest.write_text(json.dumps(pj, indent=2, ensure_ascii=False) + '\n')
     shutil.copyfile(ICON, dest / '.claude-plugin' / 'icon.png')
     # Exa: the directory lists Exa's own connector, so this edition points to it instead of carrying its own copy.
-    # Missing Links: carried again since its sign-in opened to everyone (owner, 15 Dec 2026).
+    # Missing Links: the directory edition goes in without its connector (owner, 18 Dec 2026).
     mcp = json.loads((dest / '.mcp.json').read_text())
     mcp['mcpServers'].pop('exa-decisions')
+    mcp['mcpServers'].pop('missing-links')
     (dest / '.mcp.json').write_text(json.dumps(mcp, indent=2) + '\n')
     declared = dest / DECLARED
     d = json.loads(declared.read_text())
@@ -306,6 +319,10 @@ def build(dest):
     exa.pop('url'); exa.pop('type', None)
     exa['what'] = "Exa's own connector, added from Claude's connector directory"
     exa['probe'] = "web_search_advanced_exa is in the tool list and comes from Exa's own connector (named Exa); verify its schema supports the requested filters and typed decisions"
+    ml = d['connectors']['missing-links']
+    ml.pop('url'); ml.pop('type'); ml.pop('sign_in')
+    ml['what'] = 'the Missing Links connector: in the marketplace edition, not carried in this edition'
+    ml['on_missing'] = 'carry on from the record; this edition does not carry the connector'
     d['files_sha256'] = {
         q.relative_to(dest).as_posix(): hashlib.sha256(q.read_bytes()).hexdigest()
         for q in sorted(dest.rglob('*')) if q.is_file() and q.relative_to(dest).as_posix() != DECLARED}

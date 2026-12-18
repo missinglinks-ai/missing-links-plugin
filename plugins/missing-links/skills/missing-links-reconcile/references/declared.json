@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.2.13",
- "made": "2026-12-17",
+ "version": "0.2.14",
+ "made": "2026-12-18",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -327,6 +327,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retires the shared reports folder and the 0.2.8 wording of two schedules.",
  "changes": [
+  "0.2.14: the directory edition carries no Missing Links connector (the marketplace edition still does); the answer-name step names an answer to a receipt before it is written, after the answers already saved for that receipt and not reusing their names (two chats answering at the same moment are not put in order)",
   "0.2.13: three worked examples in the main skill, each asking for your yes before anything is kept; a report check in the main skill that reads a report's words before they are written, which no step calls yet; the pages kit's send check reads a trigger id in single or double quotes; the start pack and decision card agree on classic mode and on where the sealed fingerprint is kept",
   "0.2.12: carries the public privacy fixes; the release check runs the 37 listing tests",
   "0.2.11: accept Exa answers rounded to four decimals (totals within 0.001 of one) instead of dropping them from the sealed guess",
@@ -350,10 +351,10 @@
   }
  },
  "files_sha256": {
-  ".claude-plugin/plugin.json": "3cf22ec3b876914cb754f15f49e2e72ad0757a937847a53969d325e4f51d4244",
+  ".claude-plugin/plugin.json": "125da371ff23c863f02840caa10444b7ce2c4c48f22061d98f17ed4fca995ee3",
   ".mcp.json": "6af06ca09eb4859e7bae80cc77d2b4b643ebe472d4ed25649f235310ef3d587b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "README.md": "9caab365ef6b199625d22a80c987cfba8db8ca939556108425b4e5b17ff588fa",
+  "README.md": "8619df4c20575fbbdb2684f3d7ea3c97d3f206bd8183f68ca2708066438290f6",
   "commands/setup.md": "6cd4887d213ff9d526b727cd34622757c8ec1c317570fb632e59beba971c10d3",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",
   "skills/atlas-context-discovery/JIT-CONTEXT.md": "fc627f7e97353cb15f98b93ff30c1d07412422fb13d7eb2d06fb16e787e0f7c1",
@@ -447,6 +448,7 @@
   "skills/missing-links-pages/assets/kit/storyboard/voice.js": "f87cd7b1c13756e5ae5a08750b4f9fedb669721ff570247805676a957547353d",
   "skills/missing-links-reconcile/SKILL.md": "f52007b7f57c07f8cea07941e372b1f2ac6943cbc7665b5016a7386c2d0fd237",
   "skills/missing-links/SKILL.md": "b50be859e62ea2dfe88219735bba5340e01f8b72a6062f785be4b5c5cce98d67",
+  "skills/missing-links/references/answer-name.md": "d379a0f47f5dea858ca51be53d185bd2eb71e5166f83729a40778ad8910e6a78",
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
   "skills/missing-links/references/atlas-setup.md": "35fd1ed256701d393d16bcfac47eb7367938748a70d86d067858535cf38837c8",
   "skills/missing-links/references/boot-pack-r5.md": "d99f08f0f33aef21682e1e3913d15fdb32eb21578b974244a3726f0e216e67d5",
@@ -456,10 +458,12 @@
   "skills/missing-links/references/setup.md": "ab514f009a21294d133094e566383e0972bb384c49381450cb8a722f0f2392c3",
   "skills/missing-links/references/words.md": "60125850cbe4b23754d7f85f843b2fa915233133d70ed940856a119fb6b25366",
   "skills/missing-links/references/worked-examples.md": "a3cbe79285155a98a1c41e6c934f49ccde67a5098a0d74fcaef7d4f279ae9061",
+  "skills/missing-links/scripts/answer_name.py": "04d01b7d642abe6d3836520b8eddffa2c505667d6c0f5f3ef44aa9cd899718df",
   "skills/missing-links/scripts/bayes.py": "6857109b3ec3ce8ed6f9077d2dd84e5b05b527f56b4a4c4cee6867db1612dd69",
   "skills/missing-links/scripts/check_report.py": "fae31d64014dd37f00f188687c275f8a92dc4fce0db647b52b7cd80748fa4b7d",
   "tests/regression.py": "1d8b84319eea46d9ff2a1887b58a0956b00846c8b1afaba68569413a6a3d1822",
+  "tests/test_answer_name.py": "35c151fed7c753c6232d0a4c8bf9b4b3475a29040cadbad702e14a9445551bf8",
   "tests/test_check_report.py": "ac1662c887004c3ed580dd113369ce8ceb11c5d54a99f738e035ce41a75dae42",
-  "tests/test_listing.py": "9507fedddba6cb375759c89dd8fd26781a956d29f8bce089edc7010cbfc2e7d7"
+  "tests/test_listing.py": "ef177b470cb122ca897202d73517336776a63b9133a210d02a2f3a4e7e1e9cd0"
  }
 }

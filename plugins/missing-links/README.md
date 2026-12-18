@@ -87,6 +87,11 @@ Not inside:
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.2.14 (18 Dec 2026)
+
+- The directory edition, the one made for Claude's plugin directory, no longer carries the Missing Links connector; the marketplace edition still does.
+- New in this version: the main skill carries the answer-name step. Before your answer to a receipt is written, it gives the answer a name that sorts after the answers already saved for that receipt and is not one of their names. Two chats answering at the same moment are not put in order.
+
 ## What changed in 0.2.13 (17 Dec 2026)
 
 - The pages kit's send check reads a trigger id written in double quotes as well as single quotes, so a page cannot slip a wrong thread past it that way.
@@ -181,4 +186,4 @@ Not inside:
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.2.13, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.2.14, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

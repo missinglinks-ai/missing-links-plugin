@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "missing-links": {
-      "type": "http",
-      "url": "https://mcp.missinglinks.ai/mcp"
-    },
     "notion": {
       "type": "http",
       "url": "https://mcp.notion.com/mcp"

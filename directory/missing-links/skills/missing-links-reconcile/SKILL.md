@@ -18,7 +18,7 @@ Every line in `declared.json` is an ability with a test, not just a file. A line
 3. Compare `version` with `manifest.json` `plugin`. If the plugin is newer, the person got a new release: list what changed (`changes` in `declared.json`) on one card.
 4. Show one card: what is in step, what is missing or different, and for each fix the one tap it needs. Smallest fix first.
 5. Stop here for report-only checks. Otherwise fix only changes the person approves individually.
-   - a connector: Missing Links, on this plugin's Connectors tab; Exa, from Claude's connector directory (Customize, then Connectors);
+   - a connector: Notion, Asana and HubSpot, on this plugin's Connectors tab; Exa, from Claude's connector directory (Customize, then Connectors); the Missing Links connector is in the marketplace edition, not in this one;
      For Gmail, Google Calendar, Google Drive and Microsoft 365 use Claude’s own connector settings. For Atlas use the desktop app. Offer a helper only for a specific need. Check the actual capability, not just a tool name.
    - a schedule: describe it in this conversation with its name, how often, and its instructions from `schedules` here, word for word; they confirm and press Schedule. The plugin cannot make a schedule by itself;
    - the record: write the missing file the method names (pack section 7).

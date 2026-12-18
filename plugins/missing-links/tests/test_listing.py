@@ -377,7 +377,7 @@ class ReleaseBoundaries(unittest.TestCase):
             self.assertIn("Never execute generated commands", (skills / "kdd-bisociation/SKILL.md").read_text())
             self.assertIn("Microsoft Azure in Singapore", (edition / "README.md").read_text())
         self.assertEqual(set(json.loads((root / ".mcp.json").read_text())["mcpServers"]),
-                         {"missing-links", "notion", "asana", "hubspot"})
+                         {"notion", "asana", "hubspot"})
 
     def test_release_inventory(self):
         import hashlib
@@ -676,6 +676,7 @@ class KitFilesNamedInText(unittest.TestCase):
         "article.raw.html": "the working file the kit's content helper writes",
         "bayes.py": "saved by the person from the directory edition's bayes reference",
         "check_report.py": "saved by the person from the directory edition's check-report reference",
+        "answer_name.py": "saved by the person from the directory edition's answer-name reference",
         "atlas_bayes.py": "the author's own Lattice file, never shipped",
         "project_start.py": "the design system's own start-here script, not carried by this plugin",
         "bands.css": "the design system's own stylesheet part, not carried by this plugin",

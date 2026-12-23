@@ -1,8 +1,8 @@
 {
   "name": "missing-links",
   "displayName": "Missing Links",
-  "version": "0.2.14",
-  "description": "Find the missing links in your goals and fill them. Claude searches what you share, in chat or in the notes you choose, for what is blocking each goal, names the one bottleneck, and shows the fix as a decision card you tap. It checks later whether each call held. Carries optional helpers (Notion, Asana, HubSpot) and the method's skills; Exa is added from Claude's connector directory. Use chat alone, or save selected work in your own storage (Google Drive or OneDrive, both optional).",
+  "version": "0.3.1",
+  "description": "Missing Links, in chat. When you ask, it finds what is blocking a goal you describe and writes a decision card: the real options, what each costs, the odds in plain words, your pick, the steps, a date to check and a forecast printed on the card. When you paste the card back and say what happened, it scores whether your call held. When you ask for links between two areas you describe, it gives a few, each with a way to prove it wrong. It reads only what you type or paste, keeps nothing and connects to nothing.",
   "author": {
     "name": "Sami Mian"
   },

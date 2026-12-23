@@ -85,7 +85,7 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
    - Radar, daily: prepares an `atlas-radar` preview from `watch.md` and the open links; each search runs only after the person approves it. Needs Exa Decisions for scores.
    - Look-back, weekly: what was decided, what got done, what is next.
 3. **First link.** Find one missing link from what they shared. Offer radar only on request when supported, with each search separately approved. Otherwise continue in text.
-4. **Reports**: when something breaks, offer a draft in chat that the person sends themselves; see `report.md`.
+4. **Reports**: when something breaks, offer a draft in chat; its delivery follows `report.md`.
 5. **What it costs**, said once, at the moment it matters, never as a sales line. Nothing: Missing Links is free for good. While the page is open: new releases and kept in step (each fix on their yes). If it cannot be opened: nothing is deleted or locked; updates stop and the setup drifts.
 6. **Coming soon, said once when they meet the gap it fills:** the Atlas app (Lens, Money, Health). "Not ready yet. No date and no price." Ask what they would need from it. "Don't mention it" stops both.
 
@@ -95,8 +95,8 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
 - When Claude calls the Missing Links service, the service receives the information in that request. It stores the items you choose to save. Details and deletion: https://missinglinks.ai/privacy.
 - Your notes are read where they are, never edited, never moved.
 - Nothing is sent, shared, bought or connected without your yes.
-- Feedback is an optional draft in chat. You choose whether to deliver it.
-- Stop any time: disconnect the service or uninstall the plugin. Your saved work stays until you choose to delete it: your hosted space with `space_delete` (or ask Missing Links support), and the "Missing Links" folder in your own storage if you made one (nothing else).
+- Feedback is optional: the chat drafts a report and shows it, and nothing goes to Missing Links support without your yes to its exact words, its route and, for email, its subject (`report.md`).
+- Stop any time: disconnect the service or uninstall the plugin. Your saved work stays until you choose to delete it: your hosted space with `space_delete` (or ask Missing Links support), and the "Missing Links" folder in your own storage if you made one (nothing else). To delete your reports, delete the "Missing Links · reports" folder, if you made one, ask Missing Links support (missinglinks.ai/support) to delete the reports it received, and delete from your own mail any report you sent from it.
 
 ## Sources
 

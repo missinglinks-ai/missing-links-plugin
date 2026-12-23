@@ -1,0 +1,19 @@
+{
+  "_note": "Made up. A fictional job card for a fictional plugin; replace every field with your own.",
+  "plugin": "example-expense-check",
+  "job": "Know whether this month's expense report has any claim I should query",
+  "situation": "A bookkeeper receives a spreadsheet of claims from several staff and a folder of receipts",
+  "outcomes": [
+    {"id": "O1", "statement": "Minimize the likelihood of paying a claim twice because it appears under two spellings of a name"},
+    {"id": "O2", "statement": "Minimize the time it takes to see which claims lack a receipt"}
+  ],
+  "hire": {"hire_when": "a request to review, query or reconcile expense claims with a claims sheet in hand",
+           "skip_when": "a request to write an expense policy, or to book one known claim"},
+  "exceptions": [{"id": "E1", "consequence": "a claim is paid twice",
+                  "test": "tests/test_duplicates.py::TestDuplicates::test_case_spacing_and_punctuation_variants"}],
+  "measurement": {"hiring": "selection on 20 requests, 5 of them near misses",
+                  "job": "verified completion on held-back reports from other businesses",
+                  "outcome": "customer importance and satisfaction, asked before any solution is shown"},
+  "evaluator": "a judge other than the plugin's author, blind to which arm made which output",
+  "decision_rule": "keep only if it reaches a verified result a general model given a checklist could not, or cuts errors or effort on new work; a tie leaves the claim open"
+}

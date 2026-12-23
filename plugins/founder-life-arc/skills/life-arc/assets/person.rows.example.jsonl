@@ -1,0 +1,65 @@
+{"type": "balance", "year": 2010, "line": "cash", "low": 56000, "mid": 80000, "high": 104000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection", "currency": "EUR"}
+{"type": "balance", "year": 2010, "line": "home", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2010, "line": "mortgage", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2010, "line": "funds", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2010, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2012, "line": "cash", "low": 105000, "mid": 150000, "high": 195000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection", "currency": "EUR"}
+{"type": "balance", "year": 2012, "line": "home", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2012, "line": "mortgage", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2012, "line": "funds", "low": 140000, "mid": 200000, "high": 260000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2012, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2013, "line": "cash", "low": 154000, "mid": 220000, "high": 286000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection", "currency": "EUR"}
+{"type": "balance", "year": 2013, "line": "home", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2013, "line": "mortgage", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2013, "line": "funds", "low": 210000, "mid": 300000, "high": 390000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2013, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2014, "line": "cash", "low": 210000, "mid": 300000, "high": 390000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2014, "line": "home", "low": 700000, "mid": 1000000, "high": 1300000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2014, "line": "mortgage", "low": -1040000, "mid": -800000, "high": -560000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2014, "line": "funds", "low": 140000, "mid": 200000, "high": 260000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2014, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2015, "line": "cash", "low": 140000, "mid": 200000, "high": 260000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2015, "line": "home", "low": 560000, "mid": 800000, "high": 1040000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2015, "line": "mortgage", "low": -1040000, "mid": -800000, "high": -560000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2015, "line": "funds", "low": 70000, "mid": 100000, "high": 130000, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2015, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "interview: the person's own recollection"}
+{"type": "balance", "year": 2020, "line": "cash", "low": 570000, "mid": 600000, "high": 630000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2020, "line": "home", "low": 1140000, "mid": 1200000, "high": 1260000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2020, "line": "mortgage", "low": -525000, "mid": -500000, "high": -475000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2020, "line": "funds", "low": 475000, "mid": 500000, "high": 525000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2020, "line": "business", "low": 0, "mid": 0, "high": 0, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2021, "line": "cash", "low": 665000, "mid": 700000, "high": 735000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2021, "line": "home", "low": 1140000, "mid": 1200000, "high": 1260000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2021, "line": "mortgage", "low": -525000, "mid": -500000, "high": -475000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2021, "line": "funds", "low": 665000, "mid": 700000, "high": 735000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2021, "line": "business", "low": 190000, "mid": 200000, "high": 210000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "memo", "year": 2021, "amount": 300000, "grade": "confirmed", "basis": "record", "source": "share register: money put into the business, at cost (synthetic)"}
+{"type": "balance", "year": 2022, "line": "cash", "low": 760000, "mid": 800000, "high": 840000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2022, "line": "home", "low": 1235000, "mid": 1300000, "high": 1365000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2022, "line": "mortgage", "low": -420000, "mid": -400000, "high": -380000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2022, "line": "funds", "low": 855000, "mid": 900000, "high": 945000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2022, "line": "business", "low": 285000, "mid": 300000, "high": 315000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "memo", "year": 2022, "amount": 300000, "grade": "confirmed", "basis": "record", "source": "share register: money put into the business, at cost (synthetic)"}
+{"type": "balance", "year": 2023, "line": "cash", "low": 855000, "mid": 900000, "high": 945000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2023, "line": "home", "low": 1330000, "mid": 1400000, "high": 1470000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2023, "line": "mortgage", "low": -420000, "mid": -400000, "high": -380000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2023, "line": "funds", "low": 950000, "mid": 1000000, "high": 1050000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2023, "line": "business", "low": 380000, "mid": 400000, "high": 420000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "memo", "year": 2023, "amount": 300000, "grade": "confirmed", "basis": "record", "source": "share register: money put into the business, at cost (synthetic)"}
+{"type": "balance", "year": 2024, "line": "cash", "low": 950000, "mid": 1000000, "high": 1050000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2024, "line": "home", "low": 1425000, "mid": 1500000, "high": 1575000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2024, "line": "mortgage", "low": -315000, "mid": -300000, "high": -285000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2024, "line": "funds", "low": 1140000, "mid": 1200000, "high": 1260000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "balance", "year": 2024, "line": "business", "low": 475000, "mid": 500000, "high": 525000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)"}
+{"type": "memo", "year": 2024, "amount": 300000, "grade": "confirmed", "basis": "record", "source": "share register: money put into the business, at cost (synthetic)"}
+{"type": "balance", "year": 2025, "line": "cash", "low": 950000, "mid": 1000000, "high": 1050000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)", "as_of": "2025-11-28"}
+{"type": "balance", "year": 2025, "line": "home", "low": 1425000, "mid": 1500000, "high": 1575000, "grade": "confirmed", "basis": "record", "source": "agent's valuation letter (synthetic)", "as_of": "2025-06-30"}
+{"type": "balance", "year": 2025, "line": "mortgage", "low": -315000, "mid": -300000, "high": -285000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)", "as_of": "2025-11-28"}
+{"type": "balance", "year": 2025, "line": "funds", "low": 1330000, "mid": 1400000, "high": 1470000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)", "as_of": "2025-11-28"}
+{"type": "balance", "year": 2025, "line": "business", "low": 475000, "mid": 500000, "high": 525000, "grade": "confirmed", "basis": "record", "source": "year-end statement (synthetic)", "as_of": "2025-11-28"}
+{"type": "memo", "year": 2025, "amount": 300000, "grade": "confirmed", "basis": "record", "source": "share register: money put into the business, at cost (synthetic)"}
+{"type": "net", "year": 2025, "amount": 4100000, "grade": "confirmed", "basis": "record", "source": "personal balance sheet prepared for a loan, Dec 2025 (synthetic)"}
+{"type": "spend", "month": "2025-09", "amount": 6000, "category": "household", "account": "Everyday account", "grade": "confirmed", "basis": "record", "source": "card export (synthetic)"}
+{"type": "spend", "month": "2025-10", "amount": 6200, "category": "household", "account": "Everyday account", "grade": "confirmed", "basis": "record", "source": "card export (synthetic)"}
+{"type": "spend", "month": "2025-10", "amount": 30000, "category": "car", "account": "Everyday account", "grade": "confirmed", "basis": "record", "source": "card export (synthetic)", "one_off": true}
+{"type": "spend", "month": "2025-11", "amount": 5800, "category": "household", "account": "Everyday account", "grade": "confirmed", "basis": "record", "source": "card export (synthetic)"}

@@ -1,0 +1,14 @@
+{
+  "name": "founder-evidence-docket",
+  "displayName": "Affairs in Order",
+  "version": "0.1.9",
+  "description": "Untangle someone's affairs from voice notes, chat exports and photos of papers into one dated docket for a lawyer or a relative: originals beside translations and meanings, a chronology with evidence, decisions, a ranked list of missing papers, and an update routine for a running court case. Includes two skills, templates and standard-library scripts.",
+  "author": {
+    "name": "Missing Links",
+    "url": "https://missinglinks.ai"
+  },
+  "homepage": "https://missinglinks.ai",
+  "license": "FSL-1.1-ALv2",
+  "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
+  "keywords": ["inheritance", "evidence", "docket", "chronology", "translation"]
+}

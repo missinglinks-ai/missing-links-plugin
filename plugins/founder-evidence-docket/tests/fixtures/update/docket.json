@@ -1,0 +1,295 @@
+{
+ "meta": {
+  "title": "Affairs of the late Rudi Fennimore (made-up test matter)",
+  "matter": "Lot 41/B, Via Saliceto, Port Albary, State of Calloway (fictional)",
+  "prepared_for": "Lena Fennimore and her lawyer",
+  "as_of": "2033-03-15",
+  "last_swept": "2033-03-15",
+  "next_check_by": "2033-03-29",
+  "canonical_copy": "Lena's own drive, folder 'Fennimore docket'"
+ },
+ "summary": [
+  "Lot 41/B was recorded in Rudi Fennimore's name in 2004 (D001).",
+  "The will extract leaves lot 41/B to Lena (D002, translation inferred).",
+  "The savings account is frozen pending probate (D003)."
+ ],
+ "cast": [
+  {
+   "role": "the user (niece)",
+   "name": "Lena Fennimore",
+   "channels": [
+    {
+     "channel": "uploads",
+     "last_swept": "2033-03-15"
+    }
+   ]
+  },
+  {
+   "role": "site keeper",
+   "name": "Joss Amberly",
+   "channels": [
+    {
+     "channel": "WhatsApp",
+     "number_last4": "3318",
+     "last_swept": "2033-03-15"
+    }
+   ]
+  },
+  {
+   "role": "lawyer",
+   "name": "Counsel Neema Okafor",
+   "firm": "Harrow Lane Chambers",
+   "channels": [
+    {
+     "channel": "WhatsApp (office)",
+     "number_last4": "7740",
+     "last_swept": "2033-03-15"
+    }
+   ]
+  }
+ ],
+ "rulings": [
+  {
+   "id": "R1",
+   "ruling": "Nothing is paid to anyone without Lena's written yes.",
+   "date": "2033-03-12"
+  }
+ ],
+ "goals": [
+  "Show who holds title to lot 41/B today",
+  "Know the status of the boundary case with the neighbour",
+  "Release the savings account"
+ ],
+ "documents": [
+  {
+   "id": "D001",
+   "title": "Land record, lot 41/B",
+   "date": "2004-08-17",
+   "received_from": "site keeper, WhatsApp ...3318",
+   "read_on": "2033-03-15",
+   "pages": 1,
+   "sha": "see register.json",
+   "language": "Corvish",
+   "translation_grade": "inferred",
+   "original": "Registar Port Albary ... Proprio: Rudi Fennimore. Misura: 0,25 ett.",
+   "translation": "Port Albary Registry ... Owner: Rudi Fennimore. Area: 0.25 hectare.",
+   "meaning": "It states Rudi Fennimore as the recorded holder of lot 41/B in 2004. It states nothing about today; title is for the lawyer.",
+   "key_facts": [
+    {
+     "fact": "Owner in 2004: Rudi Fennimore",
+     "where": "D001 line 3",
+     "grade": "confirmed"
+    }
+   ],
+   "corrections": [
+    {
+     "field": "area",
+     "was": "25 hectare",
+     "now": "0.25 hectare",
+     "why": "decimal comma",
+     "by": "verifier",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "id": "D002",
+   "title": "Will extract, page 2 of 5",
+   "date": "2019-02-03",
+   "received_from": "site keeper, WhatsApp ...3318",
+   "read_on": "2033-03-15",
+   "pages": 1,
+   "sha": "see register.json",
+   "language": "Corvish",
+   "translation_grade": "inferred",
+   "original": "Clausola 4: il lotto 41/B va alla nipote Lena Fennimore.",
+   "translation": "Clause 4: lot 41/B goes to the niece Lena Fennimore.",
+   "meaning": "It is page 2 of 5. Clause 4 states that lot 41/B goes to Lena. The other pages are with the notary.",
+   "key_facts": [
+    {
+     "fact": "Lot 41/B left to Lena",
+     "where": "D002 clause 4",
+     "grade": "inferred"
+    }
+   ],
+   "corrections": []
+  },
+  {
+   "id": "D003",
+   "title": "Bank letter: account frozen",
+   "date": "2033-02-20",
+   "received_from": "site keeper, WhatsApp ...3318",
+   "read_on": "2033-03-15",
+   "pages": 1,
+   "sha": "see register.json",
+   "language": "English",
+   "translation_grade": "confirmed",
+   "translation_checked_by": "English original",
+   "original": "account ending 0912 ... frozen pending a grant of probate",
+   "translation": "(English original)",
+   "meaning": "It states that the bank asks for the grant of probate and a certified death certificate before it releases the account.",
+   "key_facts": [
+    {
+     "fact": "Balance at death 18,400 crowns",
+     "where": "D003 para 1",
+     "grade": "confirmed"
+    }
+   ],
+   "corrections": []
+  }
+ ],
+ "voice": [
+  {
+   "id": "V001",
+   "time": "2033-03-06T08:05:00",
+   "speaker": "Joss Amberly",
+   "chat": "site keeper ...3318",
+   "read_on": "2033-03-15",
+   "transcript": "il notaro dice ...",
+   "translation": "The notary says the original will is in his safe. The boundary case with the neighbour Harlan has a hearing on 2 April.",
+   "summary": "Original will with notary; boundary hearing 2 April.",
+   "grade": "inferred",
+   "corrections": []
+  },
+  {
+   "id": "V002",
+   "time": "2033-03-10T19:02:00",
+   "speaker": "Joss Amberly",
+   "chat": "site keeper ...3318",
+   "read_on": "2033-03-15",
+   "transcript": "la banca vuole ...",
+   "translation": "The bank wants a certified death certificate. I have an uncertified copy. Maybe [unclear: 400 or 14] crowns for the copy.",
+   "summary": "Bank needs certified certificate; fee unclear.",
+   "grade": "inferred",
+   "corrections": []
+  }
+ ],
+ "chronology": [
+  {
+   "id": "E01",
+   "date": "2004-08-17",
+   "who": "Port Albary Registry",
+   "what": "Lot 41/B recorded to Rudi Fennimore",
+   "evidence": [
+    "D001"
+   ],
+   "grade": "confirmed",
+   "matter": "title",
+   "basis": "record"
+  },
+  {
+   "id": "E02",
+   "date": "2019-02-03",
+   "who": "Rudi Fennimore",
+   "what": "Will made; clause 4 leaves lot 41/B to Lena",
+   "evidence": [
+    "D002"
+   ],
+   "grade": "inferred",
+   "matter": "title",
+   "basis": "document"
+  },
+  {
+   "id": "E03",
+   "date": "2033-01-14",
+   "who": "Rudi Fennimore",
+   "what": "Death",
+   "evidence": [
+    "D003"
+   ],
+   "grade": "inferred",
+   "matter": "bank",
+   "basis": "document"
+  },
+  {
+   "id": "E04",
+   "date": "2033-02-20",
+   "who": "Calloway Mutual Savings",
+   "what": "Account frozen pending probate",
+   "evidence": [
+    "D003"
+   ],
+   "grade": "confirmed",
+   "matter": "bank",
+   "basis": "document"
+  },
+  {
+   "id": "E05",
+   "date": "2033-04-02",
+   "who": "District court",
+   "what": "Hearing in the boundary case (per the site keeper)",
+   "evidence": [
+    "V001"
+   ],
+   "grade": "inferred",
+   "matter": "boundary case",
+   "basis": "message"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "ADR-001",
+   "date": "2033-03-12",
+   "title": "No payment to the site keeper for registry fees",
+   "status": "accepted",
+   "decision": "Follow ruling R1; the fee request in the chat is recorded, not acted on.",
+   "decided_by": "Lena Fennimore",
+   "evidence": [
+    "R1"
+   ],
+   "grade": "inferred",
+   "matter": "bank",
+   "basis": "user-stated"
+  }
+ ],
+ "gaps": [
+  {
+   "item": "Full will, all 5 pages",
+   "why": "Page 2 alone cannot show the whole gift",
+   "settled_by": "A copy of the full will from the notary",
+   "who": "notary, via the lawyer",
+   "handover": "photo of each page, uploaded",
+   "moves": [
+    "E02",
+    "D002"
+   ],
+   "priority": "now",
+   "grade": "open"
+  },
+  {
+   "item": "Certified death certificate",
+   "why": "Bank and probate need it",
+   "settled_by": "The certified certificate (listed only, never reproduced)",
+   "who": "Lena",
+   "handover": "say you hold it; do not upload the number",
+   "moves": [
+    "E03"
+   ],
+   "priority": "now",
+   "grade": "open"
+  },
+  {
+   "item": "Case number and hearing notice for the boundary case",
+   "why": "Know the case status",
+   "settled_by": "The court's notice of hearing",
+   "who": "lawyer",
+   "handover": "photo, uploaded",
+   "moves": [
+    "E05"
+   ],
+   "priority": "now",
+   "grade": "open"
+  }
+ ],
+ "drafts": [
+  {
+   "to": "Counsel Neema Okafor",
+   "channel": "WhatsApp office ...7740",
+   "text": "Could you send: 1. the case number and hearing notice in the boundary case; 2. the full will from the notary. Thank you, Lena"
+  }
+ ],
+ "hearings": [],
+ "counsel_dates": [],
+ "updates": [],
+ "versions": []
+}

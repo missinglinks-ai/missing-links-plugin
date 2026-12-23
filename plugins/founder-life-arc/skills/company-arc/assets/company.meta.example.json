@@ -1,0 +1,116 @@
+{
+ "kind": "company",
+ "title": "Example Widgets Ltd: the company arc",
+ "as_of": "2025-11",
+ "curve_label": "Net assets",
+ "lines": [
+  {
+   "key": "cash",
+   "label": "Cash",
+   "colour": 1,
+   "liquid": true
+  },
+  {
+   "key": "receivables",
+   "label": "Receivables",
+   "colour": 3,
+   "liquid": false
+  },
+  {
+   "key": "founder_loans",
+   "label": "Founder loans",
+   "colour": 5,
+   "liquid": false
+  }
+ ],
+ "phases": [
+  {
+   "from": 2019,
+   "to": 2021,
+   "label": "P0 grant-funded prototype"
+  },
+  {
+   "from": 2021,
+   "to": 2023,
+   "label": "P1 first customers"
+  },
+  {
+   "from": 2023,
+   "to": 2025,
+   "label": "P2 pivot to services"
+  }
+ ],
+ "events": [
+  {
+   "t": 2019.5,
+   "label": "founded"
+  },
+  {
+   "t": 2020.5,
+   "label": "grant"
+  },
+  {
+   "t": 2022,
+   "label": "seed note"
+  },
+  {
+   "t": 2024,
+   "label": "pivot"
+  }
+ ],
+ "eras": [
+  {
+   "from": 2019,
+   "to": 2020,
+   "name": "Setting out",
+   "what": "Prototype on a grant."
+  },
+  {
+   "from": 2021,
+   "to": 2023,
+   "name": "The low point",
+   "what": "Grant ends; founder lends to cover payroll."
+  },
+  {
+   "from": 2024,
+   "to": 2025,
+   "name": "The rebuild",
+   "what": "Services pivot; revenue grows each quarter."
+  }
+ ],
+ "next_ten": {
+  "horizons": [
+   {
+    "at": "2027",
+    "likely": "Break even on services",
+    "guess": "A priced round"
+   },
+   {
+    "at": "2030",
+    "likely": "Revenue at ten times today",
+    "guess": "Sale to a larger firm"
+   }
+  ],
+  "carry": [
+   "Monthly revenue line"
+  ],
+  "change": [
+   "Convert founder loans to equity"
+  ],
+  "stop": [
+   "Unpaid pilots"
+  ]
+ },
+ "currency": "USD",
+ "scale": 1000000,
+ "unit": "USD M",
+ "monthly_scale": 1000,
+ "tolerance": 1,
+ "subtitle": "Synthetic example. A fictional company, round numbers. Net assets at each year-end, funding by source, burn and revenue.",
+ "sources": [
+  "Synthetic data: a fictional company, round numbers",
+  "confirmed = bank or ledger record",
+  "inferred = derived (the founder's account, or between two anchors)",
+  "Funding by source is a management view; the books are not changed"
+ ]
+}

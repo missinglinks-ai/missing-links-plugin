@@ -1,0 +1,10 @@
+section,id,name,pot,class,amount,every,day,date,window_start,window_end,likelihood,to_pot,direction,spread,basis_months,grade,source
+recurring,card-sales,Card and counter sales,bakery,sales,9000,week,,,,,,,in,0.08,12,inferred,2026 till export
+recurring,payroll,Staff payroll,bakery,payroll,18000,month,25,,,,,,,,,confirmed,payroll report December 2026
+recurring,rent,Shop rent,bakery,rent,6000,month,1,,,,,,,,,confirmed,signed lease clause 4
+recurring,ingredients,Flour butter dairy,bakery,ingredients,9000,month,10,,,,,,,0.15,6,inferred,six supplier invoices
+recurring,owner-pay,Owner pay to household,bakery,,5000,month,28,,,,,household,,,,confirmed,standing order
+recurring,living,Household living costs,household,living,4500,month,1,,,,,,,0.1,12,inferred,12 months of card exports
+obligation,tax-2027,Business tax balance,bakery,tax,8000,,,2027-03-31,,,,,,,,inferred,accountant's estimate email
+obligation,school-autumn,School fees autumn term,household,school,6000,,,2027-08-15,,,,,,,,inferred,last year's invoice
+inflow,city-grant,Small business grant,bakery,,15000,,,,2027-03-01,2027-05-31,0.5,,,,,inferred,application acknowledged

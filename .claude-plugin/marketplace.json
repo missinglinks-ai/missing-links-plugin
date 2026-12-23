@@ -12,6 +12,36 @@
       "source": "./plugins/missing-links",
       "category": "productivity",
       "description": "The Missing Links method, its connectors, onboarding, page kit, design system, radar and a reconcile skill that keeps your setup in step."
+    },
+    {
+      "name": "founder-cash-runway",
+      "source": "./plugins/founder-cash-runway",
+      "category": "productivity",
+      "description": "Answer three cash questions for a founder or a household: the position now, the runway and scenarios, and burn against plan. Includes a plan setup skill, templates and one small forecasting engine whose every figure is traceable to a run."
+    },
+    {
+      "name": "founder-life-arc",
+      "source": "./plugins/founder-life-arc",
+      "category": "productivity",
+      "description": "Draw your net worth as one graded curve across your whole life, your company's arc beside it, and the way forward to a goal you name. Includes three skills, a year-table template, examples and local scripts that build a self-contained page; every answer says how sure it is and which documents would make it real."
+    },
+    {
+      "name": "founder-evidence-docket",
+      "source": "./plugins/founder-evidence-docket",
+      "category": "productivity",
+      "description": "Untangle someone's affairs from voice notes, chat exports and photos of papers into one dated docket for a lawyer or a relative: originals beside translations and meanings, a chronology with evidence, decisions, a ranked list of missing papers, and an update routine for a running court case. Includes two skills, templates and standard-library scripts."
+    },
+    {
+      "name": "founder-patent-filing",
+      "source": "./plugins/founder-patent-filing",
+      "category": "productivity",
+      "description": "Draft and prepare your own patent application for the UK IPO or IPOS Singapore: foreign-filing gate first, drafting in seven stops with research and expert roles, three review rounds with a stall rule, an attorney review pack offered as a choice, format-ready files, a field sheet and deadlines. Claude stops at the office's final summary page; you sign in, submit and pay."
+    },
+    {
+      "name": "plugin-creator",
+      "source": "./plugins/plugin-creator",
+      "category": "productivity",
+      "description": "Turn a job you did with Claude into an installable marketplace plugin, and judge whether it is worth keeping. Includes one skill, local scripts that mine your own run logs, check a job card and run pre-submission checks, and a unit test per costly exception; every answer says how sure it is and which documents would sharpen it."
     }
   ]
 }

@@ -1,0 +1,9 @@
+MADE-UP EXAMPLE BANK - FIXED DEPOSIT STATEMENT
+Account holder: Rivera household (made-up)
+Account: Household fixed deposit
+Statement date: 2027-01-03
+
+Date        Description            Amount     Balance
+2026-12-01  Opening balance                   19950.00
+2026-12-31  Interest credited        58.00    20008.00
+2027-01-03  Closing balance                   20008.00

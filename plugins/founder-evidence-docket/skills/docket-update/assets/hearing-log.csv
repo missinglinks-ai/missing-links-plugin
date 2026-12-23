@@ -1,0 +1,2 @@
+case,court,event_date,event,next_date,owed_by_whom_before_then,source,grade,entered_on
+,,,hearing / order / adjournment / filing / remand,,,lawyer message ID or order copy ID,inferred,

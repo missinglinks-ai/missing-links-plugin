@@ -1,0 +1,6 @@
+date,kind,amount,banked_on,source
+2033-01-01,due,500,,D2
+2033-02-01,due,500,,D2
+2033-01-04,received,500,2033-01-09,D5
+2033-02-03,received,500,,D6
+2033-03-01,due,550,,C4

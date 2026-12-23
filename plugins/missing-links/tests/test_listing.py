@@ -6,11 +6,17 @@ and the README names every host that the host reader below finds in the plugin's
 """
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
+ROOT = PLUGIN.parents[1]
 DECLARED = PLUGIN / "skills" / "missing-links-reconcile" / "references" / "declared.json"
+MIRROR_LIST = ROOT / "tools" / "public-mirror-paths.txt"
+# The Directory edition: chat-only, with no code, no connector, no page kit, no report rule and no record.
+DIRECTORY = ROOT / "directory" / "missing-links"
+DIRECTORY_KIT = DIRECTORY / "skills/missing-links-pages"
 
 BUILTIN = re.compile(r"Bash|Read|Write|Edit|MultiEdit|Grep|Glob|WebFetch|WebSearch|AskUserQuestion|TodoWrite|Task|NotebookEdit")
 LABEL = re.compile(r"(?:\*\*Tools:\*\*|Tools:)(.*)")
@@ -39,6 +45,33 @@ def declared_connectors():
     """The connectors this plugin uses and the tools each one gives, as its own declared state lists them."""
     connectors = json.loads(DECLARED.read_text(encoding="utf-8"))["connectors"]
     return sorted(connectors), sorted({t for c in connectors.values() for t in c.get("tools") or []})
+
+
+def bundled_files():
+    """The files that are third-party copies pinned by their sha256 in tests/bundled.json, for the onboarding.
+    test_one_onboarding.py proves each against its upstream file, so no line of ours can be added to one."""
+    sources = json.loads((PLUGIN / "tests" / "bundled.json").read_text(encoding="utf-8"))["sources"]
+    return {rel for s in sources for rel in s.get("files", {})}
+
+
+def unchanged_bundled_files():
+    """The bundled copies that keep their upstream bytes: no line of them is ours, so a finding in one is listed, not fixed."""
+    sources = json.loads((PLUGIN / "tests" / "bundled.json").read_text(encoding="utf-8"))["sources"]
+    return {rel for s in sources for rel, pin in s.get("files", {}).items() if "changed" not in pin}
+
+
+def shipped_files():
+    """Every file the public mirror ships (tools/public-mirror-paths.txt), and every file either edition holds on disk,
+    so a file that is not on the list yet is read too. Paths are from the repository root."""
+    listed = set(MIRROR_LIST.read_text(encoding="utf-8").split())
+    on_disk = {path.relative_to(ROOT).as_posix() for edition in (PLUGIN, ROOT / "directory" / "missing-links")
+               for path in edition.rglob("*") if path.is_file() and "__pycache__" not in path.parts}
+    return sorted(listed | on_disk)
+
+
+def bundled_copies():
+    """The skills whose SKILL.md is a bundled copy."""
+    return sorted(rel.split("/")[1] for rel in bundled_files() if re.fullmatch(r"skills/[^/]+/SKILL\.md", rel))
 
 
 def body_lines(body):
@@ -163,9 +196,15 @@ PLANTED = (["atlas", "missing-links", "exa-decisions", "storage"], ["web_search_
 
 class Listing(unittest.TestCase):
     def test_every_skill_opens_with_a_tools_line_in_the_fixed_shape(self):
+        """Every skill of ours opens with a tools line. A bundled copy (bundled_copies) keeps its upstream bytes, so it
+        has none; it ships in the marketplace edition only, and the directory edition, the one the directory lists,
+        carries none of them."""
         connectors, tools = declared_connectors()
         self.assertTrue(connectors and tools, "the declared state lists no connector or no connector tool")
-        skills = sorted(PLUGIN.glob("skills/*/SKILL.md"))
+        copies = bundled_copies()
+        listed = {s.parent.name for s in (PLUGIN.parents[1] / "directory" / "missing-links").glob("skills/*/SKILL.md")}
+        self.assertEqual(sorted(listed & set(copies)), [], "bundled copies in the directory edition")
+        skills = sorted(s for s in PLUGIN.glob("skills/*/SKILL.md") if s.parent.name not in copies)
         self.assertTrue(skills, "no skill found to check")
         bare = [s.parent.name for s in skills
                 if not names_tools(split(s.read_text(encoding="utf-8"))[1], connectors, tools)]
@@ -365,33 +404,38 @@ class Listing(unittest.TestCase):
 
 class ReleaseBoundaries(unittest.TestCase):
     def test_packaged_consent_and_storage(self):
-        root = PLUGIN.parents[1] / "directory" / "missing-links"
-        for edition in (PLUGIN, root):
-            skills = edition / "skills"
-            method = (skills / "missing-links/SKILL.md").read_text()
-            self.assertIn("Wait for a yes for this request", method)
-            self.assertIn("offline execution", method)
-            self.assertIn("No reports folder", (skills / "missing-links/references/report.md").read_text())
-            self.assertIn("No unattended searches", (skills / "missing-links-reconcile/references/declared.json").read_text())
-            self.assertIn("Stop here for report-only checks", (skills / "missing-links-reconcile/SKILL.md").read_text())
-            self.assertIn("Never execute generated commands", (skills / "kdd-bisociation/SKILL.md").read_text())
-            self.assertIn("Microsoft Azure in Singapore", (edition / "README.md").read_text())
-        self.assertEqual(set(json.loads((root / ".mcp.json").read_text())["mcpServers"]),
-                         {"notion", "asana", "hubspot"})
+        skills = PLUGIN / "skills"
+        method = (skills / "missing-links/SKILL.md").read_text()
+        self.assertIn("Wait for a yes for this request", method)
+        self.assertIn("offline execution", method)
+        self.assertIn("No reports folder", (skills / "missing-links/references/report.md").read_text())
+        self.assertIn("No unattended searches", (skills / "missing-links-reconcile/references/declared.json").read_text())
+        self.assertIn("Stop here for report-only checks", (skills / "missing-links-reconcile/SKILL.md").read_text())
+        self.assertIn("Never execute generated commands", (skills / "kdd-bisociation/SKILL.md").read_text())
+        self.assertIn("Microsoft Azure in Singapore", (PLUGIN / "README.md").read_text())
+        # The Directory edition connects to nothing and stores nothing: no server file, no report rule, no record.
+        self.assertFalse((DIRECTORY / ".mcp.json").exists(), "the directory edition ships a server file")
+        self.assertNotIn("mcpServers", json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text()))
+        for rel in ("missing-links/references/report.md", "missing-links-reconcile", "kdd-bisociation"):
+            self.assertFalse((DIRECTORY / "skills" / rel).exists(), "the directory edition ships %s" % rel)
 
     def test_release_inventory(self):
         import hashlib
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
-            declared = edition / DECLARED.relative_to(PLUGIN)
-            facts = json.loads(declared.read_text())
-            self.assertEqual(facts["version"], json.loads((edition / ".claude-plugin/plugin.json").read_text())["version"])
-            for path, expected in facts["files_sha256"].items():
-                self.assertEqual(hashlib.sha256((edition / path).read_bytes()).hexdigest(), expected, path)
+        facts = json.loads(DECLARED.read_text())
+        version = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())["version"]
+        self.assertEqual(facts["version"], version)
+        for path, expected in facts["files_sha256"].items():
+            self.assertEqual(hashlib.sha256((PLUGIN / path).read_bytes()).hexdigest(), expected, path)
+        # The Directory edition carries no declared state of its own, and the full edition's version.
+        self.assertFalse((DIRECTORY / DECLARED.relative_to(PLUGIN)).exists(), "the directory edition ships declared.json")
+        self.assertEqual(json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())["version"], version)
 
     def test_the_publish_capability_set_is_the_same_wherever_it_is_written(self):
-        """START-PACK step 3 and SEND.md step 3 carry one capability set in each edition, so voice (tts) and
-        screenshot (assets) attachments keep their declared capabilities wherever the builder reads the set."""
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+        """START-PACK step 3 and SEND.md step 3 carry one capability set, so voice (tts) and
+        screenshot (assets) attachments keep their declared capabilities wherever the builder reads the set. The
+        Directory edition ships no page kit."""
+        self.assertFalse(DIRECTORY_KIT.exists(), "the directory edition ships the page kit")
+        for edition in (PLUGIN,):
             where = "/".join(edition.parts[-2:])
             kit = edition / "skills/missing-links-pages/assets/kit"
             pack = re.search(r"Publish with capabilities `([^`]*)`", (kit / "START-PACK.md").read_text(encoding="utf-8"))
@@ -406,7 +450,8 @@ class ReleaseBoundaries(unittest.TestCase):
         manifest cannot move a version's creation date backwards."""
         months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8,
                   "sep": 9, "oct": 10, "nov": 11, "dec": 12}
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+        self.assertFalse((DIRECTORY / DECLARED.relative_to(PLUGIN)).exists(), "the directory edition ships declared.json")
+        for edition in (PLUGIN,):
             where = "/".join(edition.parts[-2:])
             declared = json.loads((edition / DECLARED.relative_to(PLUGIN)).read_text())
             m = re.search(r"## What changed in %s \((\d{1,2}) ([A-Za-z]{3}) (\d{4})\)"
@@ -416,28 +461,6 @@ class ReleaseBoundaries(unittest.TestCase):
             self.assertEqual(declared["made"], made,
                              "declared.json dates %s %s, the README's changelog says %s"
                              % (declared["version"], declared["made"], made))
-
-    def test_the_directory_step_2_lists_the_send_checks_in_words(self):
-        """The directory edition ships no build code, so its START-PACK step 2 keeps every send check
-        that the kit's check makes as a written list: the trigger is the person's own, made in this
-        chat with create_trigger and never copied from a sample, a template, an exemplar or another
-        page; not a trigger id and classic:true together; not neither outside classic mode; a
-        fire_trigger call except in classic mode, as SEND.md says; and the SEND.md capability set.
-        SEND.md holds no hashes to compare a trigger against, so the refusal rule stands in words.
-        The edition ships no checker either, so its pack gives no checker command."""
-        pack = (PLUGIN.parents[1] / "directory" / "missing-links" / "skills/missing-links-pages/assets/kit/START-PACK.md")
-        text = pack.read_text(encoding="utf-8")
-        step2 = next((line for line in text.splitlines()
-                      if line.startswith("2. **Check:**")), "")
-        self.assertTrue(step2, "the directory START-PACK has no step 2")
-        for phrase in ("trigger id", "create_trigger", "never copy", "classic:true", "classic mode",
-                       "fire_trigger", "except in classic mode", "capability set"):
-            self.assertIn(phrase, step2,
-                          "the directory START-PACK step 2 does not list the send check named by: %s" % phrase)
-        for command in ("node check.js", "SKIP_G0"):
-            self.assertNotIn(command, text,
-                             "the directory START-PACK gives a checker command (%s) for a checker it does not ship"
-                             % command)
 
     def test_the_marketplace_exemplars_is_the_public_mains_copy(self):
         """The marketplace edition's kit/house-kit/EXEMPLARS.md is byte-equal to the copy public main
@@ -454,9 +477,10 @@ class ReleaseBoundaries(unittest.TestCase):
 
     def test_only_matters_slides_hide_our_pick(self):
         """START-PACK item 18 follows DECISION-CARD v1.8 (the author's ruling, "For a low-stakes thing
-        I think "recommended" is okay") in both editions: only slides marked matters:true hide "our
-        pick" until the tap; a DECIDE card without it shows the pick openly."""
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+        I think "recommended" is okay"): only slides marked matters:true hide "our pick" until the tap;
+        a DECIDE card without it shows the pick openly. The Directory edition ships no page kit."""
+        self.assertFalse(DIRECTORY_KIT.exists(), "the directory edition ships the page kit")
+        for edition in (PLUGIN,):
             where = "/".join(edition.parts[-2:])
             pack = (edition / "skills/missing-links-pages/assets/kit/START-PACK.md").read_text(encoding="utf-8")
             self.assertIn("Only slides marked `matters:true` hide", pack,
@@ -466,8 +490,8 @@ class ReleaseBoundaries(unittest.TestCase):
 
     def test_the_fingerprint_is_kept_where_the_person_chose(self):
         """The sealed guess's fingerprint is kept where the person chose to keep their record, not always on
-        Drive: START-PACK item 34 and DECISION-CARD say so in both editions, and neither they nor the
-        builder's message send it to Drive regardless."""
+        Drive: START-PACK item 34 and DECISION-CARD say so, and neither they nor the builder's message send it
+        to Drive regardless. The Directory edition ships no page kit."""
         old, only, elsewhere = "uploaded to Drive working/lattice", "only when they keep no saved record", "another place"
         build = (PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/build.js").read_text(encoding="utf-8")
         self.assertFalse(old in build, "build.js still says the fingerprint always goes to Drive")
@@ -475,7 +499,8 @@ class ReleaseBoundaries(unittest.TestCase):
                                    "person who keeps no saved record")
         self.assertNotIn(elsewhere, build, "build.js keeps the fingerprint in the chat or on the page for a person "
                                            "who chose another place")
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
+        self.assertFalse(DIRECTORY_KIT.exists(), "the directory edition ships the page kit")
+        for edition in (PLUGIN,):
             where = "/".join(edition.parts[-2:])
             kit = edition / "skills/missing-links-pages/assets/kit"
             step34 = next((line for line in (kit / "START-PACK.md").read_text(encoding="utf-8").splitlines()
@@ -544,20 +569,29 @@ class NoPrivateDataInThePackage(unittest.TestCase):
         return problems
 
     def test_no_file_points_at_a_private_page_task_or_chat(self):
+        """Every shipped file is read: both editions, small-business/, shared/, the bundled skills and the build tool
+        the public mirror carries (shipped_files)."""
         found = []
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
-            for path in sorted(edition.rglob("*")):
-                rel = path.relative_to(edition).as_posix()
-                if not path.is_file() or path.suffix in (".png", ".pyc"):
-                    continue
-                text = path.read_text(encoding="utf-8")
-                if rel == "tests/test_listing.py":
-                    found += ["%s:%s" % (path.relative_to(PLUGIN.parents[1]), problem)
-                              for problem in self.private_lines(text)]
-                    continue
-                found += ["%s: %s" % (path.relative_to(PLUGIN.parents[1]), kind)
-                          for kind in self.private_references(text, rel)]
+        own = (PLUGIN / "tests/test_listing.py").relative_to(ROOT).as_posix()
+        for rel in shipped_files():
+            if rel.endswith(".png"):
+                continue
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            if rel == own:
+                found += ["%s:%s" % (rel, problem) for problem in self.private_lines(text)]
+                continue
+            in_edition = rel.split("/", 2)[2] if rel.startswith(("plugins/missing-links/", "directory/missing-links/")) else rel
+            found += ["%s: %s" % (rel, kind) for kind in self.private_references(text, in_edition)]
         self.assertEqual(found, [])
+
+    def test_the_scan_reads_every_file_the_mirror_ships(self):
+        """The walk covers the whole mirror list, the parts outside the method's own skills included."""
+        files = shipped_files()
+        listed = MIRROR_LIST.read_text(encoding="utf-8").split()
+        self.assertEqual(sorted(set(listed) - set(files)), [])
+        for part in ("plugins/missing-links/small-business/", "plugins/missing-links/shared/",
+                     "plugins/missing-links/skills/one-onboarding/", "tools/build-directory.py"):
+            self.assertTrue(any(rel.startswith(part) for rel in files), part)
 
     def test_the_scan_of_this_file_fails_on_an_unmarked_planted_line(self):
         """The scan reads this file like any other shipped file: a private page link and a fixed
@@ -655,11 +689,16 @@ class KitFilesNamedInText(unittest.TestCase):
         "look.md": "the person's own record, kept where they chose",
         "watch.md": "the person's own record, kept where they chose",
         "seed.md": "the person's own record, kept where they chose",
+        "index.md": "the person's own seed, which the onboarding saves on their yes",
+        "missing-links.md": "the person's own seed, which the onboarding saves on their yes",
+        "brand.md": "the person's own seed, which the onboarding saves on their yes",
+        "lattice.md": "the person's own seed, which the onboarding saves on their yes",
         "taps.json": "the person's own record, kept where they chose",
         "links.json": "the person's own record, kept where they chose",
         "tuning-log.md": "the person's own record, kept where they chose",
         ".receipt.json": "the person's own record, kept where they chose",
         ".follow-up.md": "the person's own record, kept where they chose",
+        ".built.json": "the person's own record, kept where they chose",
         "run-YYYY-MM-DD.json": "the radar run record, in the person's own storage",
         "2026-12-DD-HHMM.md": "the person's own log part, read into the builder's scratch folder",
         "AGENTS.md": "a file of the person's own project",
@@ -674,9 +713,6 @@ class KitFilesNamedInText(unittest.TestCase):
         "bayes-candidate.py": "the candidate a probability change is checked with",
         "slides.raw.js": "the working file the kit's content helper writes",
         "article.raw.html": "the working file the kit's content helper writes",
-        "bayes.py": "saved by the person from the directory edition's bayes reference",
-        "check_report.py": "saved by the person from the directory edition's check-report reference",
-        "answer_name.py": "saved by the person from the directory edition's answer-name reference",
         "atlas_bayes.py": "the author's own Lattice file, never shipped",
         "project_start.py": "the design system's own start-here script, not carried by this plugin",
         "bands.css": "the design system's own stylesheet part, not carried by this plugin",
@@ -705,13 +741,17 @@ class KitFilesNamedInText(unittest.TestCase):
         """A bare file name a text file (or a shipped Python file) names must be a file that edition
         ships, or a name somebody on the person's side creates (CREATED, each with its reason). The
         directory edition ships no code, so this is what keeps its rules to naming code files in
-        words: a kit code file's bare name fails the test in that edition."""
+        words: a kit code file's bare name fails the test in that edition. A bundled copy (bundled_files)
+        keeps its upstream bytes and ships in the marketplace edition only, so it is not read here."""
+        copies = bundled_files()
         for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
             where = "/".join(edition.parts[-2:])
             shipped = {p.name for p in edition.rglob("*") if p.is_file()}
             missing = []
             for path in sorted(edition.rglob("*")):
                 if not path.is_file() or path.suffix not in (".md", ".txt", ".json", ".yaml", ".yml", ".py"):
+                    continue
+                if edition == PLUGIN and path.relative_to(PLUGIN).as_posix() in copies:
                     continue
                 text = path.read_text(encoding="utf-8")
                 for name in self.BARE_NAME.findall(text):
@@ -1164,10 +1204,20 @@ class KitNodeChecks(unittest.TestCase):
                                                                    stderr=BROWSER_ABSENT_STDERR + "FAIL: G0\n"), [])
 
 
+# The Missing Links connector's tools, measured from its tool list on 18 Dec 2026. The directory edition does not
+# carry the connector, so its worked examples name none of them.
+CONNECTOR_TOOLS = ("calls_closed", "calls_due", "calls_get", "calls_outcome", "calls_record", "ml_delete", "ml_fetch",
+                   "ml_index", "ml_save", "ml_search", "my_space", "my_words", "report_status", "send_report",
+                   "show_board", "show_cards", "space_delete", "start_here")
+
+
 def worked_example_defects(text):
-    """One line per defect in a worked-examples text. Empty means it keeps the rule."""
+    """One line per defect in a worked-examples text. Empty means it keeps the rule.
+
+    The marketplace form writes through the connector: a write names `calls_record` or `calls_outcome` with `confirm`.
+    In it one yes covers one write: the next write needs a new question and a new yes."""
     defects = []
-    parts = re.split(r"(?m)^## ", text)[1:]
+    intro, *parts = re.split(r"(?m)^## ", text)
     if len(parts) != 3:
         defects.append(f"expected 3 examples, found {len(parts)}")
     for number, part in enumerate(parts, 1):
@@ -1176,17 +1226,19 @@ def worked_example_defects(text):
         asked = answered = False
         writes = 0
         for line in part.splitlines():
+            is_write = bool(re.search(r"`calls_(?:record|outcome)`", line))
+            is_outcome = "`calls_outcome`" in line
             if "Shall I keep this?" in line:
                 asked, answered = True, False
             elif asked and re.fullmatch(r'[A-Z][a-z]+: "yes"', line.strip()):
                 answered = True
-            elif re.search(r"`calls_(?:record|outcome)`", line):
+            elif is_write:
                 writes += 1
                 if not (asked and answered):
                     defects.append(f"example {number}: a write with no question and yes before it")
                 if "`confirm`" not in line:
                     defects.append(f"example {number}: a write that does not name confirm")
-                if "`calls_outcome`" in line:
+                if is_outcome:
                     results = re.findall(r"result `(\w+)`", line)
                     if len(results) != 1 or results[0] not in ("held", "not_yet", "own"):
                         defects.append(f"example {number}: an outcome with no single known result")
@@ -1202,15 +1254,88 @@ def worked_example_defects(text):
     return defects
 
 
+def directory_example_defects(text):
+    """One line per defect in the Directory edition's worked examples. Empty means it keeps the rule.
+
+    The Directory edition keeps nothing, so its examples write nothing anywhere: three examples, each opening with
+    "Fictional example.", and none offers to keep a call, names the record's `calls/` or `register.md`, or names a
+    tool of the Missing Links connector."""
+    defects = []
+    intro, *parts = re.split(r"(?m)^## ", text)
+    if len(parts) != 3:
+        defects.append(f"expected 3 examples, found {len(parts)}")
+    for number, part in enumerate(parts, 1):
+        opening = next((line for line in part.splitlines()[1:] if line.strip()), "")
+        if not opening.startswith("Fictional example."):
+            defects.append(f"example {number}: does not open with Fictional example.")
+    for words in ("Shall I keep this?", "calls/", "register.md"):
+        if words in text:
+            defects.append(f"a write to the person's record: {words}")
+    for name in re.findall(r"\b(?:" + "|".join(CONNECTOR_TOOLS) + r")\b", text):
+        defects.append(f"names the Missing Links connector tool {name}")
+    return defects
+
+
+def example_files():
+    """The shipped files that are examples: a file in an examples/ folder, or one whose name says example."""
+    return [rel for rel in shipped_files()
+            if "examples" in rel.split("/")[:-1] or "example" in rel.rsplit("/", 1)[-1].lower()]
+
+
+def unlabelled_examples(rels, root=ROOT):
+    """The example files whose text never says it is fictional."""
+    return [rel for rel in rels if not re.search(r"\bfictional\b", (root / rel).read_text(encoding="utf-8"), re.I)]
+
+
 class WorkedExamples(unittest.TestCase):
+    DIRECTORY = PLUGIN.parents[1] / "directory" / "missing-links"
+    # Examples in bundled copies that keep their upstream bytes and do not say they are fictional. They are not edited
+    # (a line of ours in one would break its pin in tests/bundled.json); a copy we change is labelled instead.
+    UNLABELLED_UPSTREAM = {
+        "plugins/missing-links/shared/reference/artifact-example.html",
+        "plugins/missing-links/skills/canva-creator/reference/examples/boutique-brief-campaign.md",
+        "plugins/missing-links/skills/content-strategy/reference/examples/retail-boutique-example.md",
+        "plugins/missing-links/skills/contract-review/reference/examples/flagged-summary-saas.md",
+        "plugins/missing-links/skills/invoice-chase/reference/examples/firm-reminder.md",
+        "plugins/missing-links/skills/invoice-chase/reference/examples/gentle-reminder.md",
+        "plugins/missing-links/skills/month-end-prep/reference/examples/pl-narrative.md",
+        "plugins/missing-links/skills/smb-onboard/reference/examples/happy-path.md",
+        "plugins/missing-links/skills/social-content-engine/reference/examples/okonkwo-campaign.md",
+        "plugins/missing-links/skills/tax-season-organizer/reference/examples/quarterly-estimate.md",
+    }
+
+    def test_every_shipped_example_is_labelled_fictional(self):
+        unlabelled = set(unlabelled_examples(example_files()))
+        self.assertEqual(sorted(unlabelled - self.UNLABELLED_UPSTREAM), [],
+                         "examples of ours, or bundled copies we changed, that do not say they are fictional")
+        self.assertEqual(sorted(self.UNLABELLED_UPSTREAM - unlabelled), [],
+                         "listed as unlabelled upstream examples but labelled or not shipped: drop them from the list")
+        upstream = {"plugins/missing-links/" + rel for rel in unchanged_bundled_files()}
+        self.assertEqual(sorted(self.UNLABELLED_UPSTREAM - upstream), [],
+                         "only a bundled copy with its upstream bytes may stay unlabelled")
+
+    def test_the_example_rule_finds_an_unlabelled_example(self):
+        rels = [rel for rel in example_files() if rel.endswith("worked-examples.md")]
+        self.assertEqual(len(rels), 2, rels)
+        self.assertEqual(unlabelled_examples(rels), [])
+        with tempfile.TemporaryDirectory() as t:
+            for name, text in (("examples/a.txt", "# A sale\n\nAcme paid on time.\n"),
+                               ("b-example.txt", "# B\n\nFictional example. Acme paid late.\n")):
+                (Path(t) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(t) / name).write_text(text, encoding="utf-8")
+            self.assertEqual(unlabelled_examples(["examples/a.txt", "b-example.txt"], Path(t)), ["examples/a.txt"])
+
     def test_three_labelled_fictional_examples_with_a_yes_before_each_write(self):
-        for edition in (PLUGIN, PLUGIN.parents[1] / "directory" / "missing-links"):
-            base = edition / "skills" / "missing-links"
-            text = (base / "references" / "worked-examples.md").read_text(encoding="utf-8")
-            self.assertEqual(worked_example_defects(text), [], edition)
-            outcomes = [line for line in text.splitlines() if "`calls_outcome`" in line and "result `" in line]
-            self.assertIn("result `held`", outcomes[-1], edition)
-            self.assertIn("references/worked-examples.md", (base / "SKILL.md").read_text(encoding="utf-8"))
+        base = PLUGIN / "skills" / "missing-links"
+        text = (base / "references" / "worked-examples.md").read_text(encoding="utf-8")
+        self.assertEqual(worked_example_defects(text), [], PLUGIN)
+        outcomes = [line for line in text.splitlines() if "`calls_outcome`" in line and "result `" in line]
+        self.assertIn("result `held`", outcomes[-1], PLUGIN)
+        self.assertIn("references/worked-examples.md", (base / "SKILL.md").read_text(encoding="utf-8"))
+        base = self.DIRECTORY / "skills" / "missing-links"
+        text = (base / "references" / "worked-examples.md").read_text(encoding="utf-8")
+        self.assertEqual(directory_example_defects(text), [], self.DIRECTORY)
+        self.assertIn("references/worked-examples.md", (base / "SKILL.md").read_text(encoding="utf-8"))
 
     def test_the_rule_goes_red_on_each_planted_defect(self):
         path = PLUGIN / "skills" / "missing-links" / "references" / "worked-examples.md"
@@ -1227,6 +1352,26 @@ class WorkedExamples(unittest.TestCase):
         for name, text in planted.items():
             self.assertNotEqual(text, good, name)
             self.assertNotEqual(worked_example_defects(text), [], name)
+
+    def test_the_directory_rule_goes_red_on_each_planted_defect(self):
+        path = self.DIRECTORY / "skills" / "missing-links" / "references" / "worked-examples.md"
+        good = path.read_text(encoding="utf-8")
+        self.assertEqual(directory_example_defects(good), [])
+        label = "Fictional example. Ines, an invented person"
+        self.assertIn(label, good)
+        planted = {
+            "an example that does not open with its label": good.replace(label, "Ines, an invented person", 1),
+            "a fourth example": good + "\n## Example 4: one too many\n\nFictional example.\n",
+            "an offer to keep the call": good + "\n> Shall I keep this?\n",
+            "a write to calls/": good + "\nThen write the card to `calls/ines.md`.\n",
+            "a row in register.md": good + "\nThen add one row to `register.md`.\n",
+            "a write through calls_record": good + "\nThen call `calls_record` with `confirm`.\n",
+            "an outcome through calls_outcome": good + "\nThen call `calls_outcome` with result `held`.\n",
+        }
+        for name, text in planted.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(text, good, name)
+                self.assertNotEqual(directory_example_defects(text), [], name)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ What you can say, and what Claude does. Say it in your own words: these are exam
 | "run radar" / "what did the radar find" | Searches, after your yes to each search, for what would close each open missing link, scores each find with Exa Decisions when it is connected (otherwise a text check, unscored), and shows at most three | atlas-radar |
 | "what connections are we missing" | Finds links between two areas nobody has connected yet, and tests each one | kdd-bisociation |
 | "is my Missing Links up to date" / "check my setup" | Compares your setup with this version and fixes each difference on your yes | missing-links-reconcile |
-| "something broke" / "send feedback" | Drafts a report in chat for you to read and send yourself, without your notes or other people's names | missing-links |
+| "something broke" / "send feedback" | Drafts a report in chat, without your notes or other people's names, and shows its words and where it would go; only on your yes to those exact words and that route does it go (rule: `report.md`) | missing-links |
 
 Not yet a phrase: "design a missing link". Nobody has used it yet, so it does nothing special; say what you want designed and Claude treats it as a decision.
 

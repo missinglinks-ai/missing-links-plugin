@@ -1,0 +1,7 @@
+id,name,pot,kind,tier,currency,balance,as_of,grade,basis,source,yield_annual,haircut,stale_days
+bakery-operating,Bakery operating account,bakery,cash,day,USD,40000,2027-01-04,confirmed,statement,bank export 2027-01-04,0,,
+bakery-reserve,Bakery reserve account,bakery,cash,week,USD,30000,2026-12-31,confirmed,statement,December 2026 statement,0.03,,
+home-current,Household current account,household,cash,day,USD,12000,2027-01-03,confirmed,statement,bank export 2027-01-03,0,,
+home-deposit,Household fixed deposit,household,cash,longer,USD,20000,2026-12-15,inferred,user-stated,deposit certificate,0.035,,14
+home-brokerage,Household brokerage account,household,wealth,,USD,80000,2026-12-31,confirmed,statement,broker statement December 2026,,0.05,31
+home-card,Household credit card,household,cash,day,USD,,,open,,statement not yet shared,,,

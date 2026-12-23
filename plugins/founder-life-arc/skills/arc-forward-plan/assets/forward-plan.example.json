@@ -1,0 +1,220 @@
+{
+ "as_of": "2025-11",
+ "unit": "USD M",
+ "note": "Synthetic example for a fictional person (Alex Example) and a fictional company. Round numbers only.",
+ "goal": {
+  "words": "A round ten by 2040: a made-up goal for a fictional person",
+  "year": 2040,
+  "m": 10,
+  "grade": "confirmed",
+  "basis": "record",
+  "source": "the person's own words in the interview"
+ },
+ "paths": [
+  {
+   "id": "course",
+   "label": "On course today",
+   "grade": "inferred",
+   "basis": "today's saving rate and a 3 to 7 percent return; low to high",
+   "points": [
+    {
+     "y": 2025,
+     "p10": 4.1,
+     "p50": 4.1,
+     "p90": 4.1
+    },
+    {
+     "y": 2030,
+     "p10": 4.6,
+     "p50": 5.2,
+     "p90": 6.0
+    },
+    {
+     "y": 2035,
+     "p10": 5.0,
+     "p50": 6.2,
+     "p90": 7.8
+    },
+    {
+     "y": 2040,
+     "p10": 5.4,
+     "p50": 7.2,
+     "p90": 10.0
+    }
+   ]
+  },
+  {
+   "id": "building",
+   "label": "With the business sold in 2034",
+   "grade": "inferred",
+   "basis": "a sale between 2 and 6 at the founder's 60 percent, after tax",
+   "points": [
+    {
+     "y": 2025,
+     "low": 4.1,
+     "base": 4.1,
+     "high": 4.1
+    },
+    {
+     "y": 2034,
+     "low": 5.0,
+     "base": 8.0,
+     "high": 11.0
+    },
+    {
+     "y": 2040,
+     "low": 6.0,
+     "base": 10.0,
+     "high": 13.0
+    }
+   ]
+  }
+ ],
+ "plan": [
+  {
+   "year": 2026,
+   "milestone": "Saving 20,000 a year more, automatically",
+   "target_m": 4.4,
+   "needs": "Raise the monthly transfer; stop holding idle cash",
+   "grade": "inferred"
+  },
+  {
+   "year": 2028,
+   "milestone": "Business revenue at 1 a year",
+   "target_m": 5.0,
+   "needs": "Two more customers each quarter",
+   "grade": "inferred"
+  },
+  {
+   "year": 2030,
+   "milestone": "On the required line",
+   "target_m": 5.5,
+   "needs": "Funds and business together grow 6 percent a year",
+   "grade": "inferred"
+  },
+  {
+   "year": 2034,
+   "milestone": "Decide: sell or keep the business",
+   "target_m": 7.9,
+   "needs": "Revenue near 5 a year for a sale at 4 times revenue",
+   "grade": "open",
+   "settles": "the decision on selling or keeping the business, or a written offer"
+  },
+  {
+   "year": 2040,
+   "milestone": "The goal",
+   "target_m": 10,
+   "needs": "Hold the course; no new debt after 2034",
+   "grade": "inferred"
+  }
+ ],
+ "levers": [
+  {
+   "name": "Save more each year",
+   "basis": "20,000 a year more at 6 percent adds about 0.47 by 2040"
+  },
+  {
+   "name": "Take a salary from the business",
+   "basis": "ends the founder loans"
+  }
+ ],
+ "company_arc": {
+  "label": "Example Widgets Ltd: money in and value",
+  "grade": "confirmed for money in (bank); inferred for value (last round price)",
+  "steps": [
+   {
+    "when": "2020-06",
+    "what": "grant",
+    "m": 0.5
+   },
+   {
+    "when": "2022-01",
+    "what": "seed note",
+    "m": 0.5
+   },
+   {
+    "when": "2024-04",
+    "what": "founder loans to date",
+    "m": 0.5
+   },
+   {
+    "when": "2025-11",
+    "what": "today, at the last round price",
+    "m": 4,
+    "type": "value"
+   }
+  ]
+ },
+ "payout": {
+  "label": "Who gets what at a sale",
+  "grade": "inferred",
+  "at_m": 20,
+  "rows": [
+   {
+    "who": "Founder",
+    "pct": 60,
+    "m": 12
+   },
+   {
+    "who": "Investors",
+    "pct": 30,
+    "m": 6
+   },
+   {
+    "who": "Staff pool",
+    "pct": 10,
+    "m": 2
+   }
+  ],
+  "open": "preference terms in the note"
+ },
+ "milestones": {
+  "label": "Revenue a sale needs",
+  "grade": "inferred",
+  "multiples": [
+   {
+    "case": "low",
+    "x": 2,
+    "basis": "a cautious assumption"
+   },
+   {
+    "case": "base",
+    "x": 4,
+    "basis": "a middle assumption"
+   },
+   {
+    "case": "high",
+    "x": 10,
+    "basis": "a hopeful assumption"
+   }
+  ],
+  "paths": [
+   {
+    "case": "base",
+    "multiple": 4,
+    "exit_year": 2030,
+    "revenue_m_by_year": {
+     "2026": 0.2,
+     "2027": 0.4,
+     "2028": 1,
+     "2029": 2.5,
+     "2030": 5
+    }
+   },
+   {
+    "case": "base",
+    "multiple": 4,
+    "exit_year": 2032,
+    "revenue_m_by_year": {
+     "2026": 0.2,
+     "2027": 0.3,
+     "2028": 0.5,
+     "2029": 0.8,
+     "2030": 1.3,
+     "2031": 2,
+     "2032": 5
+    }
+   }
+  ]
+ }
+}

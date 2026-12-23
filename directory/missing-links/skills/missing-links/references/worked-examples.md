@@ -1,72 +1,72 @@
 # Worked examples
 
-These are invented people and invented decisions. They show the order of the steps and where the person's yes is asked: use them as a pattern, and never copy their words to a real person. They leave out the odds and the sealed guesses, which the skill still asks for. `calls_record`, `calls_due` and `calls_outcome` are tools of the Missing Links connector; where it is not connected, the pack's own record steps apply, with the same yes before anything is kept.
+These are invented people and invented decisions. They show the order of the steps; never copy their words to a real person.
 
-## Example 1: a first call, kept after a yes
+## Example 1: a goal, its missing link and the card
 
 Fictional example. Ines, an invented person, sells hand-made soap from a made-up market stall.
 
-- Her words, kept as she said them: "I keep running out of the lavender bars on Saturdays and I never know how many to make."
-- Option A: make a double batch every week. Gains: no empty shelf. Gives up: money sitting in soap that may not sell.
-- Option B: count what sold each Saturday and make that many, plus a few. Gains: less waste. Gives up: ten minutes of counting every week.
-- Her pick: B.
-- The missing link it closes: Noticing. She knows how to make soap; what was missing was seeing what sold.
-- Done when: the lavender bars last until closing on two Saturdays running.
-- Check date: in one week.
+Ines: "I keep running out of the lavender bars on Saturdays and I never know how many to make."
 
-Then ask, and wait:
+Claude asks two questions: how many lavender bars she makes now (about 40), and how many she thinks she could sell (she does not know). That answer is the clue.
 
-> Shall I keep this? I would keep: your words above, the two options, your pick (B), the missing link (Noticing), the done-when, and a check in one week. Nothing else.
+- The missing link, in her words: "I never know how many to make." Its kind: awareness. She knows how to make soap; nobody is noticing what sells.
+- The other explanation: the batch is simply too small for any Saturday. The test that splits the two: count what sells on two Saturdays.
+- Options: A, make a double batch each time; B, count what sold each Saturday and make that many, plus a few.
+- Claude shows the options and their costs and asks which way she leans. She leans to B. Then the odds.
 
-Ines: "yes"
+```
+MISSING LINKS · DECISION CARD
+Call: lavender bars
+Goal: "I keep running out of the lavender bars on Saturdays and I never know how many to make."
+Missing link: "I never know how many to make" (awareness)
+Written: 3 March
 
-Only after that yes, call `calls_record` with `confirm`, holding exactly those lines and nothing more. Check the result says it was kept before telling her it was.
+Options
+  A. Make a double batch each time. Costs: money sitting in soap that may not sell.
+  B. Count what sold each Saturday and make that many, plus a few. Costs: ten minutes of counting after each market.
 
-## Example 2: the check date arrives, and it is not yet
+Odds, in plain words: leaning to B, about 7 in 10 that it works by the check date; A about 5 in 10, because a double batch may still run short on a busy day. Early, easily moved: only a few reasons are in.
+Your pick: "B. I can count while I pack up."
 
-Fictional example. One week later, `calls_due` brings back the same call with Ines.
+Steps
+  1. Count the lavender bars left at closing, and write the number down (you)
+  2. Work out next week's batch from the count, when you paste it here (Claude, in this chat)
+  3. Make that batch, plus five (you)
 
-- Say what is due in one line: the lavender bars, done when they last until closing on two Saturdays running.
-- Ask how it went, and wait.
-- Ines: "Not yet. I counted last Saturday but forgot this one."
-- Not yet is a normal answer, not a failure. Say so in one line.
-- Agree a new check date with her: in two weeks.
+Done when: lavender bars are still on the table at closing on two Saturdays running
+Check on: 24 March
+Forecast: B meets the done-when by the check date: 7 in 10
+```
 
-Then ask, and wait:
+Claude tells her to bring the card back on 24 March and say what happened.
 
-> Shall I keep this? I would keep: not yet, your words "Not yet. I counted last Saturday but forgot this one.", and a new check in two weeks. The call stays open.
+## Example 2: the card comes back
 
-Ines: "yes"
+Fictional example. On 24 March, Ines pastes the card above and writes: "Two Saturdays in a row with bars left over. It worked."
 
-Only after that yes, call `calls_outcome` with `confirm`, result `not_yet` and the new check date. The call stays open, and comes back through `calls_due` in two weeks.
+- Claude reads the card back: pick B, done when bars are left at closing on two Saturdays running, forecast 7 in 10.
+- Result: held.
+- Score: (0.7 - 1) squared is 0.09.
+- In plain words: "The card said 7 in 10 it would hold, and it held. That was a well-placed call: 0.09, where 0 is perfect and 0.25 is what an even guess gets."
+- Claude asks: keep, change or stop? Ines: "Keep."
+- Claude gives the card back with two lines added:
 
-## Example 3: their own third way
+```
+Result: held, "Two Saturdays in a row with bars left over. It worked." (24 March)
+Score: 0.09
+```
 
-Fictional example. Tobin, an invented person, runs a made-up moving business with two vans.
+## Example 3: not yet, and a third way
 
-- His words, kept as he said them: "I need to stop answering the phone during jobs. I lose the thread."
-- Option A: hire someone part-time for the phone. Gains: every call answered. Gives up: a wage each month.
-- Option B: send every call to voicemail and ring back at lunch. Gains: costs nothing. Gives up: some callers will not wait.
-- Tobin turns both down, in his own words: "Neither. My brother already keeps the booking sheet. He can take the calls two afternoons a week, and I take the rest after work."
-- His own third way is a win: the method always counts "my own words" as an option, and he found the link himself.
-- The missing link it closes: Joining up. The help was already there; it was not joined to the phone.
-- Done when: no job is broken off by a call for two weeks.
-- Check date: in two weeks.
+Fictional example. Tobin, an invented person, runs a made-up moving business with two vans. He pastes a card whose pick was "hire someone part-time for the phone", with a forecast of 6 in 10, and writes: "Not yet. Then my brother offered to take the calls two afternoons a week, and that is what we did."
 
-Then ask, and wait:
+- He went another way than the pick, so the forecast on the card is not scored. Claude says so in one line.
+- Claude asks how the brother's afternoons are going. Tobin: "Too early to say."
+- His own way is a new call. Claude writes a new card for it, with its own done-when ("no job broken off by a call for two weeks"), a new check date and a new forecast, and says the first card is replaced.
+- The first card goes back with:
 
-> Shall I keep this? I would keep: your own way, as `own`, in your words exactly as above, the two options you turned down, the missing link (Joining up), the done-when, and a check in two weeks.
-
-Tobin: "yes"
-
-Only after that yes, call `calls_record` with `confirm`, the pick kept as `own` with his words.
-
-Two weeks later, `calls_due` brings it back. Tobin: "It worked. Not one call during a job."
-
-> Shall I keep this? I would keep: it held, your words "It worked. Not one call during a job.", and the call closed.
-
-Tobin: "yes"
-
-Only after that second yes, call `calls_outcome` with `confirm` and result `held`: his own way was the pick, and it held. The call is closed.
-
-At a check, result `own` is only for a person who went another way than the pick, and it needs what they said.
+```
+Result: another way, "my brother takes the calls two afternoons a week" (12 May)
+Score: not scored: the pick was not the one carried out
+```

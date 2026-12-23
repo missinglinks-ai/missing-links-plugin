@@ -22,8 +22,7 @@ PLUGIN = Path(__file__).resolve().parent.parent
 ROOT = PLUGIN.parent.parent
 ANSWER_SCRIPT = PLUGIN / "skills" / "missing-links" / "scripts" / "answer_name.py"
 ANSWER_MD = PLUGIN / "skills" / "missing-links" / "references" / "answer-name.md"
-DIR_ANSWER_MD = ROOT / "directory" / "missing-links" / "skills" / "missing-links" \
-    / "references" / "answer-name.md"
+DIRECTORY = ROOT / "directory" / "missing-links"
 
 
 def load_module(path, name):
@@ -399,10 +398,17 @@ class AnswerNameCommandLine(unittest.TestCase):
 class Mirror(unittest.TestCase):
     def test_the_answer_name_copies_hold_the_same_code(self):
         code = ANSWER_SCRIPT.read_bytes()
-        for md in (ANSWER_MD, DIR_ANSWER_MD):
-            text = md.read_bytes()
-            block = text.split(b"```python\n", 1)[1].rsplit(b"\n```", 1)[0]
-            self.assertEqual(block, code)
+        text = ANSWER_MD.read_bytes()
+        block = text.split(b"```python\n", 1)[1].rsplit(b"\n```", 1)[0]
+        self.assertEqual(block, code)
+
+    def test_the_directory_edition_carries_no_naming_step(self):
+        # The Directory edition writes nothing, so it names no answer and holds no copy of the code.
+        self.assertFalse((DIRECTORY / "skills/missing-links/references/answer-name.md").exists())
+        for p in DIRECTORY.rglob("*.md"):
+            text = p.read_text(encoding="utf-8")
+            self.assertNotIn("answer_name", text, p)
+            self.assertNotIn("```python", text, p)
 
 
 if __name__ == "__main__":

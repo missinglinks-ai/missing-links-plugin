@@ -1,0 +1,11 @@
+{
+  "name": "founder-life-arc",
+  "displayName": "Founder Life Arc",
+  "version": "0.1.7",
+  "description": "Draw your net worth as one graded curve across your whole life, your company's arc beside it, and the way forward to a goal you name. Includes three skills, a year-table template, examples and local scripts that build a self-contained page; every answer says how sure it is and which documents would make it real.",
+  "author": { "name": "Missing Links", "url": "https://missinglinks.ai" },
+  "homepage": "https://missinglinks.ai/plugins/arc",
+  "license": "FSL-1.1-ALv2",
+  "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
+  "keywords": ["net-worth", "personal-finance", "founder", "planning", "life-arc", "company-arc"]
+}

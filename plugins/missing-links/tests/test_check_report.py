@@ -17,14 +17,14 @@ repeated, so the class each fix closes is proved for every spelling at once. No
 test may print a path or a file name from a script, so each
 read-failure case also asserts the path is absent.
 """
-import collections, contextlib, importlib.util, io, os, shutil, subprocess, sys, \
+import collections, contextlib, importlib.util, io, os, subprocess, sys, \
     tempfile, time, unicodedata, unittest, unittest.mock
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
 ROOT = PLUGIN.parent.parent
 SCRIPT = PLUGIN / "skills" / "missing-links" / "scripts" / "check_report.py"
-DIR_CODE_MD = ROOT / "directory/missing-links/skills/missing-links/references/check-report.md"
+DIRECTORY = ROOT / "directory" / "missing-links"
 
 CLEAN = "It still breaks when I tap Send after the morning check. Missing Links and Claude Code both show it."
 PASSWORD = "hun" + "ter2"  # a made-up password, built at run time
@@ -484,59 +484,32 @@ class Speed(unittest.TestCase):
 
 
 class Mirror(unittest.TestCase):
-    def test_the_directory_copy_holds_the_same_code(self):
-        # The plugins edition carries the checker as the script only; the directory
-        # edition carries it as the generated references/check-report.md.
-        code = SCRIPT.read_bytes()
-        text = DIR_CODE_MD.read_bytes()
-        block = text.split(b"```python\n", 1)[1].rsplit(b"\n```", 1)[0]
-        self.assertEqual(block, code)
+    """The Directory edition is chat-only: it carries no copy of the checker or of any other
+    script, as a reference file or as a fenced block, in the committed tree or in a fresh build."""
 
-    def test_the_opening_line_agrees_with_the_exit_list(self):
-        # The opening instruction says what the exit list says: the words are written
-        # only after exit 0, or after exit 3 and the person's yes on the exact words
-        # shown — never after exit 3 alone.
-        text = DIR_CODE_MD.read_text(encoding="utf-8")
-        opening = text.split("\n\n", 2)[1]
-        self.assertIn("only after the checker exits 0 (PASS), or after exit 3 and "
-                      "the person's yes on the exact words shown", opening)
-        self.assertNotIn("before the check passes", opening)
+    COPIES = ("skills/missing-links/references/bayes.md",
+              "skills/missing-links/references/check-report.md",
+              "skills/missing-links/references/answer-name.md",
+              "skills/missing-links-pages/assets/design-system/components/bundle-css.md")
 
-    def test_every_fenced_reference_holds_its_source_bytes(self):
-        # bayes, the design-system CSS and the report checker: each directory
-        # reference carries its source byte for byte, a trailing newline included.
-        for rel, md, fence in (
-                ("skills/missing-links/scripts/bayes.py",
-                 "skills/missing-links/references/bayes.md", b"```python\n"),
-                ("skills/missing-links-pages/assets/design-system/components/bundle.css",
-                 "skills/missing-links-pages/assets/design-system/components/bundle-css.md",
-                 b"```css\n"),
-                ("skills/missing-links/scripts/check_report.py",
-                 "skills/missing-links/references/check-report.md", b"```python\n")):
-            with self.subTest(md=md):
-                code = (PLUGIN / rel).read_bytes()
-                self.assertTrue(code.endswith(b"\n"), rel)
-                text = (ROOT / "directory/missing-links" / md).read_bytes()
-                self.assertEqual(text.split(fence, 1)[1].rsplit(b"\n```", 1)[0],
-                                 code)
+    def assert_no_code(self, tree):
+        for rel in self.COPIES:
+            self.assertFalse((tree / rel).exists(), rel)
+        for p in tree.rglob("*"):
+            if p.is_file() and p.suffix in (".md", ".json"):
+                text = p.read_bytes()
+                for word in (b"```python", b"```css", b"check_report", b"bayes.py"):
+                    self.assertNotIn(word, text, p.relative_to(tree))
 
-    def test_the_fence_is_the_sources_bytes_even_with_crlf_endings(self):
-        # The builder reads and writes the fenced source as bytes, so a script
-        # checked out with CRLF line endings reaches the reference byte for byte.
+    def test_the_directory_edition_carries_no_copy_of_the_checker(self):
+        self.assert_no_code(DIRECTORY)
+
+    def test_a_fresh_directory_build_carries_no_copy_of_the_checker(self):
         build = load_module(ROOT / "tools/build-directory.py", "bd_under_test")
         with tempfile.TemporaryDirectory() as t:
-            src = Path(t) / "missing-links"
-            shutil.copytree(PLUGIN, src)
-            script = src / "skills" / "missing-links" / "scripts" / "check_report.py"
-            expected = script.read_bytes().replace(b"\n", b"\r\n")
-            script.write_bytes(expected)
-            build.SRC = src
-            build.build(Path(t) / "directory")
-            built = (Path(t) / "directory/skills/missing-links/"
-                     "references/check-report.md").read_bytes()
-        block = built.split(b"```python\n", 1)[1].rsplit(b"\n```", 1)[0]
-        self.assertEqual(block, expected)
-
+            dest = Path(t) / "missing-links"
+            build.build(dest)
+            self.assert_no_code(dest)
 
 if __name__ == "__main__":
     unittest.main()

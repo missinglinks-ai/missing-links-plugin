@@ -1,0 +1,357 @@
+{
+ "schema": "cash-plan/1",
+ "name": "Northwind Bakery and the Rivera household (made-up example)",
+ "currency": "USD",
+ "horizon_months": 36,
+ "buffer_months": 6,
+ "stale_days": 7,
+ "stale_days_by_kind": {
+  "cash": 7,
+  "wealth": 31
+ },
+ "default_spread": "0",
+ "pots": [
+  {
+   "id": "bakery",
+   "name": "Northwind Bakery",
+   "floor": "5000"
+  },
+  {
+   "id": "household",
+   "name": "Rivera household",
+   "floor": "0"
+  }
+ ],
+ "own_entities": [
+  "Northwind Bakery",
+  "Rivera household"
+ ],
+ "classes": [
+  "sales",
+  "payroll",
+  "rent",
+  "ingredients",
+  "utilities",
+  "software",
+  "loan",
+  "insurance",
+  "tax",
+  "living",
+  "school"
+ ],
+ "accounts": [
+  {
+   "id": "bakery-operating",
+   "name": "Bakery operating account",
+   "pot": "bakery",
+   "kind": "cash",
+   "tier": "day",
+   "balance": "40000",
+   "as_of": "2027-01-04",
+   "grade": "confirmed",
+   "source": "bank export 2027-01-04",
+   "basis": "statement"
+  },
+  {
+   "id": "bakery-reserve",
+   "name": "Bakery reserve account",
+   "pot": "bakery",
+   "kind": "cash",
+   "tier": "week",
+   "balance": "30000",
+   "as_of": "2026-12-31",
+   "yield_annual": "0.03",
+   "grade": "confirmed",
+   "source": "December 2026 statement",
+   "basis": "statement"
+  },
+  {
+   "id": "home-current",
+   "name": "Household current account",
+   "pot": "household",
+   "kind": "cash",
+   "tier": "day",
+   "balance": "12000",
+   "as_of": "2027-01-03",
+   "grade": "confirmed",
+   "source": "bank export 2027-01-03",
+   "basis": "statement"
+  },
+  {
+   "id": "home-deposit",
+   "name": "Household fixed deposit",
+   "pot": "household",
+   "kind": "cash",
+   "tier": "longer",
+   "balance": "20000",
+   "as_of": "2026-12-15",
+   "yield_annual": "0.035",
+   "stale_days": 14,
+   "grade": "inferred",
+   "source": "deposit certificate; interest added by hand",
+   "basis": "user-stated",
+   "words": "about 20k"
+  },
+  {
+   "id": "home-brokerage",
+   "name": "Household brokerage account",
+   "pot": "household",
+   "kind": "wealth",
+   "balance": "80000",
+   "as_of": "2026-12-31",
+   "haircut": "0.05",
+   "return_annual": "0.04",
+   "days_to_cash": 3,
+   "stale_days": 31,
+   "grade": "confirmed",
+   "source": "broker statement December 2026",
+   "basis": "statement"
+  }
+ ],
+ "recent_transfers": [
+  {
+   "id": "t-reserve-to-operating",
+   "date": "2027-01-02",
+   "from": "bakery-reserve",
+   "to": "bakery-operating",
+   "amount": "10000"
+  }
+ ],
+ "recurring": [
+  {
+   "id": "card-sales",
+   "name": "Card and counter sales",
+   "pot": "bakery",
+   "class": "sales",
+   "direction": "in",
+   "amount": "9000",
+   "every": "week",
+   "start": "2027-01-08",
+   "spread": "0.08",
+   "basis_months": 12,
+   "grade": "inferred",
+   "source": "average of 2026 weekly sales from the till export"
+  },
+  {
+   "id": "payroll",
+   "name": "Staff payroll",
+   "pot": "bakery",
+   "class": "payroll",
+   "amount": "18000",
+   "every": "month",
+   "day": 25,
+   "grade": "confirmed",
+   "source": "payroll report December 2026"
+  },
+  {
+   "id": "rent",
+   "name": "Shop rent",
+   "pot": "bakery",
+   "class": "rent",
+   "amount": "6000",
+   "every": "month",
+   "day": 1,
+   "grade": "confirmed",
+   "source": "signed lease, clause 4"
+  },
+  {
+   "id": "ingredients",
+   "name": "Flour, butter, dairy",
+   "pot": "bakery",
+   "class": "ingredients",
+   "amount": "9000",
+   "every": "month",
+   "day": 10,
+   "spread": "0.15",
+   "basis_months": 6,
+   "grade": "inferred",
+   "source": "six supplier invoices, July to December 2026"
+  },
+  {
+   "id": "utilities",
+   "name": "Power, gas, water",
+   "pot": "bakery",
+   "class": "utilities",
+   "amount": "1500",
+   "every": "month",
+   "day": 15,
+   "spread": "0.1",
+   "basis_months": 12,
+   "grade": "inferred",
+   "source": "2026 utility bills"
+  },
+  {
+   "id": "software",
+   "name": "Till and booking software",
+   "pot": "bakery",
+   "class": "software",
+   "amount": "500",
+   "every": "month",
+   "day": 5,
+   "grade": "confirmed",
+   "source": "subscription invoices"
+  },
+  {
+   "id": "oven-loan",
+   "name": "Oven loan repayment",
+   "pot": "bakery",
+   "class": "loan",
+   "amount": "2000",
+   "every": "month",
+   "day": 20,
+   "end": "2028-06-20",
+   "grade": "confirmed",
+   "source": "loan schedule"
+  },
+  {
+   "id": "owner-pay",
+   "name": "Owner pay to household",
+   "pot": "bakery",
+   "to_pot": "household",
+   "amount": "5000",
+   "every": "month",
+   "day": 28,
+   "grade": "confirmed",
+   "source": "standing order"
+  },
+  {
+   "id": "living",
+   "name": "Household living costs",
+   "pot": "household",
+   "class": "living",
+   "amount": "4500",
+   "every": "month",
+   "day": 1,
+   "spread": "0.1",
+   "basis_months": 12,
+   "grade": "inferred",
+   "source": "12 months of card and current account exports"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "insurance-2027",
+   "name": "Shop insurance, annual",
+   "pot": "bakery",
+   "class": "insurance",
+   "amount": "2400",
+   "date": "2027-02-01",
+   "grade": "confirmed",
+   "source": "renewal notice"
+  },
+  {
+   "id": "tax-2027",
+   "name": "Business tax balance",
+   "pot": "bakery",
+   "class": "tax",
+   "amount": "8000",
+   "date": "2027-03-31",
+   "grade": "inferred",
+   "source": "accountant's estimate email"
+  },
+  {
+   "id": "school-spring",
+   "name": "School fees, spring term",
+   "pot": "household",
+   "class": "school",
+   "amount": "6000",
+   "date": "2027-01-15",
+   "grade": "confirmed",
+   "source": "school invoice"
+  },
+  {
+   "id": "school-autumn",
+   "name": "School fees, autumn term",
+   "pot": "household",
+   "class": "school",
+   "amount": "6000",
+   "date": "2027-08-15",
+   "grade": "inferred",
+   "source": "last year's invoice; new one not issued yet"
+  }
+ ],
+ "inflows": [
+  {
+   "id": "city-grant",
+   "name": "Small business grant",
+   "pot": "bakery",
+   "amount": "15000",
+   "window": [
+    "2027-03-01",
+    "2027-05-31"
+   ],
+   "likelihood": "0.5",
+   "counterparty": "City small business fund",
+   "grade": "inferred",
+   "source": "application acknowledged; decision due in spring"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "base",
+   "name": "Base: the plan as written",
+   "changes": []
+  },
+  {
+   "id": "slow-sales",
+   "name": "Sales 15% lower",
+   "changes": [
+    {
+     "target": "card-sales",
+     "scale": "0.85"
+    }
+   ]
+  },
+  {
+   "id": "no-grant",
+   "name": "Grant refused",
+   "changes": [
+    {
+     "target": "city-grant",
+     "likelihood": "0"
+    }
+   ]
+  },
+  {
+   "id": "rent-up",
+   "name": "Rent up 10% from July",
+   "changes": [
+    {
+     "target": "rent",
+     "scale": "1.1",
+     "from": "2027-07-01"
+    }
+   ]
+  }
+ ],
+ "levers": [
+  {
+   "id": "halve-owner-pay",
+   "name": "Halve owner pay from March",
+   "type": "cut",
+   "pot": "bakery",
+   "target": "owner-pay",
+   "scale": "0.5",
+   "from": "2027-03-01"
+  },
+  {
+   "id": "rent-deal",
+   "name": "Agree 10% lower rent from April",
+   "type": "cut",
+   "pot": "bakery",
+   "target": "rent",
+   "scale": "0.9",
+   "from": "2027-04-01",
+   "lead_days": 45
+  },
+  {
+   "id": "drop-software",
+   "name": "Drop the booking software",
+   "type": "cut",
+   "pot": "bakery",
+   "target": "software",
+   "scale": "0",
+   "from": "2027-02-01"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "plugin-creator",
+  "displayName": "Plugin Creator",
+  "version": "0.1.5",
+  "description": "Turn a job you did with Claude into an installable marketplace plugin, and judge whether it is worth keeping. Includes one skill, local scripts that mine your own run logs, check a job card and run pre-submission checks, and a unit test per costly exception; every answer says how sure it is and which documents would sharpen it.",
+  "author": {
+    "name": "Missing Links",
+    "url": "https://missinglinks.ai"
+  },
+  "homepage": "https://github.com/missinglinks-ai/missing-links-plugin",
+  "license": "FSL-1.1-ALv2",
+  "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
+  "keywords": [
+    "plugin",
+    "marketplace",
+    "packaging",
+    "run-logs",
+    "pre-submission-checks"
+  ]
+}

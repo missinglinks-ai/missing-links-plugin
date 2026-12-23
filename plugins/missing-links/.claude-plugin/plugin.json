@@ -1,8 +1,8 @@
 {
   "name": "missing-links",
   "displayName": "Missing Links",
-  "version": "0.2.14",
-  "description": "Find the missing links in your goals and fill them. Claude searches what you share, in chat or in the notes you choose, for what is blocking each goal, names the one bottleneck, and shows the fix as a decision card you tap. It checks later whether each call held. Carries the Missing Links connector, Exa Decisions and the method's skills. Use chat alone, or save selected work in your own storage (Google Drive or OneDrive, both optional) or in a private space we host on Azure in Singapore.",
+  "version": "0.3.1",
+  "description": "Find the missing links in your goals and fill them. Claude searches what you share, in chat or in the notes you choose, for what is blocking each goal, names the one bottleneck, and shows the fix as a decision card you tap. It checks later whether each call held. Carries the Missing Links connector, Exa Decisions and the method's skills. It also carries a one-conversation onboarding: it learns your business through the interview of Anthropic's Small Business plugin, bundled here with its skills, connects the tools you name one at a time, gets a first result on your own data and names up to five missing links in your setup, each with evidence from your own context, and on your yes saves them as your Atlas seed in your own Google Drive or the working folder. Use chat alone, or save selected work in your own storage (Google Drive or OneDrive, both optional) or in a private space we host on Azure in Singapore.",
   "author": {
     "name": "Sami Mian"
   },

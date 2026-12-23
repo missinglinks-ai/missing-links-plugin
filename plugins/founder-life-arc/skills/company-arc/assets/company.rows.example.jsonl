@@ -1,0 +1,61 @@
+{"type": "balance", "year": 2019, "line": "cash", "low": 80000, "mid": 100000, "high": 120000, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2019, "line": "receivables", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2019, "line": "founder_loans", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2020, "line": "cash", "low": 400000, "mid": 500000, "high": 600000, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2020, "line": "receivables", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2020, "line": "founder_loans", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2021, "line": "cash", "low": 640000, "mid": 800000, "high": 960000, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2021, "line": "receivables", "low": 80000, "mid": 100000, "high": 120000, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2021, "line": "founder_loans", "low": 0, "mid": 0, "high": 0, "grade": "inferred", "basis": "memory", "source": "founder's account"}
+{"type": "balance", "year": 2022, "line": "cash", "low": 570000, "mid": 600000, "high": 630000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2022, "line": "receivables", "low": 95000, "mid": 100000, "high": 105000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2022, "line": "founder_loans", "low": -210000, "mid": -200000, "high": -190000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2023, "line": "cash", "low": 380000, "mid": 400000, "high": 420000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2023, "line": "receivables", "low": 190000, "mid": 200000, "high": 210000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2023, "line": "founder_loans", "low": -420000, "mid": -400000, "high": -380000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2024, "line": "cash", "low": 855000, "mid": 900000, "high": 945000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2024, "line": "receivables", "low": 190000, "mid": 200000, "high": 210000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2024, "line": "founder_loans", "low": -525000, "mid": -500000, "high": -475000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)"}
+{"type": "balance", "year": 2025, "line": "cash", "low": 475000, "mid": 500000, "high": 525000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)", "as_of": "2025-11-30"}
+{"type": "balance", "year": 2025, "line": "receivables", "low": 285000, "mid": 300000, "high": 315000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)", "as_of": "2025-11-30"}
+{"type": "balance", "year": 2025, "line": "founder_loans", "low": -630000, "mid": -600000, "high": -570000, "grade": "confirmed", "basis": "record", "source": "ledger balance sheet (synthetic)", "as_of": "2025-11-30"}
+{"type": "funding", "year": 2020, "when": "2020-06", "what": "Innovation grant", "source_kind": "grant", "amount": 500000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2021, "when": "2021-12", "what": "Customer revenue", "source_kind": "revenue", "amount": 20000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2022, "when": "2022-01", "what": "Seed convertible note", "source_kind": "outside", "amount": 500000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2022, "when": "2022-06", "what": "Founder loan", "source_kind": "founder", "amount": 200000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2022, "when": "2022-12", "what": "Customer revenue", "source_kind": "revenue", "amount": 40000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2023, "when": "2023-03", "what": "Founder loan", "source_kind": "founder", "amount": 200000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2023, "when": "2023-12", "what": "Customer revenue", "source_kind": "revenue", "amount": 60000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2024, "when": "2024-04", "what": "Founder loan", "source_kind": "founder", "amount": 100000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2024, "when": "2024-12", "what": "Customer revenue", "source_kind": "revenue", "amount": 120000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2025, "when": "2025-02", "what": "Founder loan", "source_kind": "founder", "amount": 100000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "funding", "year": 2025, "when": "2025-12", "what": "Customer revenue", "source_kind": "revenue", "amount": 160000, "grade": "confirmed", "basis": "record", "source": "bank statement line (synthetic)"}
+{"type": "cash_in", "year": 2020, "amount": 500000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "cash_in", "year": 2021, "amount": 20000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "cash_in", "year": 2022, "amount": 740000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "cash_in", "year": 2023, "amount": 260000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "cash_in", "year": 2024, "amount": 220000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "cash_in", "year": 2025, "amount": 260000, "grade": "confirmed", "basis": "record", "source": "bank: total money received in the year (synthetic)"}
+{"type": "month", "month": "2024-01", "burn": 60000, "revenue": 10000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-02", "burn": 60000, "revenue": 10000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-03", "burn": 70000, "revenue": 10000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-04", "burn": 70000, "revenue": 12000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-05", "burn": 80000, "revenue": 12000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-06", "burn": 80000, "revenue": 12000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-07", "burn": 60000, "revenue": 14000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-08", "burn": 60000, "revenue": 14000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-09", "burn": 70000, "revenue": 14000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-10", "burn": 70000, "revenue": 16000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-11", "burn": 80000, "revenue": 16000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2024-12", "burn": 80000, "revenue": 16000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-01", "burn": 50000, "revenue": 18000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-02", "burn": 50000, "revenue": 18000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-03", "burn": 50000, "revenue": 18000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-04", "burn": 50000, "revenue": 20000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-05", "burn": 50000, "revenue": 20000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-06", "burn": 50000, "revenue": 20000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-07", "burn": 50000, "revenue": 22000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-08", "burn": 50000, "revenue": 22000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-09", "burn": 50000, "revenue": 22000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-10", "burn": 50000, "revenue": 24000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}
+{"type": "month", "month": "2025-11", "burn": 50000, "revenue": 24000, "grade": "confirmed", "basis": "record", "source": "bank export (synthetic)"}

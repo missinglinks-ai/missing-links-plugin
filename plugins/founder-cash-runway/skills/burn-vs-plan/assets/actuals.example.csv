@@ -1,0 +1,14 @@
+date,amount,account,class,counterparty,description
+2027-01-05,-500,bakery-operating,software,,Till and booking software
+2027-01-08,8800,bakery-operating,sales,,Card settlements week 1
+2027-01-10,-11500,bakery-operating,ingredients,,Flour and butter; butter price rise
+2027-01-15,-1500,bakery-operating,utilities,,Power and gas
+2027-01-15,9100,bakery-operating,sales,,Card settlements week 2
+2027-01-15,-6000,home-current,school,,Spring term fees
+2027-01-20,-2000,bakery-operating,loan,,Oven loan
+2027-01-22,9000,bakery-operating,sales,,Card settlements week 3
+2027-01-25,-18000,bakery-operating,payroll,,Payroll January
+2027-01-28,-5000,bakery-operating,transfer,home-current,Owner pay to household
+2027-01-28,5000,home-current,transfer,bakery-operating,Owner pay from bakery
+2027-01-29,8900,bakery-operating,sales,,Card settlements week 4
+2027-01-30,-650,home-current,living,,Groceries and fuel

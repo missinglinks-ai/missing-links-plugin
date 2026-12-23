@@ -1,0 +1,458 @@
+{
+ "meta": {
+  "title": "Affairs of the late Marta Quill (made-up example)",
+  "matter": "Orchard Lane plot, Harrowgate, Republic of Lindmark (all fictional)",
+  "prepared_for": "Piet Quill (her son) and his lawyer",
+  "as_of": "2033-05-04",
+  "last_swept": "2033-04-12",
+  "next_check_by": "2033-04-26",
+  "canonical_copy": "Piet's own drive, folder 'Quill docket' (originals, voice notes, chats, working files)",
+  "reading_copy": "a shared cloud folder, read only"
+ },
+ "summary": [
+  "The 1998 land record names Marta Quill as owner of parcel 12/7 (D002, confirmed from the record; translation inferred).",
+  "Hilde Sorensen, the trustee, says the plot was promised to the library trust in 2011; no deed of gift has been found (open).",
+  "The boundary case was sent back to the district court on 2033-03-30 (from the lawyer's message on her second number, inferred until the order copy arrives).",
+  "Most urgent gap: the order copy of 2033-03-30 and the 2011 trust deed."
+ ],
+ "cast": [
+  {
+   "role": "the user (her son)",
+   "name": "Piet Quill",
+   "channels": [
+    {
+     "channel": "uploads",
+     "last_swept": "2033-04-12"
+    }
+   ]
+  },
+  {
+   "role": "site manager",
+   "name": "Bram Oduya",
+   "channels": [
+    {
+     "channel": "WhatsApp",
+     "number_last4": "4417",
+     "last_swept": "2033-04-12"
+    }
+   ]
+  },
+  {
+   "role": "trustee",
+   "name": "Hilde Sorensen",
+   "channels": [
+    {
+     "channel": "WhatsApp",
+     "number_last4": "2209",
+     "last_swept": "2033-04-12"
+    },
+    {
+     "channel": "email",
+     "last_swept": "2033-04-12"
+    }
+   ]
+  },
+  {
+   "role": "lawyer",
+   "name": "Advocate Ines Varga",
+   "channels": [
+    {
+     "channel": "WhatsApp (office)",
+     "number_last4": "9082",
+     "last_swept": "2033-04-12"
+    },
+    {
+     "channel": "WhatsApp (mobile)",
+     "number_last4": "6631",
+     "last_swept": "2033-04-12"
+    }
+   ]
+  }
+ ],
+ "rulings": [
+  {
+   "id": "R1",
+   "ruling": "The 2019 transfer papers concern the family shop on Mill Row, not the Orchard Lane plot.",
+   "date": "2033-03-02"
+  },
+  {
+   "id": "R2",
+   "ruling": "Nothing is paid to anyone without Piet's written yes.",
+   "date": "2033-03-02"
+  }
+ ],
+ "goals": [
+  "Show who holds title to the Orchard Lane plot today",
+  "Know the status of the boundary case and what is owed before the next date",
+  "Settle whether the library trust was ever given the plot"
+ ],
+ "documents": [
+  {
+   "id": "D001",
+   "title": "Death certificate of Marta Quill",
+   "date": "2032-11-18",
+   "received_from": "trustee, WhatsApp ...2209",
+   "pages": 1,
+   "sha": "3f1c9a7e52d0b1c4a9e8f7d6c5b4a3928170f6e5d4c3b2a1908f7e6d5c4b3a29",
+   "restricted": true,
+   "id_last4": "5521",
+   "held_at": "Piet's drive, 01 Originals",
+   "read_on": "2033-03-20"
+  },
+  {
+   "id": "D002",
+   "title": "Land record, parcel 12/7, Orchard Lane",
+   "date": "1998-06-04",
+   "received_from": "site manager, WhatsApp ...4417",
+   "pages": 1,
+   "sha": "a81b0c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+   "language": "Velmish",
+   "translation_grade": "inferred",
+   "original": "Registra Harrowgate. Parsel 12/7, Orkardvej. Ejer: Marta Quill. Mal: 0,4 hekt. Dato: 04.06.1998. Seglet fra registrar.",
+   "translation": "Harrowgate Registry. Parcel 12/7, Orchard Lane. Owner: Marta Quill. Area: 0.4 hectare. Date: 4 June 1998. Seal of the registrar.",
+   "meaning": "It states that Marta Quill was the recorded holder of parcel 12/7 on 4 June 1998. It states nothing about who holds it today. What that means for title is for your lawyer.",
+   "key_facts": [
+    {
+     "fact": "Owner in 1998: Marta Quill",
+     "where": "D002 line 3",
+     "grade": "confirmed"
+    },
+    {
+     "fact": "Area 0.4 hectare",
+     "where": "D002 line 4",
+     "grade": "confirmed"
+    },
+    {
+     "fact": "Ownership today",
+     "where": "needs a current extract from the registry",
+     "grade": "open"
+    }
+   ],
+   "corrections": [
+    {
+     "field": "area",
+     "was": "4 hectare",
+     "now": "0.4 hectare",
+     "why": "decimal comma read as a thousands mark",
+     "by": "verifier",
+     "status": "applied"
+    },
+    {
+     "field": "date",
+     "was": "6 April 1998",
+     "now": "4 June 1998",
+     "why": "verifier read month-day; the record is day-month-year",
+     "by": "verifier",
+     "status": "rejected"
+    }
+   ],
+   "uncertain": [
+    "seal text partly unreadable [illegible]"
+   ],
+   "read_on": "2033-03-20"
+  },
+  {
+   "id": "D003",
+   "title": "Letter from the library trust",
+   "date": "2011-09-20",
+   "received_from": "trustee, email",
+   "pages": 2,
+   "sha": "c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
+   "language": "English",
+   "translation_grade": "confirmed",
+   "translation_checked_by": "English original",
+   "original": "Dear Mrs Quill, the board thanks you for your intention to give the Orchard Lane plot to the Trust once the reading room is built.",
+   "translation": "(English original)",
+   "meaning": "It states that the trust thanks Marta for her intention to give the Orchard Lane plot. It does not state that the plot was handed over. What that means in law is for your lawyer.",
+   "key_facts": [
+    {
+     "fact": "Gift was an intention, tied to the reading room being built",
+     "where": "D003 p1",
+     "grade": "confirmed"
+    }
+   ],
+   "corrections": [],
+   "read_on": "2033-03-20"
+  },
+  {
+   "id": "D004",
+   "title": "Notice of hearing, boundary case HC-118",
+   "date": "2033-02-10",
+   "received_from": "lawyer, WhatsApp ...9082",
+   "pages": 1,
+   "sha": "e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8",
+   "language": "Velmish",
+   "translation_grade": "inferred",
+   "original": "Distriktsret Harrowgate. Sag HC-118. Forhor: 30.03.2033 kl. 10.",
+   "translation": "Harrowgate District Court. Case HC-118. Hearing: 30 March 2033 at 10:00.",
+   "meaning": "It states that the court set a hearing for 30 March 2033.",
+   "key_facts": [
+    {
+     "fact": "Hearing set for 2033-03-30",
+     "where": "D004 line 3",
+     "grade": "confirmed"
+    }
+   ],
+   "corrections": [],
+   "read_on": "2033-04-12"
+  },
+  {
+   "id": "D005",
+   "title": "Lawyer's written message: the appeal period as she counts it",
+   "date": "2033-04-02",
+   "received_from": "lawyer, WhatsApp ...9082",
+   "read_on": "2033-04-12",
+   "language": "English",
+   "pages": 1,
+   "sha": "5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b",
+   "original": "The remand order is dated 30 March. By my count you have 30 days from the order if you want to appeal. I will confirm once I have the certified copy.",
+   "translation": "(English original)",
+   "translation_grade": "confirmed",
+   "translation_checked_by": "written in English; no translation",
+   "meaning": "It states the lawyer's own count: 30 days from the order of 30 March, to be confirmed once she has the certified copy.",
+   "key_facts": [
+    {
+     "fact": "30 days from the order, in the lawyer's words",
+     "where": "message text",
+     "grade": "confirmed"
+    }
+   ]
+  }
+ ],
+ "voice": [
+  {
+   "id": "V001",
+   "time": "2033-03-04T18:22:00",
+   "speaker": "Bram Oduya",
+   "chat": "site manager ...4417",
+   "sha": "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "transcript": "(Velmish) plotten er stadig ikke maalt op...",
+   "translation": "The plot has still not been surveyed; the registry wants a new map [unclear: before or after the summer].",
+   "summary": "Survey not done; registry asks for a new map.",
+   "grade": "inferred",
+   "corrections": [],
+   "read_on": "2033-03-20"
+  },
+  {
+   "id": "V002",
+   "time": "2033-04-02T09:10:00",
+   "speaker": "Advocate Ines Varga",
+   "chat": "lawyer mobile ...6631",
+   "sha": "1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a",
+   "transcript": "(Velmish) sagen er sendt tilbage...",
+   "translation": "The case was sent back to the district court on 30 March. You have 30 days from the order to appeal, I will confirm in writing.",
+   "summary": "Case remanded 2033-03-30; lawyer gives a 30-day period, to confirm in writing.",
+   "grade": "inferred",
+   "corrections": [
+    {
+     "was": "13 days",
+     "now": "30 days",
+     "status": "applied"
+    }
+   ],
+   "read_on": "2033-04-12"
+  }
+ ],
+ "chronology": [
+  {
+   "date": "1998-06-04",
+   "who": "Harrowgate Registry",
+   "what": "Parcel 12/7 recorded in Marta Quill's name",
+   "evidence": [
+    "D002"
+   ],
+   "grade": "confirmed",
+   "id": "E01",
+   "matter": "title of the plot",
+   "basis": "record"
+  },
+  {
+   "date": "2011-09-20",
+   "who": "Library trust",
+   "what": "Trust thanks Marta for her intention to give the plot",
+   "evidence": [
+    "D003"
+   ],
+   "grade": "confirmed",
+   "id": "E02",
+   "matter": "gift to the library trust",
+   "basis": "document"
+  },
+  {
+   "date": "2032-11-18",
+   "who": "Marta Quill",
+   "what": "Death",
+   "evidence": [
+    "D001"
+   ],
+   "grade": "confirmed",
+   "id": "E03",
+   "matter": "title of the plot",
+   "basis": "record"
+  },
+  {
+   "date": "2033-03-04",
+   "who": "Bram Oduya",
+   "what": "Says the survey is not done and a new map is needed",
+   "evidence": [
+    "V001"
+   ],
+   "grade": "inferred",
+   "id": "E04",
+   "matter": "title of the plot",
+   "basis": "message"
+  },
+  {
+   "date": "2033-03-30",
+   "who": "Harrowgate District Court",
+   "what": "Hearing in case HC-118; case remanded (per the lawyer)",
+   "evidence": [
+    "D004",
+    "V002"
+   ],
+   "grade": "inferred",
+   "id": "E05",
+   "matter": "boundary case HC-118",
+   "basis": "message"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "ADR-001",
+   "date": "2033-03-02",
+   "title": "Treat the 2019 papers as about the shop, not the plot",
+   "status": "accepted",
+   "context": "Two sets of papers mention a transfer.",
+   "decision": "Follow Piet's ruling R1.",
+   "alternatives": "Ask the registry for both extracts first.",
+   "consequences": "The plot's title rests on D002 until a newer extract arrives.",
+   "decided_by": "Piet Quill",
+   "evidence": [
+    "R1"
+   ],
+   "grade": "inferred",
+   "open_questions": "Does a current registry extract agree?",
+   "skeptic": "Evidence is the ruling itself, not a paper; status kept, open question added.",
+   "matter": "title of the plot",
+   "basis": "user-stated"
+  },
+  {
+   "id": "ADR-002",
+   "date": "2033-04-02",
+   "title": "Ask counsel before any appeal step",
+   "status": "proposed",
+   "context": "The lawyer gave a 30-day period by voice note.",
+   "decision": "Get the order copy and the lawyer's written confirmation before acting.",
+   "alternatives": "Act on the voice note alone.",
+   "consequences": "The computed date stays open until confirmed.",
+   "decided_by": "proposed, Piet to decide",
+   "evidence": [
+    "V002"
+   ],
+   "grade": "inferred",
+   "skeptic": "Was 'accepted'; downgraded to proposed because no written decision exists.",
+   "matter": "boundary case HC-118",
+   "basis": "message"
+  }
+ ],
+ "gaps": [
+  {
+   "item": "Order copy of 2033-03-30, case HC-118",
+   "why": "Confirms the remand and its date; your lawyer says what follows from it",
+   "who": "lawyer",
+   "how": "Ask for a scanned copy",
+   "priority": "now",
+   "grade": "open",
+   "settled_by": "The court order of 2033-03-30 in HC-118 (a scan or photo of every page)",
+   "handover": "the lawyer sends a scan; you upload it here",
+   "moves": [
+    "V002",
+    "ADR-002"
+   ],
+   "changes": "The remand and its date move from inferred to confirmed; the counsel date can then be checked against it."
+  },
+  {
+   "item": "Current registry extract, parcel 12/7",
+   "why": "Shows title today",
+   "who": "site manager",
+   "how": "Request at the Harrowgate Registry",
+   "priority": "now",
+   "grade": "open",
+   "settled_by": "A current registry extract for parcel 12/7, dated this year",
+   "handover": "a photo of the extract, uploaded",
+   "moves": [
+    "ADR-001",
+    "V001"
+   ],
+   "changes": "Shows who holds title today; ADR-001 can be checked against a record, not only the ruling."
+  },
+  {
+   "item": "2011 trust deed, if any",
+   "why": "Settles whether a gift was ever made",
+   "who": "trustee",
+   "how": "Search the trust's minute book",
+   "priority": "soon",
+   "grade": "open",
+   "settled_by": "The 2011 trust deed or board resolution, if one exists",
+   "handover": "paste the text or upload a photo",
+   "moves": [
+    "E02"
+   ],
+   "changes": "Settles whether a gift was made; today only an intention is confirmed."
+  }
+ ],
+ "drafts": [
+  {
+   "to": "Advocate Ines Varga",
+   "channel": "WhatsApp, both numbers",
+   "text": "Dear Ms Varga, please could you send: 1. a copy of the order of 30 March in HC-118; 2. written confirmation of the appeal period and the last day as you count it. Thank you, Piet"
+  },
+  {
+   "to": "Hilde Sorensen",
+   "channel": "email",
+   "text": "Dear Hilde, could you check the trust's minute book for 2011 and send any deed or resolution about the Orchard Lane plot? Thank you, Piet"
+  }
+ ],
+ "hearings": [
+  {
+   "case": "HC-118 boundary",
+   "court": "Harrowgate District Court",
+   "event_date": "2033-03-30",
+   "event": "Hearing; case remanded to the lower bench",
+   "next_date": "",
+   "owed": "lawyer: order copy",
+   "source": "D004 (notice); V002 (lawyer's voice note)",
+   "grade": "inferred",
+   "entered_on": "2033-04-12",
+   "basis": "message"
+  }
+ ],
+ "counsel_dates": [
+  {
+   "what": "Last day to appeal the remand order (as the lawyer counts it)",
+   "event": "order in HC-118",
+   "event_date": "2033-03-30",
+   "period": "30 days",
+   "period_source": "lawyer's written message D005, 2033-04-02 (same count as her voice note V002)",
+   "computed": "2033-04-29",
+   "grade": "open",
+   "confirmed_by": "",
+   "period_given_by": "lawyer"
+  }
+ ],
+ "updates": [
+  {
+   "date": "2033-04-12",
+   "what": "Swept the lawyer's second number (mobile ...6631); added V002, one hearing row and one date for counsel",
+   "evidence": [
+    "V002"
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "date": "2033-03-20",
+   "file": "earlier/docket-2033-03-20.html"
+  }
+ ]
+}

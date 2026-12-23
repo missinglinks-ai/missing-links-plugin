@@ -31,7 +31,7 @@ Where this skill and the pack differ, this skill wins. The differences are liste
 ## Setup and incident reports
 
 - **Setup**, when the person asks for it or there is no record: follow `references/setup.md`. It is the fewest-taps version of pack section 5. Its first step runs the start-here onboarding as tap cards, spelled out in `references/onboarding.md`: ten taps, where the notes live, what you want, the radar topics.
-- **Feedback** is optional. Follow `references/report.md`. A setup choice never authorizes an individual report.
+- **Feedback** is optional: when the person says "send feedback" or something breaks, draft the report in chat; who it goes to, by which route and after which checks is in `references/report.md`, which is the only place that says it in full. A setup choice never authorizes an individual report.
 
 ## Before using tools
 

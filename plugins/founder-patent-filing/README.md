@@ -1,0 +1,95 @@
+# Founder Patent Filing
+
+A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.6) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
+
+## Five minutes to a useful question
+
+1. In Claude, open Customize, then Plugins. Choose Add and Upload plugin, then select the original ZIP. If your workspace restricts uploads, ask its administrator. Start a fresh conversation after enabling the plugin.
+   In Claude Code, install it from the marketplace you were given: `/plugin install founder-patent-filing --marketplace <owner>/<repo>`.
+2. Say where the inventors and the applicant live, and which offices you have in mind. Give Claude a short description of the invention. Omit anything you cannot share with Claude.
+3. Ask "Help me file a patent for this. Which office must I file at first, and what do you need from me?"
+4. Name a folder on your computer for the working files. Claude keeps the state, a dated register of every paper and office fact, and the drafts there.
+5. Drafting follows seven stops where Claude waits for you: disclosure review, prior-art review, go or no-go, claim scope approval, draft review, validation review and final approval. A patent attorney review pack is offered as your choice, not a requirement; a 12-month follow-on filing has its own mode that starts from your filed text.
+6. At each step Claude shows how sure it is (high, medium or low, with the reason) and the papers that would make the pack real. Bring them, and ask "Where are we, and how sure are we?"
+
+## Work offline
+
+Keep the original ZIP. Extract a separate copy. Templates sit beside each skill in its assets folder: the state file and register, the field sheet and the read-me under skills/patent-filing/assets, the gate record under skills/foreign-filing-gate/assets, the deadline table under skills/after-filing/assets and the review findings under skills/patent-draft/assets. The scripts need Python 3 and nothing else, except the drawing renderer, which needs a Chrome, Edge or Chromium browser. Without them, export DOCX from your word processor and PDF from your drawing tool. No hooks, scheduled tasks, connected services or remote storage are included, and no script uses the network.
+
+What Claude itself does when you let it:
+- It opens public web pages: office, legislation and fee pages, patent databases, and your own public pages with their web-archive copies.
+- It runs web searches, in paraphrase, for prior art.
+- The drawing script opens a local Chrome, Edge or Chromium browser on your computer.
+- Where your Claude can start helper agents, it may hand each drafting or review role to a helper agent, with only the files that role names.
+- Only if you agree, the second model review sends the full draft to that model's provider.
+
+Nothing goes to an office or a person: you sign in, submit, pay and send.
+
+What is and is not proven: on one past application, three drafts made with these steps and the 24 drafting rules met 10 to 13 of the rules, where the attorney's filed text met 3 on the same text-only grade; they covered all 25 of the attorney's claims, and three blind model judges preferred them to the filed text on most questions. The same model without the rules met 4. The rules were written from that attorney's corrections, so the test partly measures what it taught, and the drafters and judges were one model family. It does not replace an attorney's review. If you decline one, the confidence level is capped by the 24-rule grade and carries the line "not reviewed by an attorney".
+
+Claude and any model provider you use process what you give them under their own terms. Office fees, forms and deadlines change: each fact carries its source and the date it was checked, and Claude re-reads the office page before relying on it. This kit never signs in, submits, pays or sends anything. It is not legal advice and Claude is not a patent attorney: use one for an office action or examination report, an ownership or inventorship dispute, a US or PCT route, or freedom-to-operate questions.
+
+## Files and access
+
+Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+Install: add the marketplace `missinglinks-ai/missing-links-plugin`, then run `/plugin install founder-patent-filing@missing-links`.
+
+## What it runs, reads and sends
+
+Local scripts (all under `skills/*/scripts/`):
+
+- `assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`, `freeze.py` and `pack_confidence.py` use the Python standard library only. `render_drawings.py` also uses the standard library, plus a Chrome, Edge or Chromium browser that must already be on your computer; it copies your figure SVGs and a small page into a temporary folder, starts that browser headless with background networking, sync, extensions and component updates switched off, and removes the folder afterwards. The script does not intercept or block the browser's requests, so a figure file that itself refers to an outside address could make the browser fetch it; use figures that carry no outside links.
+- They read only the files you name on the command line: section files in your working folder (`assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`), the filing pack folder (`freeze.py`), the figure SVGs (`render_drawings.py`) and the register JSON (`pack_confidence.py`).
+- Apart from a temporary folder (described in the first item above), they write only where you point them: `assemble.py` an output folder, `build_docx.py` an output folder, `join_parts.py` one output file, `freeze.py` its baseline file, `render_drawings.py` one PDF. `check_wording.py` and `pack_confidence.py` write nothing and print to the screen.
+- The Python code itself fetches from or sends to no address; the one exception to a fully local run is the browser that `render_drawings.py` starts, which can contact an outside address when a figure file refers to one (first item above). The basis: a search of the scripts for urllib, requests, socket and http.client finds no use, and the only `subprocess` call is the local browser start in `render_drawings.py`. The `http://` strings in `build_docx.py` are XML namespace names inside the DOCX file, not addresses it contacts.
+- No hooks, scheduled tasks, connector, remote storage or account sign-in is included, so the package needs no connector.
+
+What the skills ask Claude itself to do:
+
+- Read public web pages and run web searches: office, legislation and fee pages are re-opened and re-read before a fact is relied on (`skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`); the research and prior-art roles search the web and fetch documents (`skills/patent-draft/references/roles/research-analyst.md`, `prior-art-searcher.md`), including your own public pages and their web-archive copies. Claude should phrase searches as paraphrase, not as your draft text.
+- Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
+- Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
+
+Release: plugin 0.2.6
+
+## What changed in 0.2.6
+
+- 0.2.6: internal references removed from the README, comments and test names. The licence is now the Functional Source License 1.1 (FSL-1.1-ALv2), the manifest gained repository and keywords, and the README now says what the plugin runs, reads and sends.
+
+## What changed in 0.2.5
+
+- Fixed in the confidence script: dated evidence is counted only when it belongs to an office or item the register
+  claims; the next-step list orders every open item, a sign-in check included, ahead of a confirmed item that only
+  lacks a basis; when the level is capped for lack of dated evidence the list asks for a first dated document. Nothing
+  here files, pays or sends anything.
+
+## What changed in 0.2.4
+
+- Fixed in the confidence script: a sign-in check alone no longer counts as a dated paper or office fact (so it reads low);
+  a confirmed item that only lacks a basis ranks after the open required items, and the "lift the cap" wording shows only
+  when the cap is active; a filing-receipt row is asked for only when that office filing is claimed. Nothing here files,
+  pays or sends anything.
+
+## What changed in 0.2.3
+
+- The confidence script gains `has_evidence()` and `filing_status()` with their tests,
+  and the register template gains claim and per-office receipt rows. Nothing here files, pays or sends anything.
+- The README and the skills now state the measured result of the test against counsel's filing in place of
+  "is running" (one past application; see "What is and is not proven").
+
+## What changed in 0.2.1
+
+- Fixed: an empty or paperless register no longer reads high. Confidence is capped at low when the register holds no
+  dated paper or office fact.
+- Fixed: a filing at the UK IPO or IPOS Singapore is established only by that office's own receipt or acknowledgement
+  with application number and filing date. A draft, the other office's receipt or a payment confirmation alone reads
+  "not established", with that office's receipt first in the list of what would make it real. Both caps are in the
+  script, not left to judgment. Nothing here files, pays or sends anything.
+
+## What changed in 0.2.0
+
+- The original workflow's multi-agent steps are back: deep research, prior-art search, the sixteen drafting and
+  validation roles and the attorney review pack. 0.1.0 had summarised them into one drafting step.
+- The draft is graded against the 24 drafting rules at the validation stop only, with a gap list, lodging rules first. A draft you stop before that stop is not graded. You read the draft at the stop before it; the plugin sends nothing to any office.
+- Measured against an attorney's filed text on one past application (see "What is and is not proven").

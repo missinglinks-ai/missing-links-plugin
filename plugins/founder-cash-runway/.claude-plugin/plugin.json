@@ -1,0 +1,11 @@
+{
+  "name": "founder-cash-runway",
+  "displayName": "Founder Cash Runway",
+  "version": "0.1.6",
+  "description": "Answer three cash questions for a founder or a household: the position now, the runway and scenarios, and burn against plan. Includes a plan setup skill, templates and one small forecasting engine whose every figure is traceable to a run.",
+  "author": { "name": "Missing Links", "url": "https://missinglinks.ai" },
+  "homepage": "https://missinglinks.ai/plugins/cash",
+  "license": "FSL-1.1-ALv2",
+  "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
+  "keywords": ["cash", "runway", "burn", "forecast", "budget", "founder"]
+}

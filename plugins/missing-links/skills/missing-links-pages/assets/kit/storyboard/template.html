@@ -81,6 +81,7 @@ svg text.m{fill:var(--ink2)}svg text.sx{fill:var(--seal)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.play svg .ink,.play svg .lb,.play svg .fill,.play svg .sfill,.play svg .ifill{animation:none;stroke-dashoffset:0;opacity:1}}
+.fyimore:not([open]) > :not(summary){display:none}
 .mapbox{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:6px;position:relative}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
 .legend span{display:inline-flex;gap:5px;align-items:center}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -700,7 +701,7 @@ function slideHtml(s){
      ACTION/USE one full-width button. */
   if(s.kind==='fyi'){const hd=`${KindBand(s.kind)}${KindMoved(s)}<p class="eb">${s.eb}</p><h2 class="fyit"><span>${s.t}</span></h2>${KindWhy(s)}`;
     return `<section class="slide" id="s-${s.id}" aria-label="${s.t.replace(/"/g,'&quot;')}"><div class="in">${hd}
-  <p class="why">${s.why}</p>${vis?`<details class="fyimore"><summary>${s.more||'See the picture'}</summary>${vis}</details>`:''}${KindTie(s)}${BIB(s)}<button class="listen" data-listen="${s.id}" hidden>▶ Listen</button>
+  <p class="why">${s.why}</p>${s.t2?`<p class="note tier2">${s.t2}</p>`: ''}${s.t3?`<p class="note tier3">${s.t3}</p>`: ''}${vis?`<details class="fyimore"><summary>${s.more||'See the picture'}</summary>${vis}</details>`:''}${KindTie(s)}${BIB(s)}<button class="listen" data-listen="${s.id}" hidden>▶ Listen</button>
   ${KindClose(s.kind,s.id,s)}
   <div class="say" id="say-${s.id}" hidden><input id="w-${s.id}" placeholder="What should change?" aria-label="What should change"><button data-save="${s.id}">Send</button></div>
   <span class="stt" id="st-${s.id}"></span></div></section>`}

@@ -1,0 +1,231 @@
+{
+ "kind": "person",
+ "title": "Alex Example: the life arc",
+ "subtitle": "Synthetic example. A fictional person, round numbers. Net worth at each year-end, every figure graded.",
+ "as_of": "2025-11",
+ "birth": {
+  "year": 1987,
+  "month": 3
+ },
+ "lines": [
+  {
+   "key": "cash",
+   "label": "Cash",
+   "colour": 1,
+   "liquid": true
+  },
+  {
+   "key": "home",
+   "label": "Home",
+   "colour": 2,
+   "liquid": false
+  },
+  {
+   "key": "mortgage",
+   "label": "Mortgage",
+   "colour": 5,
+   "liquid": false
+  },
+  {
+   "key": "funds",
+   "label": "Funds",
+   "colour": 3,
+   "liquid": true
+  },
+  {
+   "key": "business",
+   "label": "Own business",
+   "colour": 4,
+   "liquid": false
+  }
+ ],
+ "memo_label": "with own money put into the business, at cost",
+ "phases": [
+  {
+   "from": 2010,
+   "to": 2016,
+   "label": "Phase 1: learning"
+  },
+  {
+   "from": 2016,
+   "to": 2022,
+   "label": "Phase 2 early: others depend on you"
+  },
+  {
+   "from": 2022,
+   "to": 2025,
+   "label": "Phase 2 middle"
+  }
+ ],
+ "events": [
+  {
+   "t": 2012,
+   "label": "first job"
+  },
+  {
+   "t": 2014,
+   "label": "buys a home"
+  },
+  {
+   "t": 2015.5,
+   "label": "the low point"
+  },
+  {
+   "t": 2019,
+   "label": "new city"
+  },
+  {
+   "t": 2021,
+   "label": "starts a business"
+  }
+ ],
+ "eras": [
+  {
+   "from": 2010,
+   "to": 2014,
+   "name": "Setting out",
+   "what": "Study, first job, first savings."
+  },
+  {
+   "from": 2015,
+   "to": 2016,
+   "name": "The low point",
+   "what": "Job lost in a downturn; the home is worth less than paid."
+  },
+  {
+   "from": 2017,
+   "to": 2020,
+   "name": "The rebuild",
+   "what": "New role in a new city; savings rebuilt."
+  },
+  {
+   "from": 2021,
+   "to": 2025,
+   "name": "The return",
+   "what": "Own business; funds compound."
+  }
+ ],
+ "lanes": [
+  {
+   "key": "place",
+   "label": "Place",
+   "bars": [
+    {
+     "from": 1987,
+     "to": 2008,
+     "label": "Hometown",
+     "colour": 1
+    },
+    {
+     "from": 2008,
+     "to": 2019,
+     "label": "City A",
+     "colour": 2
+    },
+    {
+     "from": 2019,
+     "to": 2036,
+     "label": "City B",
+     "colour": 3
+    }
+   ]
+  },
+  {
+   "key": "family",
+   "label": "Family",
+   "bars": []
+  },
+  {
+   "key": "work",
+   "label": "Work",
+   "bars": [
+    {
+     "from": 2012,
+     "to": 2015.5,
+     "label": "Firm One",
+     "colour": 4
+    },
+    {
+     "from": 2016,
+     "to": 2021,
+     "label": "Firm Two",
+     "colour": 4
+    },
+    {
+     "from": 2021,
+     "to": 2026,
+     "label": "Own business",
+     "colour": 5
+    }
+   ]
+  }
+ ],
+ "dots": [
+  {
+   "t": 2016,
+   "label": "marries",
+   "lane": "family"
+  },
+  {
+   "t": 2018,
+   "label": "first child born",
+   "lane": "family"
+  },
+  {
+   "t": 2021,
+   "label": "second child born",
+   "lane": "family"
+  }
+ ],
+ "ahead": [
+  {
+   "t": 2030,
+   "label": "first child starts secondary school",
+   "lane": "family"
+  },
+  {
+   "t": 2034,
+   "label": "business: decide sell or keep",
+   "lane": "work"
+  }
+ ],
+ "next_ten": {
+  "horizons": [
+   {
+    "at": "2030",
+    "likely": "Children at school; business at steady size",
+    "guess": "A second home"
+   },
+   {
+    "at": "2035",
+    "likely": "First child near university",
+    "guess": "Sale of the business"
+   }
+  ],
+  "carry": [
+   "Monthly saving into funds"
+  ],
+  "change": [
+   "Take a salary from the business"
+  ],
+  "stop": [
+   "Holding idle cash"
+  ]
+ },
+ "currency": "USD",
+ "scale": 1000000,
+ "unit": "USD M",
+ "tolerance": 1,
+ "own_accounts": [
+  "Everyday account",
+  "Savings account",
+  "Brokerage account"
+ ],
+ "sources": [
+  "Synthetic data: a fictional person, round numbers",
+  "confirmed = read from a record at year-end",
+  "inferred = derived (from memory or between two anchors)",
+  "open = not known yet",
+  "EUR converted at year-end rates"
+ ]
+}

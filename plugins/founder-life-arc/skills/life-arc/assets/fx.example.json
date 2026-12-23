@@ -1,0 +1,11 @@
+{
+ "base": "USD",
+ "note": "Year-end rates, units of the base currency per one unit of the other currency. Synthetic.",
+ "rates": {
+  "EUR": {
+   "2010": "1.25",
+   "2012": "1.30",
+   "2013": "1.35"
+  }
+ }
+}

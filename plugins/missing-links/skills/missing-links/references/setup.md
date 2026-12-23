@@ -23,7 +23,7 @@ Skip all folder and file steps without permission for the named destination. In 
 | 3 The plan | Offer each folder, read scope, record, board and schedule separately. No blanket approval for outside sends or hosted writes. | optional |
 | 4 Bring it in | Read what they pointed to, and write the record. Read `me.md` back in five lines or fewer. | 1 (right / fix) |
 | 5 First link | Work from what they shared. Offer radar only if requested and supported, following its approval rules. Otherwise offer a test in chat. | their picks |
-| 6 Feedback | Optional draft in chat only. Follow `report.md` for each new report. | optional |
+| 6 Feedback | Optional. The chat drafts a report and shows it; delivery follows `report.md` for each new report. | optional |
 | 7 Report | Write `log/YYYY-MM-DD.md`, including the tap count. Tell them in a few lines what is set, what is missing, and their one next tap. | 0 |
 
 - Offer schedules only where supported. The person confirms each schedule separately.

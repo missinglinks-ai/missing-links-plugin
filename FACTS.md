@@ -1,10 +1,10 @@
 # Missing Links: facts for the website and the directory listing
 
-This page is the source of truth for what the Missing Links plugin and connector do with people's data. The privacy, terms and docs pages at missinglinks.ai should say the same thing. Updated 16 December 2026.
+This page is the source of truth for what the Missing Links plugin and connector do with people's data. The privacy, terms and docs pages at missinglinks.ai should say the same thing. Updated 23 December 2026.
 
 ## What it is
 
-- **Plugin:** this repository. The edition submitted to Claude's plugin directory is `directory/missing-links`. It holds Markdown skills and one `.mcp.json`.
+- **Plugins:** this repository lists six plugins in `.claude-plugin/marketplace.json`: `missing-links`, `founder-cash-runway`, `founder-life-arc`, `founder-evidence-docket`, `founder-patent-filing` and `plugin-creator`, each at `plugins/<name>`. The rest of this page describes the Missing Links plugin and its connector. The edition submitted to Claude's plugin directory is `directory/missing-links`. It holds Markdown skills and one `.mcp.json`.
 - **Connector:** a remote MCP server at `https://mcp.missinglinks.ai/mcp`. The plugin bundles it. It can also be added on its own as a connector.
 - **Optional helpers**: Notion (`https://mcp.notion.com/mcp`), Asana (`https://mcp.asana.com/v2/mcp`) and HubSpot (`https://mcp.hubspot.com/anthropic`), plus Claude's built-in Gmail and Google Calendar and Exa from Claude's connector directory. The gap skill offers a helper only when a missing link needs one, and connects it only after the person says yes. Claude talks to each helper directly under that company's own terms. Connecting a helper does not automatically copy results into the hosted space. Review each outside request and hosted save. Microsoft sign-in and OneDrive are optional.
 
@@ -54,7 +54,7 @@ This page is the source of truth for what the Missing Links plugin and connector
 - Contact for help and privacy: support@missinglinks.ai.
 - Terms: governed by the laws of Singapore. For people aged 18 and over.
 - Operator line (bottom of privacy and terms only): "Missing Links is operated by Spark Fund Pte. Ltd., Singapore."
-- Plugin licence: FSL-1.1-ALv2.
+- Plugin licence: FSL-1.1-ALv2, for all six plugins.
 
 ## Anthropic's rules to check the pages against
 

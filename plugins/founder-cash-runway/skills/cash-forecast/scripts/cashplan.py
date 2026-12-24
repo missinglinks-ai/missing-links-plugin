@@ -27,7 +27,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.6"
+VERSION = "0.1.7"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -546,13 +546,14 @@ def opening(plan: Plan):
     return cash, wealth, {p: monthly(v) for p, v in yld.items()}, {p: monthly(v) for p, v in ret.items()}
 
 
-def events_for(compiled, plan: Plan, rng=None, inflows="expected"):
-    """Signed dated events. rng=None gives the deterministic plan case."""
+def events_for(compiled, plan: Plan, luck=None, inflows="expected"):
+    """Signed dated events. luck=None gives the deterministic plan case; otherwise luck(line id) is that line's
+    own stream of random draws."""
     ev = []
     for lid, pot, to_pot, cls, spread, dated, sign, room in compiled["outs"]:
         f = Decimal(1)
-        if rng is not None and spread > 0:
-            f = 1 + spread * Decimal(str(round(rng.uniform(-1, 1), 6)))
+        if luck is not None and spread > 0:
+            f = 1 + spread * Decimal(str(round(luck(lid).uniform(-1, 1), 6)))
         for d, amt in dated:
             amt = amt * f
             if room is not None:
@@ -563,10 +564,12 @@ def events_for(compiled, plan: Plan, rng=None, inflows="expected"):
             ev.append((d, 0 if sign < 0 else 1, pot, sign * amt, lid, cls, to_pot))
     for lid, pot, amt, p, a, b in compiled["ins"]:
         span = (b - a).days
-        if rng is not None:
-            if rng.random() >= float(p):
+        if luck is not None:
+            # both draws every run, paid or not: a refused payment must not shift this line's next run
+            paid, when = luck(lid).random(), luck(lid).random()
+            if paid >= float(p):
                 continue
-            ev.append((a + dt.timedelta(days=rng.randint(0, span)), 1, pot, amt, lid, "inflow", None))
+            ev.append((a + dt.timedelta(days=int(when * (span + 1))), 1, pot, amt, lid, "inflow", None))
         elif inflows == "expected" and p > 0:
             ev.append((a + dt.timedelta(days=span // 2), 1, pot, amt * p, lid, "inflow", None))
         elif inflows == "committed" and p == 1:
@@ -726,14 +729,22 @@ def rank(ordered, tenth):
 
 def simulate_one(plan: Plan, scenario: dict, runs: int, seed: int):
     compiled = compile_scenario(plan, scenario)
-    rng = random.Random(f"{seed}:{compiled['id']}")
+    streams = {}
+
+    def luck(line):
+        """One stream per line, the same in every scenario: a scenario then differs from the plan only by what it
+        changes, so its dates can be read side by side with the plan's."""
+        if line not in streams:
+            streams[line] = random.Random(f"{seed}:{line}")
+        return streams[line]
+
     pots = list(plan.pots) + ["all"]
     firsts = {p: [] for p in pots}
     wfirsts = {p: [] for p in pots}
     checkpoints = None
     left = {}
     for _ in range(runs):
-        res = walk(plan, events_for(compiled, plan, rng=rng))
+        res = walk(plan, events_for(compiled, plan, luck=luck))
         for p in pots:
             firsts[p].append(res["first_cash"][p])
             wfirsts[p].append(res["first_wealth"][p])

@@ -19,9 +19,15 @@ In Claude Code, add the marketplace `missinglinks-ai/missing-links-plugin`, then
 
 Later, ask "What am I worth now, and how sure?" for the current figure from your dated readings, "Draw my company's arc" for the company, and "How do I get to my number by 2040?" for the way forward.
 
+## What changed in 0.1.8
+
+Release: plugin 0.1.8
+
+- 0.1.8: the way-forward page is now drawn when the history has a year with no total. Before, a plan to a goal over such a history stopped with an error. Years with no total stay out of the plan chart, as they do on the rest of the page. The product link in the manifest now leads to missinglinks.ai, since the plugin's own page is not up yet.
+
 ## What changed in 0.1.7
 
-Release: plugin 0.1.7
+Earlier release: 0.1.7
 
 - 0.1.7: internal references removed from the README, comments and test names; the licence changed to Functional Source License 1.1 (FSL-1.1-ALv2); the manifest gained repository and keywords; the README now says what the plugin runs, reads and sends; the name check leaves out only the approved licence notice line.
 

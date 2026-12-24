@@ -124,7 +124,8 @@ class Contents(unittest.TestCase):
     def test_plugin_json(self):
         manifest = json.loads((PLUGIN / '.claude-plugin' / 'plugin.json').read_text())
         self.assertEqual(manifest['name'], 'missing-links')
-        self.assertEqual(manifest['version'], '0.3.0')
+        declared = json.loads((PLUGIN / 'skills' / 'missing-links-reconcile' / 'references' / 'declared.json').read_text())
+        self.assertEqual(manifest['version'], declared['version'])
         self.assertIn('one-conversation onboarding', manifest['description'])
         self.assertEqual(manifest['license'], 'FSL-1.1-ALv2')
 

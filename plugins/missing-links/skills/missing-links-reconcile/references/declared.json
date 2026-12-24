@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.3.1",
- "made": "2026-12-23",
+ "version": "0.3.2",
+ "made": "2026-12-24",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -697,6 +697,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. The reports folder is offered again at setup, shared only with Missing Links support, so it is no longer on this list.",
  "changes": [
+  "0.3.2: no change to what this plugin does: its skills, commands and connectors are those of 0.3.1; one of its tests now compares the manifest with the version in this record instead of a fixed number; the marketplace's release carries fixes in founder-cash-runway 0.1.7 and founder-life-arc 0.1.8 and a corrected product link in those two and in founder-patent-filing 0.2.7",
   "0.3.1: no change to this plugin; the directory edition is now a short chat-only edition that reads only what you type or paste, keeps nothing and connects to nothing; the marketplace also lists five more plugins: founder-cash-runway, founder-life-arc, founder-evidence-docket, founder-patent-filing and plugin-creator",
   "0.3.0: one plugin: the onboarding that was its own plugin is inside Missing Links, with fix-a-gap, the Atlas seed and its brand and lattice pages, Anthropic's Small Business skills and the other bundled parts, their notices and licences; its skills carry this plugin's prefix, missing-links:, and its command is /onboarding; the plugin carries the onboarding's connector entries (Small Business's business tools and IndieStack, which runs locally), none required; the directory edition does not carry the onboarding, which with its bundled skills is over the directory's size limit",
   "0.2.15: the directory edition keeps a record only in the person's own storage and its README, setup and declared setup no longer offer the hosted Missing Links service, which the marketplace edition carries; feedback has one delivery rule in both editions (report.md): after the word check, and only on the person's yes to the exact words, the route and, for email, the subject, a report goes to Missing Links support by the first route that applies, a yes for one route never sends by another, and an email link only opens a draft the person sends themselves; the directory worked examples ask a question before each file or row they write",
@@ -724,11 +725,11 @@
   }
  },
  "files_sha256": {
-  ".claude-plugin/plugin.json": "8240913a427eec1a2107d47a8b8ea0061fbbed70dc297a3878a587ba8dde02b6",
+  ".claude-plugin/plugin.json": "fca4f5d88961aaae3204d2699bcfe515c82a2c940859c34aac88720947067921",
   ".mcp.json": "7fc35156cd61ef75aea6ecb2a66f31e8aeb1eb6be89ce5b87e6bd951a460513b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
   "NOTICES.md": "25023df6f093b31c5a7db36ba3e6d6a79083307971ea28d26a5b1a1dc7bd8c84",
-  "README.md": "6e5e97516147b4173398ca8a560fcab3ec8c58b7e637520c0c76ded2488d5a51",
+  "README.md": "2bc7f01d3567229442cee55cb5fc8a9de68c0fbeed5c762dc91d20a1a0d463d5",
   "commands/onboarding.md": "06bf9e11a1dff973da950585299bc327432a3d1fc81843f855f74a7c90f61388",
   "commands/setup.md": "6cd4887d213ff9d526b727cd34622757c8ec1c317570fb632e59beba971c10d3",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",
@@ -985,7 +986,7 @@
   "tests/test_check_report.py": "8f1e704e0c4b849bd018762ba63cef57322fe5f4420060f312f65fe1b4fdd7aa",
   "tests/test_fix_a_gap.py": "2c23e0cd62350449c46feedf09940cdce7d3c74ba73741078b61674d4bf58b45",
   "tests/test_listing.py": "a09447cc483593d522ee108c70d84038b4125c094c041bb0356ceef6b7c76845",
-  "tests/test_one_onboarding.py": "fd01b897563ac81fe491d905d6100779f3ef1d26c87f70913d00475dd58b13df",
+  "tests/test_one_onboarding.py": "56e7c3c77fc479c640ff1f8b5186bf976044ba2f13ede3b014ce662ff8d2d234",
   "tests/test_one_plugin.py": "3478da03eab04ac6d600ead6ef2738969b8770b95287bb3728965c149c6f06e8",
   "tests/test_report_callers.py": "90fc5ebfdda389212e3f97ff81463979f3a1d9d06a3e77c77e4aad24e452e128",
   "tests/test_seed.py": "69b945f28407ba7e680321bfc3f0c09b1cc4a6aabe774d16c156ac1f021915ed",

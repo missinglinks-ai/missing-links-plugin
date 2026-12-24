@@ -311,7 +311,7 @@ def forward_parts(d, S, raw):
     person = ""
     if fw["paths"] or fw["goal"]:
         eras = [{"from": p["from"], "to": p["to"], "label": p["label"]} for p in d.get("phases", [])]
-        rows = [{"year": o["year"], "net": o["net"], "low": o["low"], "high": o["high"], "age": o["age"]} for o in S]
+        rows = [{"year": o["year"], "net": o["net"], "low": o["low"], "high": o["high"], "age": o["age"]} for o in S if o["known"]]
         person = (arc_forward.svg_from(arc_forward.geometry(rows, eras, fw), 960, "The history to today, then the paths to the goal")
                   + arc_forward.legend_html(fw) + arc_forward.plan_html(fw, d["unit"]))
         if fw["levers"]:

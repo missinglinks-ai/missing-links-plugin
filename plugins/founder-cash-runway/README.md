@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.6
+Release: plugin 0.1.7
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -88,6 +88,10 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.7
+
+- 0.1.7: every scenario now uses the same luck as the plan case, line by line, so two scenarios differ only by what the scenario changes. Before, each scenario drew its own luck, and a change that touched nothing (refusing a grant the plan never counted) could still move a date. Your runs-out dates can move once after this update with nothing changed in your plan: in the forecast skill's bakery example they moved by one to two months, and the simulation sets no limit for other plans. The worked example in the forecast skill is corrected to match. The product link in the manifest now leads to missinglinks.ai, since the plugin's own page is not up yet.
 
 ## What changed in 0.1.6
 

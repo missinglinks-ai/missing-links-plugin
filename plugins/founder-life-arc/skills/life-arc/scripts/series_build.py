@@ -73,7 +73,7 @@ ILLIQUID_WORDS = ("home", "flat", "house", "property", "apartment", "land", "mor
 LIQUID_WORDS = ("cash", "bank", "current", "saving", "deposit", "broker", "fund", "isa", "stock", "share", "card", "credit", "wallet")
 SOURCE_KINDS = ("grant", "outside", "founder", "revenue")
 Q = Decimal("0.0001")
-VERSION = "0.1.7"
+VERSION = "0.1.8"
 
 
 class BadInput(Exception):

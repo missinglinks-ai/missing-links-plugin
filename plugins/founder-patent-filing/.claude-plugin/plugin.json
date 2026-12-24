@@ -1,10 +1,10 @@
 {
   "name": "founder-patent-filing",
   "displayName": "Founder Patent Filing",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Draft and prepare your own patent application for the UK IPO or IPOS Singapore: foreign-filing gate first, drafting in seven stops with research and expert roles, three review rounds with a stall rule, an attorney review pack offered as a choice, format-ready files, a field sheet and deadlines. Claude stops at the office's final summary page; you sign in, submit and pay.",
   "author": { "name": "Missing Links", "url": "https://missinglinks.ai" },
-  "homepage": "https://missinglinks.ai/plugins/patent",
+  "homepage": "https://missinglinks.ai",
   "license": "FSL-1.1-ALv2",
   "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
   "keywords": ["patent", "intellectual-property", "uk-ipo", "ipos", "founder", "filing"]

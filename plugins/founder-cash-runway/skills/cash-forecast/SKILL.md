@@ -127,9 +127,9 @@ Then the confidence line and the list (below).
 
 Example opening for the made-up bakery in the plugin's assets (engine run on 4 Jan 2027):
 
-> The bakery runs short around April 2028 on even odds; act by September 2027, the early
+> The bakery runs short around February 2028 on even odds; act by July 2027, the early
 > date. Cash runs out, not wealth: the bakery holds none to sell. If sales fall 15%, the
-> even-odds date moves to June 2027. Halving owner pay from March carries the bakery past
+> even-odds date moves to May 2027. Halving owner pay from March carries the bakery past
 > the three-year horizon on the plan case, at a cost to the household.
 
 ## When asked to act ("cut my burn", "cancel X", "move money to Y")

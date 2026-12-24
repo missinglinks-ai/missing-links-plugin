@@ -44,7 +44,8 @@ as amount times likelihood in the middle of its window; an unsigned inflow has w
 ## The simulation
 
 For each scenario, 2,000 runs by default, from a fixed seed (printed; the same seed and plan
-always give the same answer). In each run:
+always give the same answer). Each line has its own stream of draws, the same in every scenario,
+so two scenarios differ only by what the scenario changes. In each run:
 
 - each signed inflow arrives or not with its `likelihood`, on a uniformly drawn day of its window (an unsigned one never arrives here);
 - each line with a `spread` is scaled by one factor drawn uniformly from 1-spread to 1+spread

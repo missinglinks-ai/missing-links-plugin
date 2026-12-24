@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True  # keep the package free of __pycache__ (test_hyg
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "cash-forecast" / "scripts"))
 import cashplan  # noqa: E402
-from test_cashplan import TODAY, tiny_plan  # noqa: E402
+from test_cashplan import EXAMPLE, TODAY, tiny_plan  # noqa: E402
 
 
 def run(argv):
@@ -272,6 +272,41 @@ class Calibration(Base):
     def test_simulate_says_the_odds_are_not_backtested(self):
         code, doc = run(["simulate", "--plan", self.write("p.json", tiny_plan()), "--today", TODAY, "--runs", "20"])
         self.assertTrue(doc["result"]["calibration"].startswith("NOT_BACKTESTED"))
+
+
+class SameLuck(Base):
+    """What-if cases are read side by side, so each must meet the same luck as the plan. When every case drew its
+    own, refusing a grant nobody had counted pushed the example's run-out date later."""
+
+    def cases(self, inflows=(), scenarios=()):
+        p = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        p["inflows"] += list(inflows)
+        p["scenarios"] += list(scenarios)
+        code, doc = run(["simulate", "--plan", self.write("p.json", p), "--today", "2027-01-04", "--runs", "150"])
+        self.assertEqual(code, 0)
+        return {s["scenario"]: s["pots"] for s in doc["result"]["scenarios"]}
+
+    def test_refusing_a_grant_that_was_never_counted_changes_nothing(self):
+        c = self.cases()
+        self.assertEqual(c["no-grant"], c["base"])
+
+    def test_dearer_rent_leaves_no_month_better_off(self):
+        c = self.cases()
+        self.assertNotEqual(c["rent-up"]["bakery"], c["base"]["bakery"])
+        for month, cash in c["base"]["bakery"]["cash_left_at"].items():
+            for odds, amount in cash.items():
+                self.assertLessEqual(float(c["rent-up"]["bakery"]["cash_left_at"][month][odds]), float(amount))
+
+    def test_a_refused_client_or_a_new_bill_leaves_the_other_pot_alone(self):
+        client = {"id": "client", "pot": "bakery", "amount": "6000", "window": ["2027-02-01", "2027-04-30"],
+                  "likelihood": "0.9", "signed": True, "grade": "inferred", "source": "made-up contract"}
+        bill = {"section": "recurring", "id": "ads", "pot": "bakery", "class": "software", "amount": "10",
+                "every": "month", "day": 3, "spread": "0.2", "grade": "inferred", "source": "made-up quote"}
+        c = self.cases([client], [{"id": "refused", "changes": [{"target": "client", "likelihood": "0"}]},
+                                  {"id": "new-bill", "changes": [{"add": bill}]}])
+        for case in ("refused", "new-bill"):
+            self.assertNotEqual(c[case]["bakery"], c["base"]["bakery"], case)
+            self.assertEqual(c[case]["household"], c["base"]["household"], case)
 
 
 if __name__ == "__main__":

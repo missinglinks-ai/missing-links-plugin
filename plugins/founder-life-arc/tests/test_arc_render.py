@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _util import CA, FP, LA, run, write_json
+from _util import CA, FP, LA, run, write_json, write_jsonl
 
 import arc_forward as af
 
@@ -74,6 +74,20 @@ class Pages(unittest.TestCase):
         self.assertEqual(d["paths"][0], "required")
         self.assertEqual(d["confidence"]["level"], "low")
         self.assertTrue(d["sharpen"][0]["what"].startswith("2034"))  # the open decision ranks first
+
+    def test_a_plan_over_a_history_with_blank_years_still_draws(self):
+        # without its first reading, Own business has no figure before 2012: those years have no total
+        rows = [json.loads(x) for x in (LA / "person.rows.example.jsonl").read_text(encoding="utf-8").splitlines() if x]
+        write_jsonl(self.d / "blank.jsonl", [r for r in rows if (r.get("line"), r.get("year")) != ("business", 2010)])
+        code, _, err = run("series_build.py", "--rows", self.d / "blank.jsonl", "--meta", LA / "person.meta.example.json",
+                           "--fx", LA / "fx.example.json", "--out", self.d / "blank.json")
+        self.assertEqual(code, 0, err)
+        blank = [o["year"] for o in json.loads((self.d / "blank.json").read_text(encoding="utf-8"))["series"] if o["net"] is None]
+        self.assertEqual(blank, [2010, 2011])
+        out = self.d / "blank.html"
+        code, _, err = run("arc_render.py", self.d / "blank.json", out, "--forward", FP / "forward-plan.example.json")
+        self.assertEqual(code, 0, err)
+        self.assertIn("How sure the plan is", out.read_text(encoding="utf-8"))
 
     def test_forward_not_at_today_is_refused(self):
         plan = json.loads((FP / "forward-plan.example.json").read_text(encoding="utf-8"))

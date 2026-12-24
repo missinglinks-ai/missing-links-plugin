@@ -1,6 +1,6 @@
 # Founder Patent Filing
 
-A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.6) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
+A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.7) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
 
 ## Five minutes to a useful question
 
@@ -51,7 +51,11 @@ What the skills ask Claude itself to do:
 - Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
 - Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
 
-Release: plugin 0.2.6
+Release: plugin 0.2.7
+
+## What changed in 0.2.7
+
+- 0.2.7: the product link in the manifest now leads to missinglinks.ai, since the plugin's own page is not up yet; the old link led to a page that does not exist. Nothing else changed.
 
 ## What changed in 0.2.6
 

@@ -133,6 +133,12 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.2 (24 Dec 2026)
+
+- What the Missing Links plugin does is unchanged: its skills, commands and connectors are the same as in 0.3.1.
+- The version rises because the marketplace is released as one. This release carries fixes in two of its other plugins, founder-cash-runway (0.1.7) and founder-life-arc (0.1.8), and a corrected product link in those two and in founder-patent-filing (0.2.7). Each plugin's own README says what changed in it.
+- One of this plugin's own tests compared the manifest with a fixed, older version number. It now compares it with the version in the plugin's own record.
+
 ## What changed in 0.3.1 (23 Dec 2026)
 
 - The Missing Links plugin you install here is unchanged: its skills, commands and connectors are the same as in 0.3.0.
@@ -251,4 +257,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.1, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.2, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

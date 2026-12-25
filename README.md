@@ -28,6 +28,6 @@ In Claude Code: `/plugin marketplace add missinglinks-ai/missing-links-plugin`, 
 | Folder | What it is |
 |---|---|
 | `plugins/<name>` | One folder for each plugin in the table above: `missing-links`, `founder-cash-runway`, `founder-life-arc`, `founder-evidence-docket`, `founder-patent-filing` and `plugin-creator`. |
-| `directory/missing-links` | The edition submitted to Claude's plugin directory: no hooks and no code files. `tools/build-directory.py` generates it from `plugins/missing-links`, so never edit it by hand. |
+| `directory/missing-links` | The edition submitted to Claude's plugin directory: no hooks and no code files. It is written on its own and copied here with each release, so never edit it by hand. |
 
 Development happens in a separate repository. Each release is published here as one commit.

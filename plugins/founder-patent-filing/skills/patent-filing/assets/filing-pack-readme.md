@@ -48,6 +48,8 @@ the office and change; the summary page is the authority.
 - Page numbers: the DOCX sets a 3.3 cm bottom margin and puts the centred number 2.1 cm from
   the page edge, outside the 2.0 cm blank margin both offices require. Status: confirmed by the
   build test; look at one page in your word processor before freezing.
+- Page numbers run on from the first file to the second: check that the second file starts at the
+  number after the first file's last page. If it does not, build again with the real page count.
 - UK: the description file should not carry the title; the title goes in the form. Status: open
   (seen only in a search summary; the office facts file says so).
 - Choose the existing applicant record. Do not create a new one.

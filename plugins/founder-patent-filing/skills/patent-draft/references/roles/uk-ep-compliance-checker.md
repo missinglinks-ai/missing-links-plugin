@@ -56,9 +56,9 @@ including any later EP filing. A thin description filed fast cannot be thickened
 | A1 | Filing-date minimum present | No request indication, no applicant contact information, or no document that reads as a description |
 | A2 | Description stands alone | The description only makes sense when read with claims that were not filed |
 | A3 | Claim-ceiling map | Any element in the **intended** claim set that has no literal basis in the description being filed |
-| A4 | Fallback ladder present | The description discloses only one embodiment, or only the preferred value of a parameter, with no stated alternatives, ranges or generalisations. The concrete form of this check is rules SU1 to SU4 of `references/counsel-rules.md`. |
+| A4 | Fallback ladder present | The description discloses only one embodiment, or only the preferred value of a parameter, with no stated alternatives, ranges or generalisations. The concrete form of this check is rules SU1 to SU4 of `../drafting-and-lodging-rules.md`. |
 | A5 | Range end-points written out | A range is intended to be claimed but its end-points appear only in an example, or not at all |
-| A6 | Later-claim combinations pre-written | A combination of features that may later be claimed is not described together anywhere in the filed text. The concrete form of this check is rules SU1 to SU4 of `references/counsel-rules.md`. |
+| A6 | Later-claim combinations pre-written | A combination of features that may later be claimed is not described together anywhere in the filed text. The concrete form of this check is rules SU1 to SU4 of `../drafting-and-lodging-rules.md`. |
 | A7 | Downstream period recorded | The deadline for claims, abstract and search request is not written into the filing record |
 | A8 | Language and translation | A non-English description is filed with no translation plan and date recorded |
 
@@ -120,7 +120,7 @@ Add to these two drafting-side habits that create added matter later:
 | B8 | Ranges disclosed as ranges | Every claimed range, and its end-points, appears as such in the filed text |
 | B9 | Effects pre-stated | Every technical effect relied on for inventive step is stated in the filed text |
 | B10 | Drawings supported in words | Every feature relied on from a figure is also described in the text |
-| B11 | Generalisation ladder present | The description provides, in writing, the intermediate levels of generality between the specific embodiment and the broadest intended claim. The concrete form of this check is rules SU1 to SU4 of `references/counsel-rules.md`. |
+| B11 | Generalisation ladder present | The description provides, in writing, the intermediate levels of generality between the specific embodiment and the broadest intended claim. The concrete form of this check is rules SU1 to SU4 of `../drafting-and-lodging-rules.md`. |
 | B12 | Clarity / support (Art 84) | Claims are clear, concise and supported by the description — flagged separately, as Art 84 is not a ground of revocation but will be raised in examination |
 
 **B11 is the one that actually prevents the problem.** At drafting time, for every feature that

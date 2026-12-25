@@ -93,7 +93,10 @@ Four things decide whether a date can be trusted (rules 36, 38, 43 and 66 in `re
 - **Signed or hoped-for.** An inflow counts only from a signed, binding document
   (`signed`). The engine gives an unsigned inflow weight 0 in the base forecast and lists it,
   with the likelihood the user gave, under `upside_if_signed`: show that line as the upside
-  if it is signed. A sale or payout that is not signed is plan A, never the base. Only the
+  if it is signed. A run made with that money counted feeds only what is shown as an upside: that
+  line, and the days an unsigned lever would buy (below). Every other date in the answer, the bad
+  run after a cut included, is read from a run without it.
+  A sale or payout that is not signed is plan A, never the base. Only the
   JSON boolean `true` counts. A lever that brings money in follows the same rule: unsigned, it buys
   0 days and its effect if signed is shown apart (`days_bought_if_signed`).
 - **Lead time.** Give each slow lever a `lead_days`. Quote its `decide_by` date (the runs-out

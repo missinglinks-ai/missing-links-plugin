@@ -17,6 +17,7 @@ here is stale. A fact marked `open` was not confirmed at source; say so to the u
 | The time allowed to supply an address for service after being asked. | open | Patents Rules 2007 r.104 (not read) |
 | Priority documents are due within sixteen months beginning immediately after the declared priority date; not needed where the priority application or a copy is available to the comptroller (for example through the WIPO digital access service with an access code). | confirmed | r.8, https://www.legislation.gov.uk/uksi/2007/3291/rule/8, checked 20 Dec 2026 |
 | Priority can be claimed from an earlier application filed within 12 months. | inferred (general rule; not re-read) | Patents Act 1977 s.5 |
+| "The pages of the description and claims must be numbered consecutively in a single series": the claims carry on from the description's last page. | confirmed | Patents Rules 2007 Schedule 2 para 4, https://www.legislation.gov.uk/uksi/2007/3291/schedule/2, checked 24 Dec 2026 |
 | Page numbers go at the top or bottom of the page, centred, "but not in the margin"; minimum margins 20 mm. | confirmed | Patents Rules 2007 Schedule 2 paras 6-7, https://www.legislation.gov.uk/uksi/2007/3291/schedule/2, checked 20 Dec 2026 |
 | Abstract word limit. Rule 15 and Schedule 2 state none; the build uses 150 words as a working ceiling (the Singapore figure). | open | Patents Rules 2007 r.15, https://www.legislation.gov.uk/uksi/2007/3291/rule/15, checked 20 Dec 2026 |
 

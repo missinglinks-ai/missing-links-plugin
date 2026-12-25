@@ -34,7 +34,10 @@ Build with `patent-draft` (`build_docx.py --office sg`), then check in a word pr
 - Bold headings alone on their line with a blank line after: Description, Claims, Abstract;
   under Description, "Title of the Invention: [title]".
 - Paragraphs numbered [0001]; claims numbered 1, 2, 3 or "Claim 1:"; figures "Fig. 1".
-- Pages numbered consecutively, centred, **not in the margin**. The built DOCX sets a 3.3 cm
+- Pages numbered consecutively through description, claims and abstract, centred, **not in the
+  margin**. The abstract file starts at the number after the last page of the claims; if your word
+  processor shows another page count than the build's estimate, build again with
+  `--first-file-pages <count>`. The built DOCX sets a 3.3 cm
   bottom margin with the number 2.1 cm from the edge, so the number sits above the blank 2.0 cm
   minimum (`confirmed` by the build test). Do not move it down when editing.
 - No tracked changes, comments, bookmarks, or personal data you do not want published.

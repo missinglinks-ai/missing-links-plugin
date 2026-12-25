@@ -14,7 +14,7 @@ Every line in `declared.json` is an ability with a test, not just a file. A line
 ## Steps
 
 1. Read `references/declared.json` and the approved record if available. In report-only mode, return findings in chat only. Never run setup, run code, create a file, change a schedule, connect a service, write a card or update any field including `checked_at`. Report missing records as unknown. In interactive mode offer setup only on request.
-2. For each line under `abilities`, `connectors`, `skills` and `schedules`, inspect its `probe` using read-only evidence here and mark it IN STEP, MISSING or DIFFERENT. For each line under `retired`, run its `probe` and mark it GONE or STILL THERE. Skip any probe requiring code execution, a write or additional access. Mark it UNKNOWN.
+2. For each line under `abilities`, `connectors`, `skills` and `schedules`, inspect its `probe` using read-only evidence here and mark it IN STEP, MISSING or DIFFERENT. For each line under `retired`, run its `probe` and mark it GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell. Skip any probe requiring code execution, a write or additional access. Mark it UNKNOWN.
 3. Compare `version` with `manifest.json` `plugin`. If the plugin is newer, the person got a new release: list what changed (`changes` in `declared.json`) on one card.
 4. Show one card: what is in step, what is missing or different, and for each fix the one tap it needs. Smallest fix first.
 5. Stop here for report-only checks. Otherwise fix only changes the person approves individually.

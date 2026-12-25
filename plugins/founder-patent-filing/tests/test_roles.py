@@ -37,6 +37,17 @@ class RoleTests(unittest.TestCase):
         for name in EXPECTED:
             self.assertIn(f"{name}.md", text, name)
 
+    def test_every_file_a_note_points_to_is_here(self):
+        """Three rows of the UK and EP checker sent the reader to a rules file that never shipped."""
+        pointers = 0
+        for note in sorted((PKG / "skills").rglob("*.md")):
+            skill = PKG / "skills" / note.relative_to(PKG / "skills").parts[0]
+            for ref in re.findall(r"(?:[\w-]+/)*(?:\.\./|\b(?:references|assets|scripts|roles)/)[\w./-]+\.\w+", note.read_text(encoding="utf8")):
+                pointers += 1
+                self.assertTrue(any((base / ref).is_file() for base in (note.parent, note.parent.parent, skill, skill.parent, PKG)),
+                                f"{note.relative_to(PKG)} points to {ref}")
+        self.assertGreater(pointers, 40)
+
     def test_no_model_pin_or_push(self):
         for p in ROLES.glob("*.md"):
             body = p.read_text(encoding="utf8")

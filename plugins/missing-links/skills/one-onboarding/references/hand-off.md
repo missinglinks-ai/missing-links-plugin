@@ -1,13 +1,12 @@
 # Hand-off lines
 
-Close with one line per bundled plugin, in this order, each naming the exact phrase to say next time. Write each line as below, with the person's own words where marked. For a plugin that did not load, write "<plugin>: not installed here, the installation is incomplete" instead of its phrase.
+Close with one line per bundled plugin, in this order, each naming the exact phrase to say next time. Write each line as below, with the person's own words where marked. For one of the first four that did not load, write "<plugin>: not installed here, the installation is incomplete" instead of its phrase. The last one, the Unused Skills Report, is not in this plugin yet: until it is, write "Unused Skills Report: not in this plugin yet, so I did not count what you have installed and never used" instead of its phrase.
 
 - **Small Business**: say "weekly check-in" (or the cadence phrase the person chose) for your snapshot, or "how's the business doing?" any time.
 - **Claude Code Setup**: in your code project, say "recommend Claude Code automations for this project". Only for a person who answered yes to question 12.
 - **Claude Skills Analyzer**: say "analyze my workflow patterns" to find the tasks you repeat in your recent chats.
 - **Find Skills**: say "find a skill for <a task from their headaches>" to search for one; nothing is installed without your yes.
 - **Unused Skills Report**: say "unused skills report" to count what you have installed and never used, names only.
-- **IndieStack**: in your code project, say "check IndieStack before we build <the thing>". Only for a person who answered yes to question 12.
 
 Then one line for this plugin's own skill, only when step 5 named at least one missing link:
 

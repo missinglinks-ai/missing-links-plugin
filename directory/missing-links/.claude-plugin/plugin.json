@@ -1,7 +1,7 @@
 {
   "name": "missing-links",
   "displayName": "Missing Links",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Missing Links, in chat. When you ask, it finds what is blocking a goal you describe and writes a decision card: the real options, what each costs, the odds in plain words, your pick, the steps, a date to check and a forecast printed on the card. When you paste the card back and say what happened, it scores whether your call held. When you ask for links between two areas you describe, it gives a few, each with a way to prove it wrong. It reads only what you type or paste, keeps nothing and connects to nothing.",
   "author": {
     "name": "Sami Mian"
@@ -9,6 +9,17 @@
   "homepage": "https://missinglinks.ai",
   "repository": "https://github.com/missinglinks-ai/missing-links-plugin",
   "license": "FSL-1.1-ALv2",
+  "keywords": [
+    "goals",
+    "decisions",
+    "decision-making",
+    "planning",
+    "forecasting",
+    "founder"
+  ],
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://missinglinks.ai/privacy"
+  "documentationUrl": "https://github.com/missinglinks-ai/missing-links-plugin/blob/main/directory/missing-links/README.md",
+  "supportUrl": "https://missinglinks.ai/support",
+  "privacyPolicyUrl": "https://missinglinks.ai/privacy",
+  "termsOfServiceUrl": "https://missinglinks.ai/terms"
 }

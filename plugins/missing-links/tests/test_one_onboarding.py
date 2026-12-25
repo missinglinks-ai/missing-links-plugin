@@ -10,6 +10,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((PLUGIN / 'tests' / 'bundled.json').read_text())
 SOURCES = MANIFEST['sources']
 SKILL = PLUGIN / 'skills' / 'one-onboarding'
+DECLARED = 'skills/missing-links-reconcile/references/declared.json'
 MARKER = b'Changed by Missing Links'
 
 # The onboarding's files we write ourselves; every other file in its folders must be a pinned bundled copy. The plugin's
@@ -37,8 +38,8 @@ QUESTIONS = {
     12: 'Do you build software or keep a code project Claude works in?',
 }
 HAND_OFF = ['Small Business', 'Claude Code Setup', 'Claude Skills Analyzer', 'Find Skills',
-            'Unused Skills Report', 'IndieStack']
-# The method's own connectors (declared.json); the onboarding adds Small Business's set and IndieStack beside them.
+            'Unused Skills Report']
+# The method's own connectors (declared.json); the onboarding adds Small Business's set beside them.
 METHOD_SERVERS = {'missing-links', 'exa-decisions', 'notion', 'asana', 'hubspot'}
 
 
@@ -61,17 +62,23 @@ def source(name):
     return next(s for s in SOURCES if s['name'] == name)
 
 
+def called_incomplete(step0):
+    """The parts step 0 names before "the installation is incomplete" that are not in this folder. A part the plugin
+    does not carry, or that loads only in some places, would greet every new person with a fault that is not one."""
+    before = step0.partition('the installation is incomplete')[0]
+    named = re.findall(r'`([a-z0-9-]+)`', before) + [n for n in ('Unused Skills Report',) if n in before]
+    return [n for n in named if not (PLUGIN / 'skills' / n / 'SKILL.md').is_file()]
+
+
 class Bundle(unittest.TestCase):
-    def test_six_sources_pinned(self):
-        # The six hand-off sources come first; the pending route parts after them are checked by test_fix_a_gap.py.
+    def test_five_sources_pinned(self):
+        # The five hand-off sources come first; the pending route parts after them are checked by test_fix_a_gap.py.
         self.assertEqual([s['name'] for s in SOURCES[:len(HAND_OFF)]], HAND_OFF)
         for s in SOURCES:
             self.assertTrue(s['repo'] and s['commit'] and s['licence'], s['name'])
-            self.assertIn(s['status'], {'bundled', 'pending', 'entry', 'not-bundled'}, s['name'])
+            self.assertIn(s['status'], {'bundled', 'pending', 'not-bundled'}, s['name'])
             if s['status'] == 'bundled':
                 self.assertTrue(s['files'], f"{s['name']}: bundled with no files")
-            elif s['status'] == 'entry':
-                self.assertEqual(s['files'], {}, f"{s['name']}: entry but lists files")
             else:
                 self.assertNotIn('files', s, f"{s['name']}: {s['status']} but has a files map")
                 reason = 'pending_reason' if s['status'] == 'pending' else 'reason'
@@ -139,18 +146,61 @@ class Contents(unittest.TestCase):
         for name in HAND_OFF:
             self.assertRegex(hand_off, rf'\n- \*\*{re.escape(name)}\*\*: ', f'hand-off line for {name}')
 
-    def test_mcp_is_the_methods_set_plus_small_business_set_plus_one_indiestack(self):
+    def test_only_a_part_this_folder_carries_can_make_the_installation_incomplete(self):
+        step0 = re.search(r'\n## 0\. .*?(?=\n## 1\. )', (SKILL / 'SKILL.md').read_text(), re.S).group()
+        self.assertIn('the installation is incomplete', step0)
+        self.assertEqual(called_incomplete(step0), [])
+        self.assertEqual(called_incomplete('`find-skills` (Find Skills), the Unused Skills Report skill, and the `catalogue` '
+                                           'connector. For each part that is missing, say the installation is incomplete.'),
+                         ['catalogue', 'Unused Skills Report'])
+        hand_off = (SKILL / 'references' / 'hand-off.md').read_text()
+        self.assertIn('"Unused Skills Report: not in this plugin yet, so I did not count what you have installed and never used"', hand_off)
+
+    def test_every_place_skips_the_part_that_is_not_carried(self):
+        """The README promises that the onboarding tells the person that the Unused Skills Report is not here yet, and
+        skips that step. The five places that name it say the same, also for a person who has a copy of their own."""
+        self.assertFalse((PLUGIN / 'skills' / 'unused-skills-report').exists())
+        for path, words in ((PLUGIN / 'README.md', 'is not in this folder yet; until it is, the onboarding tells you so and skips that step.'),
+                            (PLUGIN / 'NOTICES.md', 'Until then the onboarding says so and skips that step.'),
+                            (SKILL / 'SKILL.md', 'Until it does, skip that step for everyone, leave out its question and its lens, and say so once, in its line at the close'),
+                            (SKILL / 'references' / 'question-map.md', '| not until this plugin carries the Unused Skills Report; then only if'),
+                            (SKILL / 'references' / 'hand-off.md', 'is not in this plugin yet: until it is, write "')):
+            self.assertIn(words, path.read_text(), path.name)
+
+    def test_the_helper_that_was_taken_out_is_offered_nowhere(self):
+        """The IndieStack helper did not start, and the onboarding told people that a part was missing. No file outside
+        the tests names it now but two: the README says that it was taken out, and `retired` tells a person who still
+        has it."""
+        for path in sorted(p for p in PLUGIN.rglob('*') if p.is_file() and '__pycache__' not in p.parts):
+            rel = path.relative_to(PLUGIN).as_posix()
+            lines = [line for line in path.read_text(errors='replace').splitlines() if 'indiestack' in line.lower()]
+            if rel == 'README.md':
+                self.assertTrue(lines)
+                for line in lines:
+                    self.assertRegex(line, r'\bIndieStack\b[^.]*\btaken out\b')
+            elif rel != DECLARED and not rel.startswith('tests/'):
+                self.assertEqual(lines, [], rel)
+        declared = json.loads((PLUGIN / DECLARED).read_text())
+        gone = next(item for item in declared['retired'] if item['name'] == 'IndieStack helper')
+        # it never started, so no tool list names it, and the plugin's own list has not named it since it was taken out:
+        # neither shows that a person's own entry is gone
+        for words in ('GONE needs a list of every connector the person has set up themselves, those that failed to start included, without that name',
+                      'a connector that does not start shows no tool', "neither is this plugin's own list", 'With no such list mark it UNKNOWN'):
+            self.assertIn(words, gone['probe'])
+        for rule in (declared['retired_note'], (PLUGIN / 'skills/missing-links-reconcile/SKILL.md').read_text()):
+            self.assertIn('GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell', rule)
+        for part in ('abilities', 'connectors', 'companions', 'skills'):
+            self.assertNotIn('indiestack', json.dumps(declared[part]).lower(), part)
+
+    def test_mcp_is_the_methods_set_plus_small_business_set_and_nothing_starts_on_the_computer(self):
         servers = json.loads((PLUGIN / '.mcp.json').read_text())['mcpServers']
         small_business = source('Small Business')
         connectors = [rel for rel, pin in small_business['files'].items() if pin['from'] == 'small-business/.mcp.json']
         self.assertEqual(len(connectors), 1, 'Small Business connector manifest not bundled')
         expected = json.loads((PLUGIN / connectors[0]).read_text())['mcpServers']
-        indiestack = source('IndieStack')
-        self.assertNotIn(indiestack['server'], expected)
-        expected = {**expected, indiestack['server']: indiestack['entry']}
         self.assertEqual({name: server for name, server in servers.items() if name in expected}, expected)
         self.assertEqual(set(servers) - set(expected), METHOD_SERVERS - set(expected))
-        self.assertEqual([n for n in servers if 'indiestack' in n.lower()], [indiestack['server']])
+        self.assertEqual([n for n, s in servers.items() if 'command' in s or not s['url'].startswith('https://')], [])
 
 
 if __name__ == '__main__':

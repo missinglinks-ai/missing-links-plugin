@@ -921,7 +921,8 @@ def table(command, result) -> str:
     elif command == "variance":
         out.append(f"{result['status']}: planned {result['planned_spend']} actual {result['actual_spend']}")
         for d in result["drivers"]:
-            out.append(f"  {d['pot']}/{d['class']}: over by {d['over_by']}")
+            over = Decimal(d["over_by"])
+            out.append(f"  {d['pot']}/{d['class']}: {'under' if over < 0 else 'over'} by {cents(abs(over))}")
     else:
         out.append(json.dumps(result, indent=1)[:4000])
     return "\n".join(out)

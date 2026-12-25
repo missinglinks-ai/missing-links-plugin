@@ -194,7 +194,10 @@ Only after the final gate passes, and only once:
    numbers paragraphs [0001], separates claims and abstract, and counts them.
 2. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/patent-draft/scripts/build_docx.py <work dir>/15-assembled <work dir>/16-filing-pack --office uk`
    (or `--office sg`) writes the DOCX files with an estimated page count. Open each in a word
-   processor and use its page count for fees.
+   processor and use its page count for fees. Page numbers run on from the first file to the
+   second (UK: the claims after the description; Singapore: the abstract after the claims). When
+   the word processor shows another count for the first file than `pages_estimate`, build once
+   more with `--first-file-pages <count>`, so the second file starts at the right number.
    Then check the assembled output itself, once: `check_wording.py --strict` on the files in
    `15-assembled/`, `formalities-checker.md` Part B on the built DOCX (heading levels and case,
    numbering, page count from the word processor). Heading, case and page faults exist only in

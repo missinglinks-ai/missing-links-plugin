@@ -19,9 +19,9 @@ Read the kinds below and take the one the evidence fits. A link from the seed br
 
 ## 2. Check the route
 
-Some routes name parts that are not in this folder yet. Each such route has one line that starts with "Pending:": say that line to the person as written, then take the fallback it names. Never say a pending part is installed, never run it, and never install it or a copy of it from elsewhere in its place. If a bundled skill a route names did not load, say the installation is incomplete and which skill is missing, and stop that route.
+Some routes name parts that are not in this folder yet. Each such route has one line that starts with "Pending:". That line is a note to you: tell the person in one plain sentence that the usual tool for this is not in the plugin yet and what you will use instead, with no file name or step number, then take the fallback it names. If they ask for one of those parts by name, say plainly that this plugin does not carry it yet. Never say a pending part is installed, never run it, and never install it or a copy of it from elsewhere in its place. If a bundled skill a route names did not load, say the installation is incomplete and which skill is missing, and stop that route.
 
-Some parts are not bundled at all: this plugin bundles only parts under Apache-2.0 or MIT, as read at the pinned commit, and their licence was not read in this repository. A route that names one has a line that starts with "Hand-off:": say that line when the route says to. The person installs such a part themselves if they want it; never install it for them, and never say this plugin carries it.
+Some parts are not bundled at all: this plugin bundles only parts under Apache-2.0 or MIT, as read at the pinned commit, and their licence was not read in this repository. A route that names one has a line that starts with "Hand-off:", also a note to you: when the route says to, tell the person in one plain sentence what this plugin does not do and who does. The person installs such a part themselves if they want it; never install it for them, and never say this plugin carries it.
 
 Search disclosure: before every `find-skills` search, say that the search words go to the skills.sh catalogue and that the search runs with its telemetry setting, `DISABLE_TELEMETRY=1`; wait for a yes, then run every command it uses with `DISABLE_TELEMETRY=1` set. Install nothing without their yes to that one skill.
 
@@ -33,7 +33,7 @@ An installed skill or connector they never used fits one of their headaches. Sho
 
 ### Lack it, one exists
 
-A skill or tool already does what they lack. Give the search disclosure in step 2, then run `find-skills` the way `one-onboarding` step 5 does. Only after a yes to question 12, and only after they agree to the search going to IndieStack's hosted catalogue, also search with the `indiestack` connector's search and lookup tools.
+A skill or tool already does what they lack. Give the search disclosure in step 2, then run `find-skills` the way `one-onboarding` step 5 does.
 
 ### No connector for a tool they use
 
@@ -65,7 +65,7 @@ A spreadsheet, a Word document or a PDF they build by hand, again and again, fro
 
 Use `report-builder` for a recurring spreadsheet report and `proposal-builder` for the proposals or estimates they write for each new job. Both follow the person's output preference from their business profile.
 
-A one-off document, a single proposal or estimate included, has no route in this plugin, and neither has a recurring Word document or PDF that is not a proposal or estimate: leave the gap open, say why in one line, and say the Hand-off line below.
+A one-off document, a single proposal or estimate included, has no route in this plugin, and neither has a recurring Word document or PDF that is not a proposal or estimate: leave the gap open, say why in one line, and add what the Hand-off line below says, in plain words.
 
 Hand-off: xlsx, docx and pdf, Anthropic's document skills, are not part of this plugin, and their licence was not read in this repository (see NOTICES.md); the person can install them themselves from Anthropic.
 

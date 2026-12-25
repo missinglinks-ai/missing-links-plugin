@@ -5,7 +5,7 @@ description: The one onboarding for this plugin. Sets up a person's business and
 
 # One onboarding
 
-**Tools:** `Read`, `Write`, `Bash`, `google-drive` connector and `indiestack` connector.
+**Tools:** `Read`, `Write`, `Bash` and `google-drive` connector.
 
 One conversation, six steps: detect what is present, run Small Business's interview, connect tools for the first headache, get a first result, name the missing links, hand off.
 
@@ -13,7 +13,7 @@ Small Business's `smb-onboard` skill does the interview, the profile, the connec
 
 ## 0. Check the installation
 
-Before the first message, check which bundled parts are available to you: Small Business's skills (`smb-onboard` and its siblings), `claude-automation-recommender` (Claude Code Setup), `workflow-pattern-analyzer-web` (Claude Skills Analyzer), `find-skills` (Find Skills), the Unused Skills Report skill, and the `indiestack` connector. For each part that is missing, tell the person in one line that the installation is incomplete, which part did not load and which step therefore will not run. Never run a step whose part did not load, and never say it ran.
+Before the first message, check which bundled parts are available to you: Small Business's skills (`smb-onboard` and its siblings), `claude-automation-recommender` (Claude Code Setup), `workflow-pattern-analyzer-web` (Claude Skills Analyzer) and `find-skills` (Find Skills). For each of these that is missing, tell the person in one line that the installation is incomplete, which part did not load and which step therefore will not run. The Unused Skills Report is not one of them, because this plugin does not carry it yet. Until it does, skip that step for everyone, leave out its question and its lens, and say so once, in its line at the close (`references/hand-off.md`). Never run a step whose part did not load, and never say it ran.
 
 If `smb-onboard` is missing, steps 2 to 4 cannot run: say so, run step 1, then step 5 on what consent allows, then step 6.
 
@@ -56,10 +56,9 @@ After the profile is saved (`smb-onboard` step 5) and before its welcome page (i
 - **Repeat it, no skill for it.** Only with a yes to question 10: run `workflow-pattern-analyzer-web` at the depth they chose. Use its pattern report only: do not generate skill files, do not export, and create no folder. A task they repeat with no skill behind it is a missing link.
 - **Lack it, one exists.** From their headaches and tools: first Small Business's own skills and its connector list (the category table in `../../shared/connector-neutrality.md`), then `find-skills`. Before a Find Skills search, say that the search words go to the skills.sh catalogue and wait for a yes; run every command it uses with `DISABLE_TELEMETRY=1` set (for example `DISABLE_TELEMETRY=1 npx skills find <query>`). Install nothing without the person's yes to that one skill.
 
-Only for a yes to question 12, two more sources for the third lens:
+Only for a yes to question 12, one more source for the third lens:
 
 - **Claude Code Setup.** Run `claude-automation-recommender` on their code project. It reads the project and changes nothing.
-- **IndieStack.** Before the first IndieStack search, say that the search goes to IndieStack's hosted catalogue and wait for a yes. Use its search and lookup tools only (`find_tools`, `get_tool_details`, `compare_tools`, `validate_package`); never call a tool that publishes, reports, records, rates or hires.
 
 Show at most three missing links in the conversation, most evident first, numbered from 1, each as: what they have, what is missing, where the evidence came from, and the phrase that fills it. Put the rest on Small Business's welcome page, numbered on from there. No scores, no odds, no percentages of certainty. The welcome page is the only page this onboarding makes.
 
@@ -67,7 +66,7 @@ Then offer to save their seed, every missing link named here with its number, in
 
 With the seed, offer its lattice page as [references/seed-lattice.md](references/seed-lattice.md) says: ask which documents hold the ideas they work by, and read each one only after asking, on its own yes in this conversation; no document named, no lattice page. In a return session, ask before opening a saved `lattice.md`: open it only on its own yes, after the index.
 
-When the person wants to fix one, now or later, hand that missing link to `fix-a-gap`: it sorts the gap into the kind of fix it needs and takes that kind's route. Some routes name parts that are not in this folder yet; `fix-a-gap` says which and uses a bundled skill instead, or, for a part this plugin does not bundle, says the person can install it themselves.
+When the person wants to fix one, now or later, hand that missing link to `fix-a-gap`: it sorts the gap into the kind of fix it needs and takes that kind's route. Some routes name parts that are not in this folder yet; `fix-a-gap` says so in plain words and uses a bundled skill instead, or, for a part this plugin does not bundle, says the person can install it themselves.
 
 Then let `smb-onboard` finish: the welcome page, the cadence and its closing offer. Its closing offer and the missing links shown here share one limit of three suggestions; never re-offer one the person declined.
 

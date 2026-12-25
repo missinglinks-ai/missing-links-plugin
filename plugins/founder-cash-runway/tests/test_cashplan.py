@@ -148,6 +148,14 @@ class KnownAnswers(unittest.TestCase):
         # Re-forecast: 6,400 then 3,000 on 1 Mar, Apr -> 400 on 1 Apr, short on 1 May: still 2027-05.
         self.assertEqual(r["reforecast"]["home"]["even_odds_p50"]["now"], "2027-05")
 
+    def test_the_variance_table_says_under_for_an_underspend(self):
+        """The table once read "over by -600.00" for a class that cost less than planned."""
+        def table(over_by):
+            return cashplan.table("variance", {"status": "OFF TARGET", "planned_spend": "3000.00", "actual_spend": "2400.00",
+                                               "drivers": [{"pot": "home", "class": "rent", "over_by": over_by}]})
+        self.assertIn("home/rent: under by 600.00", table("-600.00"))
+        self.assertIn("home/rent: over by 600.00", table("600.00"))
+
 
 class OwnNameHeldForReview(unittest.TestCase):
     def test_name_match_stays_counted_and_is_held(self):

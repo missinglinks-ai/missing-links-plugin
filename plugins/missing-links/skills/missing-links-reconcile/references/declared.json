@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.3.2",
- "made": "2026-12-24",
+ "version": "0.3.3",
+ "made": "2026-12-25",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -216,8 +216,7 @@
     "zoho-crm",
     "zoho-desk",
     "zoho-projects",
-    "zoom",
-    "indiestack"
+    "zoom"
    ],
    "files": [
     "skills/one-onboarding/SKILL.md",
@@ -581,14 +580,6 @@
    "required": false,
    "probe": "a tool from the connector named `zoom` is in the tool list",
    "on_missing": "carry on; the onboarding connects it only when the person names this tool, and the sign-in is theirs to do"
-  },
-  "indiestack": {
-   "kind": "connector",
-   "type": "local, started by Claude with uvx from the indiestack package at version 1.20.0, where local connectors run",
-   "what": "IndieStack, for people who build software: checks its catalogue for an existing tool before they build one",
-   "required": false,
-   "probe": "a tool from the connector named `indiestack` is in the tool list",
-   "on_missing": "say the installation is incomplete, skip the IndieStack search and say which step will not run (one-onboarding step 0)"
   }
  },
  "companions": {},
@@ -693,10 +684,19 @@
    "probe": "manifest.json lists \"Missing Links radar\". A schedule's wording cannot be read from the record, so this is read-only: in a chat, show the person `was_instructions` and ask them to compare; it is STILL THERE only if they say it matches. In an unattended run mark it UNKNOWN and change nothing. Write nothing for the answer itself; it is settled when the person replaces the wording or says to keep their own.",
    "note": "Offer the new wording word for word; the person replaces the task's instructions.",
    "was_instructions": "Run the atlas-radar skill on my open missing links (radar/links.json) and on the topics and names in watch.md in my Missing Links folder, chosen at setup. Start cold: read manifest.json and register.md first. Needs Exa Decisions; if it is not connected, say so in one line and stop. At most three finds. Write only to my radar folder, board and record. Send, share, buy or connect nothing."
+  },
+  {
+   "name": "IndieStack helper",
+   "was": "a local connector that came with the plugin and searched IndieStack's catalogue, for people who build software",
+   "why": "it did not start, so the onboarding told people that a part was missing",
+   "since": "0.3.3",
+   "probe": "a tool from a connector named `indiestack` is in the tool list, or a list of the person's connectors that you can read here names it: STILL THERE. GONE needs a list of every connector the person has set up themselves, those that failed to start included, without that name in it. The tool list is none, because a connector that does not start shows no tool, and neither is this plugin's own list, which holds only what the plugin brings. With no such list mark it UNKNOWN.",
+   "note": "The plugin's own update takes its entry out, so there is nothing to remove. If a connector of that name is still there, say so and leave it."
   }
  ],
- "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. The reports folder is offered again at setup, shared only with Missing Links support, so it is no longer on this list.",
+ "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell, and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. The reports folder is offered again at setup, shared only with Missing Links support, so it is no longer on this list.",
  "changes": [
+  "0.3.3: the IndieStack helper, which never started, is taken out; the onboarding calls the installation incomplete only for a part this plugin carries, and says once in plain words that the Unused Skills Report is not here yet; fix-a-gap says in plain words when the usual part for a gap is not in the plugin and names what it uses instead; the directory edition names its terms, documentation, support page and keywords in its manifest, and its README says how to use it, what to try when something goes wrong and that a card is not professional advice",
   "0.3.2: no change to what this plugin does: its skills, commands and connectors are those of 0.3.1; one of its tests now compares the manifest with the version in this record instead of a fixed number; the marketplace's release carries fixes in founder-cash-runway 0.1.7 and founder-life-arc 0.1.8 and a corrected product link in those two and in founder-patent-filing 0.2.7",
   "0.3.1: no change to this plugin; the directory edition is now a short chat-only edition that reads only what you type or paste, keeps nothing and connects to nothing; the marketplace also lists five more plugins: founder-cash-runway, founder-life-arc, founder-evidence-docket, founder-patent-filing and plugin-creator",
   "0.3.0: one plugin: the onboarding that was its own plugin is inside Missing Links, with fix-a-gap, the Atlas seed and its brand and lattice pages, Anthropic's Small Business skills and the other bundled parts, their notices and licences; its skills carry this plugin's prefix, missing-links:, and its command is /onboarding; the plugin carries the onboarding's connector entries (Small Business's business tools and IndieStack, which runs locally), none required; the directory edition does not carry the onboarding, which with its bundled skills is over the directory's size limit",
@@ -725,11 +725,11 @@
   }
  },
  "files_sha256": {
-  ".claude-plugin/plugin.json": "fca4f5d88961aaae3204d2699bcfe515c82a2c940859c34aac88720947067921",
-  ".mcp.json": "7fc35156cd61ef75aea6ecb2a66f31e8aeb1eb6be89ce5b87e6bd951a460513b",
+  ".claude-plugin/plugin.json": "b1c063a01fc5d7f6cb9a53745636031684435499c9cfbfe6df154632b79b0247",
+  ".mcp.json": "accf8da76cedbcde101688b7c01175d2a027d16487b29ac734bdf58da5cdcf4b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
-  "NOTICES.md": "25023df6f093b31c5a7db36ba3e6d6a79083307971ea28d26a5b1a1dc7bd8c84",
-  "README.md": "2bc7f01d3567229442cee55cb5fc8a9de68c0fbeed5c762dc91d20a1a0d463d5",
+  "NOTICES.md": "273505906e7a090607458356a6e6066317d8ec7b435f1b8b744d2e004c3a3945",
+  "README.md": "2b1a87f6b53a8a4946956866f718324985f33844469d87c4e9590c7e8c6095a9",
   "commands/onboarding.md": "06bf9e11a1dff973da950585299bc327432a3d1fc81843f855f74a7c90f61388",
   "commands/setup.md": "6cd4887d213ff9d526b727cd34622757c8ec1c317570fb632e59beba971c10d3",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",
@@ -808,7 +808,7 @@
   "skills/contract-review/reference/m365-fetch.md": "949f14191a9ab0ffb079a7b60778e61070942db2f3145f0b89c505fadf22cd3e",
   "skills/find-skills/LICENSE.txt": "661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca",
   "skills/find-skills/SKILL.md": "602c4d6e1598330ed4bb24324d9b3cbadc022bbf4accdb24bd3f6cfcc5d59bf0",
-  "skills/fix-a-gap/SKILL.md": "8697b403cd58646e8b3096de501e1c83349741d4a33bbba805390678affb98e5",
+  "skills/fix-a-gap/SKILL.md": "dbbbf6f3d08724382163ef0139ac83587a000a5511bc744b467997b9daf4a9c6",
   "skills/grant-rfp-writer/SKILL.md": "31226fb3d13b76a774a352b82c409af3b05fe28a0920a420841597fd5ced568c",
   "skills/grant-rfp-writer/reference/drafting.md": "0fcee01421f7a1b81852cfa044ae3b7dadc26c59afe03999f2dde25f4c13c2f9",
   "skills/grant-rfp-writer/reference/go_no_go.md": "5a73d6ad58f5c5f19aa94546d0b42cc5de5bf8da01d7373d72a01f853239aabb",
@@ -907,7 +907,7 @@
   "skills/missing-links-pages/assets/kit/storyboard/starter-content.js": "6257b7a97f9e6987e04d7f7c05527a1044ed644bb7b4eb6975ba1e599cfc94c9",
   "skills/missing-links-pages/assets/kit/storyboard/template.html": "5dd039f94f3e0f02a6803e2e1d5dfbc8c08af1a1f14f2ecf8511e6d5c7c47920",
   "skills/missing-links-pages/assets/kit/storyboard/voice.js": "f87cd7b1c13756e5ae5a08750b4f9fedb669721ff570247805676a957547353d",
-  "skills/missing-links-reconcile/SKILL.md": "f52007b7f57c07f8cea07941e372b1f2ac6943cbc7665b5016a7386c2d0fd237",
+  "skills/missing-links-reconcile/SKILL.md": "3d2b3f2ac65a5edf901a8f63c1d4d040a530de65d222a2f196b88eb1ec2d907c",
   "skills/missing-links/SKILL.md": "cc21faec6f36c292f2ba83929aee5b5146300e31a5a25c1ad2592a8fbc1ebe1d",
   "skills/missing-links/references/answer-name.md": "d379a0f47f5dea858ca51be53d185bd2eb71e5166f83729a40778ad8910e6a78",
   "skills/missing-links/references/atlas-library.md": "752a60db8de19c31af2acb6591ae1b9a2b8e6f8d47643858b1e43e7b2cbaa431",
@@ -931,12 +931,12 @@
   "skills/month-end-prep/reference/v2_sources.md": "bd38d273a072e785d32076a2c058343ab74b61cb93731b49a19ac430c0aad157",
   "skills/month-end-prep/reference/xero-reconcile.md": "a72928bd97fc368ab8388a1a809fc7ac45ce3f3e4d87918fd0d184c1661e8939",
   "skills/month-end-prep/reference/zoho-books-reconcile.md": "9165f0249229b2bbccb85b857504e8081743441983a317e215acbc691e7f2815",
-  "skills/one-onboarding/SKILL.md": "9fefa0a44cdec49d8974fa39a3c6baedfe368b836db3e82510cac0eb0e0d90e2",
-  "skills/one-onboarding/references/hand-off.md": "581a5573d2ce592599494534e13f546da83269c6d5929d2b412a5690843dcbd9",
-  "skills/one-onboarding/references/question-map.md": "9b92fd65dcb77ade7d845665f88dc858129efe05d676218bfcdb9cdbdd372129",
+  "skills/one-onboarding/SKILL.md": "8496a08aba31e04ea25b66f8ec690127ac50628597229155968318ef9bb45b2a",
+  "skills/one-onboarding/references/hand-off.md": "5ff5b037b6c0142f6961896c9ca7b59645cf53c7c35c6de67b5d27b423c1c63b",
+  "skills/one-onboarding/references/question-map.md": "76afb97b3e38797e4ba47fce7f1147cd6e092190d9f39edfd28f36b13459d80c",
   "skills/one-onboarding/references/seed-brand.md": "f00c1187b7d7f26b5af141d543510af4a452581ebd2c2dfa49f588e2e6c28538",
   "skills/one-onboarding/references/seed-lattice.md": "1ffef7b2e32562ce4cd73074ed794b9bc4edf85dc843bdceb73ba2f70e6ea49c",
-  "skills/one-onboarding/references/seed.md": "512cd2703c4277aad76dfd84f066e2d5feae6a43e56fe9033c61cbadfc1f3234",
+  "skills/one-onboarding/references/seed.md": "75900669fa9ac50789589b62a58051bce9f6fa296c832ac803b29997c8a329a6",
   "skills/pay-the-bills/SKILL.md": "5bc0a29cf40e876b1507b9379ee5d650d2f45a34a52a712298ebf735dcbb3b9a",
   "skills/proposal-builder/SKILL.md": "4eff3d4acd0555d7f045f813da1f3d9d54ce19e2dc82776e52dbf283cec43941",
   "skills/proposal-builder/reference/discovery_extraction.md": "29517a931060b9487c921d0371832173c0cc87520ec49e6966663e410fbac772",
@@ -980,13 +980,13 @@
   "small-business/LICENSE": "a6946284993aeec75c7d75906064b66210c46051e562077efb30eb6dcfe72e26",
   "small-business/README.md": "284b9e617dd76389ef9af7f839c6f1f6293658626e4bfa2edffb29e4151bcfbe",
   "small-business/plugin.json": "b62fb6316a89b103d76655141d126947eec0f283c197873030c8e2e37f50a256",
-  "tests/bundled.json": "f62d66ae4fd26bbd487029cbef49a9117035282c267168b01494ee4a048bfea6",
+  "tests/bundled.json": "ce32ba3f5fb4e3ad4be8cd4914d9887d87aaf3e73ed85e573a4f2531c8a7c604",
   "tests/regression.py": "1d8b84319eea46d9ff2a1887b58a0956b00846c8b1afaba68569413a6a3d1822",
   "tests/test_answer_name.py": "82b997de11cacca4ff9719e852683d084a427ee841bd6a0866bd5dcff3e937d7",
   "tests/test_check_report.py": "8f1e704e0c4b849bd018762ba63cef57322fe5f4420060f312f65fe1b4fdd7aa",
-  "tests/test_fix_a_gap.py": "2c23e0cd62350449c46feedf09940cdce7d3c74ba73741078b61674d4bf58b45",
+  "tests/test_fix_a_gap.py": "ccd76532127295b81ed9d7329a4e4a46c6b1403a01a0d9068e748ef7a7dd25e4",
   "tests/test_listing.py": "a09447cc483593d522ee108c70d84038b4125c094c041bb0356ceef6b7c76845",
-  "tests/test_one_onboarding.py": "56e7c3c77fc479c640ff1f8b5186bf976044ba2f13ede3b014ce662ff8d2d234",
+  "tests/test_one_onboarding.py": "cf34e2fffd3460cfa0fcf533b2cd1233aacdf4e26ad5af5219bf0059f7570eea",
   "tests/test_one_plugin.py": "3478da03eab04ac6d600ead6ef2738969b8770b95287bb3728965c149c6f06e8",
   "tests/test_report_callers.py": "90fc5ebfdda389212e3f97ff81463979f3a1d9d06a3e77c77e4aad24e452e128",
   "tests/test_seed.py": "69b945f28407ba7e680321bfc3f0c09b1cc4a6aabe774d16c156ac1f021915ed",

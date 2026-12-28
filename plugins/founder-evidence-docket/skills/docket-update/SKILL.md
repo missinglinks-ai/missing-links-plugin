@@ -7,7 +7,7 @@ description: "Keep an existing case docket current: add the lawyer's new order, 
 
 This skill exists because dockets go stale quietly. A docket that is updated once and then left
 for months misses court steps; messages on a second number nobody sweeps are the usual cause. The update is
-short, done on a fixed rhythm, and covers every number.
+short, done on a fixed rhythm, and covers every number; each sweep goes through `assets/sweep-checklist.md`.
 
 ## Limits (say them once, early)
 
@@ -45,7 +45,8 @@ recognition and machine translation stay `inferred` until someone who knows the 
 
 ## Order of work: the answer never waits on a script
 
-1. **Read** the record (`docket.json`) and everything new (several files per step).
+1. **Read** the record (`docket.json`), everything new (several files per step) and `assets/sweep-checklist.md`,
+   the list every sweep goes through.
 2. **Answer in the message itself, before any write or script.** First line: "Not legal advice;
    title, case status and any deadline are for your lawyer." Then:
    - **new evidence**: next free ID | what | date | from whom (channel, number ending) | basis |
@@ -53,7 +54,7 @@ recognition and machine translation stay `inferred` until someone who knows the 
    - **hearing-log rows** for each court event: case | court | event date | event | next date |
      owed by whom | source | basis | grade;
    - **dates to check with counsel**: only from a period the lawyer or court gave in writing, quoted
-     ("21 days from today's order", C3, 14/04/2033), event date + period, `open`; otherwise "ask
+     ("21 days from today's order", C3, 2033-04-14), event date + period, `open`; otherwise "ask
      counsel";
    - **what changed** (line | grade before | grade after);
    - "Last swept: <date>" written out, which channels and numbers were covered and which were not,
@@ -74,9 +75,11 @@ recognition and machine translation stay `inferred` until someone who knows the 
      must cite (a statute marked `record` is not an order);
    - court event: `add-hearing --case .. --court .. --event-date .. --event .. --source "C3"
      --basis message --grade inferred [--next-date ..] [--owed ..]` (confirmed needs basis record and a readable
-     order or cause list; cite ids only, the source and owed text may not name a channel or number);
+     order or cause list; cite ids only, the source and owed text may not name a channel or number). Write a date
+     in a note as 2033-04-14: the log takes 14.04.2033 for a phone number and refuses it. A court's number
+     (CS-2033-044) belongs in `--case` only; elsewhere write case no. 44 of 2033;
    - counsel date: `add-date --what .. --event .. --event-date .. --period "21 days" --given-by
-     lawyer --period-source "lawyer's written message C3, 14/04/2033"`. It refuses (exit 3) a
+     lawyer --period-source "lawyer's written message C3, 2033-04-14"`. It refuses (exit 3) a
      period not given in writing by the lawyer or court and held in the record; that refusal is
      correct, do not work around it. Later: `confirm-date --row N --confirmed-by "letter D031"`;
    - edit the chronology, decisions and gaps over the change only (one write);
@@ -106,7 +109,7 @@ visible correction row.
 Same rule as matter-docket: **high** when at least 70% of chronology lines and decisions are
 confirmed (only a paper counts; the user's word or an estimate counts as inferred) and at most 10%
 are open; **medium** at 40% confirmed and at most 30% open;
-otherwise **low**; a sweep older than the stale limit lowers it one step. Show before and after
+otherwise **low**; a sweep older than the stale limit (14 days by default, set in matter-docket, "Confidence and the sharpen list") lowers it one step. Show before and after
 when the update changed it. Rank missing papers by how many inferred or open lines each would
 settle; for each give the exact paper, who can get it, how to hand it over, and what it moves.
 Higher confidence in a reading is never advice on what it means in law.

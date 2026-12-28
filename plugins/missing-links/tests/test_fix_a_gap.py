@@ -63,8 +63,8 @@ BEFORE_SEARCH = re.compile(r'\bbefore every `?find-skills`? search\b', re.I)
 WAIVED = re.compile(r'\b(skip|skips|skipping|skipped|without|omit|omits|omitting|omitted|drop|drops|dropping|no|never)'
                     r'\s+(\w+\s+){0,2}disclosure\b'
                     r'|\bdisclosure\s+(is\s+|was\s+)?(not needed|not required|unneeded|unnecessary|optional)\b', re.I)
-# Six hand-off sources come first in bundled.json (test_one_onboarding.py pins them), then the pending parts.
-HAND_OFF_COUNT = 6
+# Five hand-off sources come first in bundled.json (test_one_onboarding.py pins them), then the pending parts.
+HAND_OFF_COUNT = 5
 
 
 def names(name, line):
@@ -191,6 +191,22 @@ def skill_problems(texts, present):
     return problems
 
 
+# The Pending and Hand-off lines tell Claude which bundled skill to use. Told to say one "as written", Claude read out
+# "Pending: Skill Creator is not in this folder yet (see NOTICES.md)" to a baker who had asked for a price list.
+READ_OUT = re.compile(r'\bsay (that line|the (Pending|Hand-off) line)\b', re.I)
+
+
+def read_out_problems(text):
+    """The notes to Claude stay with Claude: no line has them said to the person, and each kind is called a note."""
+    problems = [f'{FIX}:{i}: has a note to Claude read out: {m.group()}'
+                for i, line in enumerate(text.splitlines(), 1) for m in READ_OUT.finditer(line)]
+    for kind in ('Pending:', 'Hand-off:'):
+        rule = next((line for line in text.splitlines() if f'starts with "{kind}"' in line), '')
+        if 'a note to you' not in rule:
+            problems.append(f'{FIX}: does not call the "{kind}" line a note to Claude')
+    return problems
+
+
 def disclosure_order_problems(sentence):
     """In one sentence that names find-skills: the disclosure, then the person's yes, then the search."""
     run = FIND_SKILLS.search(sentence)
@@ -249,6 +265,15 @@ class Live(unittest.TestCase):
     def test_skills_say_pending_or_hand_off_and_fall_back_to_bundled_skills(self):
         self.assertIn(FIX, self.texts)
         self.assertEqual(skill_problems(self.texts, self.present), [])
+
+    def test_notes_to_claude_are_not_read_out(self):
+        self.assertEqual(read_out_problems(self.texts[FIX]), [])
+
+    def test_the_person_hears_that_a_substitute_is_used(self):
+        """The README promises it, so the rule on "Pending:" lines has Claude say it before it takes the fallback."""
+        self.assertIn('for each one it tells you so and uses a skill that is here instead', (PLUGIN / 'README.md').read_text())
+        rule = next(line for line in self.texts[FIX].splitlines() if 'starts with "Pending:"' in line)
+        self.assertRegex(rule, r'tell the person .*not in the plugin yet and what you will use instead.*then take the fallback')
 
     def test_no_placeholder_for_a_pending_part(self):
         self.assertEqual(placeholder_problems(self.paths), [])
@@ -466,6 +491,13 @@ class PlantedReds(unittest.TestCase):
         texts = dict(self.texts)
         texts['skills/one-onboarding/SKILL.md'] += '\nFor a missing connector, run mcp-builder.\n'
         self.red(skill_problems(texts, self.present), 'names mcp-builder without saying it is pending')
+
+    def test_note_read_out_as_written(self):
+        text = self.texts[FIX].replace('That line is a note to you: tell', 'Say that line to the person as written, then tell')
+        self.assertNotEqual(text, self.texts[FIX])
+        self.red(read_out_problems(text), 'has a note to Claude read out: Say that line')
+        self.red(read_out_problems(text), 'does not call the "Pending:" line a note to Claude')
+        self.red(read_out_problems(self.texts[FIX] + '\nThen say the Hand-off line below.\n'), 'read out: say the Hand-off line')
 
     def test_placeholder_file(self):
         self.red(placeholder_problems(self.paths + ['skills/xlsx/SKILL.md']), 'skills/xlsx/SKILL.md: placeholder for pending xlsx')

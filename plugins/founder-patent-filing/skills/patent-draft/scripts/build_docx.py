@@ -16,6 +16,11 @@ in a footer placed 2.1 cm from the bottom edge, so it sits above the 2.0 cm mini
 stays blank (IPOS Practice Direction No. 1 of 2025 s.5(9)-(10) and s.6(20)). Line spacing 1.5
 unless --line-spacing.
 
+Page numbers run on from the first file to the second, because both offices want one series: the UK
+over description and claims (Patents Rules 2007 Schedule 2 para 4), Singapore over description,
+claims and abstract. The second file starts after the first file's page count: the estimate, or the
+count your word processor shows when you pass it with --first-file-pages.
+
 The page count printed is an ESTIMATE (grade: inferred) from characters per line and lines per
 page. The office counts the pages as laid out: open each DOCX in a word processor, read its page
 count, and use that figure for fees (grade it confirmed only then).
@@ -106,7 +111,7 @@ def run_xml(text, bold=False):
     return '<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r>' % (rpr, escape(text))
 
 
-def document_xml(blocks, line_spacing):
+def document_xml(blocks, line_spacing, first_page=1):
     line = int(round(240 * line_spacing))
     body = []
     for kind, text in blocks:
@@ -119,15 +124,16 @@ def document_xml(blocks, line_spacing):
     sect = ('<w:sectPr><w:footerReference w:type="default" r:id="rIdF1"/>'
             '<w:pgSz w:w="11906" w:h="16838" w:orient="portrait"/>'
             '<w:pgMar w:top="%d" w:right="%d" w:bottom="%d" w:left="%d" w:header="%d" w:footer="%d" w:gutter="0"/>'
+            '<w:pgNumType w:start="%d"/>'
             '</w:sectPr>') % (MARGINS["top"], MARGINS["right"], MARGINS["bottom"], MARGINS["left"],
-                              HEADER_DISTANCE, FOOTER_DISTANCE)
+                              HEADER_DISTANCE, FOOTER_DISTANCE, first_page)
     return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W_NS + '><w:body>'
             + "".join(body) + sect + "</w:body></w:document>")
 
 
-def write_docx(path, blocks, line_spacing):
+def write_docx(path, blocks, line_spacing, first_page=1):
     parts = [("[Content_Types].xml", CONTENT_TYPES), ("_rels/.rels", ROOT_RELS),
-             ("word/_rels/document.xml.rels", DOC_RELS), ("word/document.xml", document_xml(blocks, line_spacing)),
+             ("word/_rels/document.xml.rels", DOC_RELS), ("word/document.xml", document_xml(blocks, line_spacing, first_page)),
              ("word/footer1.xml", FOOTER)]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in parts:
@@ -153,12 +159,21 @@ def estimate_pages(blocks, chars_per_line=88, lines_per_page=34):
     return pages
 
 
+def page_count(text):
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("in_dir", help="folder with description.md, claims.md, abstract.txt (from assemble.py)")
     ap.add_argument("out_dir")
     ap.add_argument("--office", required=True, choices=["uk", "sg"])
     ap.add_argument("--line-spacing", type=float, default=1.5)
+    ap.add_argument("--first-file-pages", type=page_count, metavar="N",
+                    help="pages your word processor shows for the first file; the second file's numbers start after it")
     a = ap.parse_args(argv)
 
     src = pathlib.Path(a.in_dir)
@@ -168,7 +183,8 @@ def main(argv=None):
         print(json.dumps({"error": "missing input files", "missing": missing}))
         return 2
     texts = {f: (src / f).read_text(encoding="utf-8") for f in need}
-    digest = hashlib.sha256(("%s|%s|" % (a.office, a.line_spacing) + "".join(texts[f] for f in need)).encode("utf-8")).hexdigest()
+    counted = "%d|" % a.first_file_pages if a.first_file_pages else ""
+    digest = hashlib.sha256(("%s|%s|%s" % (a.office, a.line_spacing, counted) + "".join(texts[f] for f in need)).encode("utf-8")).hexdigest()
     res = envelope(digest)
     desc_blocks = blocks_from_markdown(texts["description.md"])
     if not any(k == "p" for k, _ in desc_blocks):
@@ -193,12 +209,22 @@ def main(argv=None):
         made["abstract.docx"] = [("h", "Abstract"), ("p", abstract)]
     res["office"] = a.office
     res["files"] = []
-    for name, blocks in made.items():
+    starts = [1, 1 + (a.first_file_pages or estimate_pages(next(iter(made.values()))))]
+    for (name, blocks), first_page in zip(made.items(), starts):
         p = out / name
-        write_docx(p, blocks, a.line_spacing)
+        write_docx(p, blocks, a.line_spacing, first_page)
         res["files"].append({"name": name, "bytes": p.stat().st_size,
                              "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-                             "pages_estimate": estimate_pages(blocks), "grade": "inferred"})
+                             "pages_estimate": estimate_pages(blocks), "grade": "inferred",
+                             "first_page_number": first_page})
+    first, second = res["files"]
+    res["page_numbers"] = {
+        "second_file": second["name"], "starts_at": second["first_page_number"],
+        "grade": "confirmed" if a.first_file_pages else "inferred",
+        "check": "both offices want one run of page numbers over the two files. " + (
+            "The start follows the page count you gave for %s." % first["name"] if a.first_file_pages else
+            "The start follows the estimate for %s: open it in a word processor, and if it does not show %d page(s) "
+            "build again with --first-file-pages and the count it shows." % (first["name"], first["pages_estimate"]))}
     res["description_pages_estimate"] = estimate_pages([("h", "Description")] + body)
     res["abstract_words"] = len(abstract.split())
     res["note"] = "page counts are estimates; open each DOCX in a word processor and use its count for fees"
@@ -213,7 +239,7 @@ def main(argv=None):
         "rank": 1, "id": "page-count", "grade": "inferred",
         "settles_with": "the page count shown when the description file is opened in a word processor",
         "hand_over": "paste the number or a screenshot of the status bar",
-        "changes": "excess-page fee at examination"}]
+        "changes": "excess-page fee at examination, and the page number the second file starts at"}]
     print(json.dumps(res, indent=1))
     return 0
 

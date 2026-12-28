@@ -2,9 +2,11 @@
 import copy
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
+import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -54,6 +56,62 @@ class Card(unittest.TestCase):
         planted("card-three-relationships", lambda c: c["measurement"].pop("hiring"))
         planted("card-exceptions-tied", lambda c: c["exceptions"][0].pop("test"))
 
+    def test_a_failed_card_shows_none_of_its_own_words(self):
+        """The id of an outcome or an exception was printed, and one typed as a number ended in an error of Python's own."""
+        card = copy.deepcopy(CARD)
+        card["outcomes"] += [{"id": "Ann", "statement": "Ann's dashboard"}, {"id": 7, "statement": "", "rating": {"Ann": 5}}]
+        card["exceptions"] += [{"id": "Ann", "test": "tests/ann.py"}, {"id": 7, "consequence": "Ann"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            said = {name: detail for name, state, detail in oe.check_card(card, Path(tmp)) if state == "FAIL"}
+        self.assertEqual(said, {"card-outcome-form": "not 'Minimize the ...' form: outcome 3, outcome 4",
+                                "card-ratings-are-customers": "inferred or unlabelled value stored as a rating: outcome 4",
+                                "card-exceptions-tied": "each exception needs a consequence and a test: exception 2, exception 3",
+                                "card-exception-tests-exist": "not found: the test of exception 1, the test of exception 2"})
+
+    def test_a_value_of_another_kind_is_named_by_its_place(self):
+        """A statement that was null ended the check in an error of Python's own. Nothing filled in counts as left out, and any other kind is refused."""
+        def said(value, *at):
+            card = copy.deepcopy(CARD)
+            card["outcomes"].append({"statement": "Minimize the time"})
+            within = card
+            for key in at[:-1]:
+                within = within[key]
+            if at:
+                within[at[-1]] = value
+            try:
+                return {name: detail for name, state, detail in oe.check_card(card if at else value) if state == "FAIL"}
+            except ValueError as exc:
+                return str(exc)
+        for at, place, needed in (((), "the card", dict), (("outcomes",), "the field 'outcomes'", list), (("exceptions",), "the field 'exceptions'", list), (("hire",), "the field 'hire'", dict),
+                                  (("measurement",), "the field 'measurement'", dict), (("outcomes", 1), "outcome 2", dict), (("exceptions", 0), "exception 1", dict),
+                                  (("outcomes", 2, "statement"), "the statement of outcome 3", str), (("exceptions", 0, "test"), "the test of exception 1", str)):
+            must = {dict: "a map", list: "a list", str: "a text"}
+            for value, what in (("Ann", "a text"), (["Ann"], "a list"), ({"Ann": 1}, "a map"), (7, "a number"), (0.5, "a number"), (True, "true or false")):
+                if not isinstance(value, needed):
+                    self.assertEqual(said(value, *at), f"{place} is {what}; it must be {must[needed]}")
+            for value in (None, "", 0, False, [], {}):
+                self.assertEqual(said(value, *at), said(needed(), *at), (at, value))
+                self.assertIsInstance(said(value, *at), dict)
+        self.assertEqual(said(None, "outcomes", 1, "statement"), {"card-outcome-form": "not 'Minimize the ...' form: outcome 2"})
+        self.assertEqual(said(None, "outcomes", 1), said(None, "outcomes", 1, "statement"))
+
+    def test_a_number_in_a_card_counts_as_it_was_typed(self):
+        """1e-500 is 0 to Python, so a statement with it was told as one with nothing in it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "card.json"
+            for typed, code in (("1e-500", 2), ("-2.50e-99999999999999999999", 2), ("1e99999999999999999999", 2), ("9" * 5000, 2), ("0", 1), ("-0.0", 1), ("0e7", 1), ("0E-99999999999999999999", 1)):
+                f.write_text(json.dumps({**CARD, "outcomes": [{"statement": "typed"}]}).replace('"typed"', typed), encoding="utf-8")
+                with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(oe.main(["check-card", str(f)]), code, typed[:30])
+                self.assertEqual(err.getvalue(), "input: the statement of outcome 1 is a number; it must be a text\n" if code == 2 else "")
+                self.assertEqual("not 'Minimize the ...' form: outcome 1\n" in out.getvalue(), code == 1)
+
+    def test_a_field_of_the_card_is_called_by_its_name(self):
+        """A second `statement` in an outcome was "a field", as if the script did not know it."""
+        example = Path(oe.__file__).resolve().parents[1] / "assets" / "job-card.example.json"
+        names = set(re.findall(r'"(\w+)":', example.read_text(encoding="utf-8"))) - {"_note"} | {"rating", "source"}
+        self.assertEqual({oe.called(name) for name in names}, {f"the field {name!r}" for name in names})
+
     def test_exception_test_must_be_a_compiling_test_inside_the_package(self):
         name = "test_case_and_spacing_variants"
         head = "import unittest\n\nclass TestNames(unittest.TestCase):\n"
@@ -75,9 +133,45 @@ class Card(unittest.TestCase):
                                ("tests/test_x.py", "VALUE = 1\n"),  # a file with no test
                                ("tests/test_x.py", head + "    pass\n"),  # an empty class
                                (mine, head + "    def test_other(self):\n        pass\n"),  # a file, but not that test
-                               (mine, head + f"    def {name}(self):\n    pass\n"), (mine, "    " + good)):  # does not compile
+                               (mine, head + f"    def {name}(self):\n    pass\n"), (mine, "    " + good),  # does not compile
+                               (mine, "return\n" + good), (mine, good + "nonlocal x\n")):  # nor does this, which ast.parse alone lets pass
                 self.assertEqual(verdict(test, body), "FAIL", (test, body))
-            self.assertEqual(verdict(mine, good), "PASS")
+            for body in (good, "\ufeff" + good):  # Python runs a file that begins with a byte order mark as well
+                self.assertEqual(verdict(mine, body), "PASS")
+
+    def test_a_name_that_no_file_can_have_is_not_found(self):
+        """Such a name ended the check in an error of Python's own, which showed it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("a" * 5000, "a" * 5000 + "/b.py::T::test_a", "tests/\0.py::T::test_a", "\ud800", "."):
+                card = {**CARD, "exceptions": [{**CARD["exceptions"][0], "test": name}]}
+                self.assertIn(("card-exception-tests-exist", "FAIL", "not found: the test of exception 1"), oe.check_card(card, Path(tmp)), name[:30])
+
+    def test_links_in_a_ring_lead_to_no_test(self):
+        """They ended the check in an error that showed the name, up to Python 3.12."""
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                for name, link in (("ring.py", "gnir.py"), ("gnir.py", "ring.py")):
+                    (Path(tmp) / name).symlink_to(link)
+            except (OSError, NotImplementedError):  # on Windows it takes a right that not every account has
+                self.skipTest("no links can be made here")
+            card = {**CARD, "exceptions": [{**CARD["exceptions"][0], "test": "ring.py::T::test_a"}]}
+            for package in (Path(tmp), Path(tmp) / "ring.py"):
+                self.assertEqual(states(card, package)["card-exception-tests-exist"], "FAIL")
+
+    def test_what_python_says_of_a_test_file_is_not_shown(self):
+        """A file that is nested too deeply ended the check in an error that showed the name. An escape such as \\d is a warning, which shows the file's name
+        and the line."""
+        with tempfile.TemporaryDirectory() as tmp, warnings.catch_warnings(record=True) as said:
+            warnings.simplefilter("always")
+            for name, body in (("minus.py", "-" * 100000 + "1"), ("sum.py", "1" + "+1" * 100000), ("warns.py", "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        '\\d'\n")):
+                (Path(tmp) / name).write_text(body, encoding="utf-8")
+            for name, state in (("minus.py", "FAIL"), ("sum.py", "FAIL"), ("warns.py", "PASS")):
+                card = {**CARD, "exceptions": [{**CARD["exceptions"][0], "test": name + "::T::test_a"}]}
+                self.assertEqual(states(card, Path(tmp))["card-exception-tests-exist"], state, name)
+            (Path(tmp) / "warns.py").write_text("X = 1" + "+1" * 2000, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "^a test file is nested too deeply to look through$"):
+                states(card, Path(tmp))
+            self.assertEqual([str(w.message) for w in said], [])
 
     def test_cli_exit_codes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -87,7 +181,9 @@ class Card(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(oe.main(["check-card", str(good)]), 0)
                 self.assertEqual(oe.main(["check-card", str(bad)]), 1)
+            bad.write_text(json.dumps({**CARD, "note": float("inf")}), encoding="utf-8")     # a word that JSON does not have
             with redirect_stderr(io.StringIO()):
+                self.assertEqual(oe.main(["check-card", str(bad)]), 2)
                 self.assertEqual(oe.main(["check-card", str(Path(tmp) / "none.json")]), 2)
 
     def test_test_id_forms_are_resolved_as_unittest_discover_runs_them(self):
@@ -209,6 +305,127 @@ class Score(unittest.TestCase):
                          (dup + [dict(dup[0])], "duplicate")):
             with self.assertRaisesRegex(ValueError, why):
                 oe.score(bad)
+
+    def test_a_bad_row_is_named_with_what_is_wrong(self):
+        """A row without a segment once printed only: input: 'segment'."""
+        def spoil(*gone, **change):
+            bad = rows([(5, 1), (4, 2), (3, 3)])
+            bad[1] = {k: v for k, v in {**bad[1], **change}.items() if k not in gone}
+            return bad
+        for bad, why in ((spoil("segment"), "row 2: no segment; each row needs outcome, segment"), (spoil("satisfaction", "importance"), "row 2: no importance and no satisfaction;"),
+                         (spoil("participant", "outcome", segment=None), "row 2: no outcome and no participant;"),
+                         *((spoil(**{k: v}), f"row 2: {k} is {what}; it must be one name or number") for k in ("outcome", "segment", "participant")
+                           for v, what in ((None, "null"), ("", "a blank text"), (" \t", "a blank text"))),
+                         *((spoil(**{k: v}), f"row 2: {k} is not a whole number from 1 to 5 (it is {what})") for k in ("importance", "satisfaction")
+                           for v, what in ((None, "null"), (" ", "a blank text"))),
+                         (spoil(segment=["founders"]), "row 2: segment is a list; it must be one name or number"),
+                         (spoil(participant={"id": 1}), "row 2: participant is a map;"),
+                         (spoil(outcome=True), "row 2: outcome is true or false;"),
+                         (spoil(importance="often"), "row 2: importance is not a whole number from 1 to 5 (it is a text)"),
+                         (spoil(importance="5.0"), "(it is a text)"), (spoil(importance="0" * 4300 + "6"), "(it is a text)"),
+                         (spoil(importance="\x1f5"), "(it is a text)"), (spoil(importance="5\x1f"), "(it is a text)"),
+                         (spoil(satisfaction=4.5), "row 2: satisfaction is not a whole number from 1 to 5 (it is a number)"),       # once cut to 4 in silence
+                         (spoil(importance=6), "(it is a number)"),
+                         (spoil(importance=True), "(it is true or false)"), (spoil(importance={"id": 1}), "(it is a map)"),
+                         (spoil(source=["customer"]), 'row 2: its source is not "customer" (it is a list), so it is not a customer rating'),
+                         (rows([(5, 1)], source=None), 'row 1: its source is not "customer" (it is null)'), (spoil(source="Customer"), "(it is a text)"),
+                         ([5], "row 1: not a JSON object (it is a number)"), ([None], "row 1: not a JSON object (it is null)")):
+            with self.assertRaisesRegex(ValueError, re.escape(why)):
+                oe.score(bad)
+        (r,) = oe.score(rows([("05", 1.0), (4.0, " 2 "), ("0" * 4300 + "5", "+3")]))  # typed as text or as 4.0, a whole number counts
+        self.assertEqual(r["importance"], 10.0)
+        both = oe.score(rows([(5, 1), (4, 2)]) + rows([(5, 5)], segment=7) + rows([(3, 3)], segment="7", outcome="O2"))
+        self.assertEqual([(r["outcome"], r["segment"]) for r in both], [("O1", "founders"), ("O1", 7), ("O2", "7")])
+
+    def test_a_number_and_the_same_digits_as_text_are_two_participants(self):
+        """They were two before the rows were checked by name, and an answer must not be refused as a duplicate for it."""
+        first, second = rows([(5, 1), (4, 2)])
+        first["participant"], second["participant"] = 7, "7"
+        (r,) = oe.score([first, second])
+        self.assertEqual(r["pairs"], 2)
+        second["participant"] = 7
+        with self.assertRaisesRegex(ValueError, "row 2: duplicate"):
+            oe.score([first, second])
+
+    def test_a_bad_line_is_named_by_its_place_in_the_file(self):
+        """A line of spaces and tabs is skipped and still counted: line 3 is the third line of the file, whatever is wrong with it."""
+        good, bad = rows([(5, 1), (4, 2)])
+        bad["importance"] = "often"
+        rated = lambda n: json.dumps({**bad, "importance": 0}).replace('"importance": 0', '"importance": ' + n)    # as typed in the file
+        for third, why in (("not json", "line 3 is not JSON"), ("\x1f", "line 3 is not JSON"), (" \u00a0\u2003", "line 3 is not JSON"), (json.dumps(bad), "line 3: importance is not a whole number"),
+                           (rated("4.0000000000000001"), "line 3: importance is not a whole number from 1 to 5 (it is a number)"),    # once rounded to 4
+                           (rated("4.5"), "(it is a number)"), (rated("45e-1"), "(it is a number)"),
+                           (rated("1e99999999999999999999"), "(it is a number)"),
+                           (rated("-1e-99999999999999999999"), "(it is a number)"),
+                           (rated("-0"), "(it is a number)"), (rated("9" * 5000), "(it is a number)"),
+                           # Python reads these words, which JSON does not have, and keeps the last of two answers
+                           (json.dumps({**good, "participant": float("nan")}), "line 3: the field 'participant' holds NaN, which is no value in JSON"),
+                           (rated("NaN"), "line 3: the field 'importance' holds NaN,"), ("[1, NaN]", "line 3: NaN is no value in JSON"),
+                           (json.dumps({**good, "note": {"x": [1, [float("inf")]]}}), "line 3: a field holds Infinity,"),
+                           (json.dumps({**good, "participant": "p9", "note": [-float("inf")]}), "line 3: a field holds -Infinity,"),
+                           (rated('2, "importance": 5'), "line 3: the field 'importance' stands twice"),
+                           # a byte that is no UTF-8, lists nested too deeply, half of a character, and a number that Python cannot tell from others
+                           (json.dumps({**good, "note": "caf"})[:-2] + '\udce9"}', "line 3: 'utf-8' codec can't decode byte 0xe9"),
+                           ("[" * 200000, "line 3: its lists and maps are nested too deeply to read"),
+                           (json.dumps({**bad, "importance": 4, "segment": "\ud800"}), "line 3: segment has half of a character in it"),
+                           (json.dumps({**good, "participant": 0}).replace(": 0", ": 1e-99999999999999999999"),
+                            "line 3: participant is a number whose exponent is too long to tell it from another one; put it in quotes"),
+                           (json.dumps(good), "line 3: duplicate answer")):
+            with tempfile.TemporaryDirectory() as tmp:
+                f = Path(tmp) / "r.jsonl"
+                f.write_bytes((json.dumps(good) + "\n \t\n" + third + "\n\n").encode("utf-8", "surrogateescape"))
+                said = io.StringIO()
+                with redirect_stderr(said):
+                    self.assertEqual(oe.main(["score", str(f)]), 2)
+                self.assertIn(why, said.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:                       # 4.0 and 5e0 are whole numbers, and a name is shown as it was typed
+            f, said = Path(tmp) / "r.jsonl", io.StringIO()
+            f.write_text("\n".join(json.dumps(r).replace('"founders"', "2.50").replace(": 5", ": 5e0").replace(": 4", ": 4.0")
+                                   for r in rows([(5, 1), (4, 2)])), encoding="utf-8")
+            with redirect_stdout(said):
+                self.assertEqual(oe.main(["score", str(f)]), 0)
+            self.assertRegex(said.getvalue(), r"'O1' +2\.50 +pairs +2  I 10\.0  S 0\.0  opportunity 20\.0")
+
+    def test_a_message_shows_no_value_and_no_name_of_the_files_own(self):
+        """A participant typed as {"name": ..., "mail": ...} was copied into the message whole."""
+        (good,), ann = rows([(5, 1)]), {"Ann Example": "ann@example.com"}
+        typed = json.dumps({**good, "note": 0})
+        lines = [json.dumps({**good, k: v}) for k in good for v in (ann, [ann], "Ann \ud800")]
+        lines += [typed.replace(' 0}', ' %s}' % x) for x in ('{"Ann": 1, "Ann": 2}', '{"Ann": NaN}', '[{"Ann": [Infinity]}]', '0, "Ann": 1, "Ann": 1', '"Ann')]
+        with tempfile.TemporaryDirectory() as tmp:
+            for cmd, text in [("score", x) for x in lines] + [("check-card", '{"job": "Ann", "job": 1}'), ("check-card", '{"Ann": 1, "Ann": 1}')]:
+                f, said = Path(tmp) / "r.jsonl", io.StringIO()
+                f.write_text(text, encoding="utf-8")
+                with redirect_stderr(said):
+                    self.assertEqual(oe.main([cmd, str(f)]), 2, text)
+                self.assertRegex(said.getvalue(), r"\Ainput: (?![\s\S]*(?i:ann))")
+
+    def test_a_long_number_is_a_name_and_any_number_a_note(self):
+        """JSON allows every number. One that is kept exactly is a name, and a field that the score does not use may hold any."""
+        first, second = (json.dumps(r).replace('"founders"', "1e999999999999999999") for r in rows([(5, 1), (4, 2)]))
+        with tempfile.TemporaryDirectory() as tmp:
+            f, said = Path(tmp) / "r.jsonl", io.StringIO()
+            for end in ("\n", "\r\n", "\r"):                                 # whatever ends a line
+                f.write_bytes((first + end + second[:-1] + ', "note": -1e99999999999999999999}' + end).encode("utf-8"))
+                with redirect_stdout(said):
+                    self.assertEqual(oe.main(["score", str(f)]), 0)
+            self.assertEqual(len(re.findall(r"'O1' +1e999999999999999999 +pairs +2 ", said.getvalue())), 3)
+
+    def test_two_names_never_look_alike_in_the_table(self):
+        """The segments 7 and "7" have a score each, and both lines once began with O1 and 7. They stand in the order of their text as typed."""
+        with tempfile.TemporaryDirectory() as tmp:
+            f, said = Path(tmp) / "r.jsonl", io.StringIO()
+            f.write_text("\n".join(json.dumps(r).replace('"1e1"', "1e1") for s in ("1e1", "1a", 7, "7", "7 ") for r in rows([(5, 1), (4, 2)], segment=s)), encoding="utf-8")
+            with redirect_stdout(said):
+                self.assertEqual(oe.main(["score", str(f)]), 0)
+        self.assertEqual([re.split(r" +pairs", line)[0] for line in said.getvalue().splitlines()], ["'O1'     '1a'", "'O1'     1e1", "'O1'     7", "'O1'     '7'", "'O1'     '7 '"])
+
+    def test_every_row_is_read_or_none(self):
+        """Two rows and one place for them once gave a score of the first row alone, and an empty list passed for none given."""
+        for places in (["line 1"], [], ["line 1", "line 2", "line 3"]):
+            with self.assertRaises(ValueError):
+                oe.score(rows([(5, 1), (4, 2)]), min_pairs=1, places=places)
+        self.assertEqual(len(oe.score(rows([(5, 1), (4, 2)]), min_pairs=1, places=["line 1", "line 2"])), 1)
 
     def test_cli_refuses_inferred(self):
         with tempfile.TemporaryDirectory() as tmp:

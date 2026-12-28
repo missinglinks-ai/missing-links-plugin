@@ -1204,11 +1204,11 @@ class KitNodeChecks(unittest.TestCase):
                                                                    stderr=BROWSER_ABSENT_STDERR + "FAIL: G0\n"), [])
 
 
-# The Missing Links connector's tools, measured from its tool list on 18 Dec 2026. The directory edition does not
-# carry the connector, so its worked examples name none of them.
+# The Missing Links connector's tools, measured from its tool list on 18 Dec 2026, and show_sample, which came later.
+# The directory edition does not carry the connector, so its worked examples name none of them.
 CONNECTOR_TOOLS = ("calls_closed", "calls_due", "calls_get", "calls_outcome", "calls_record", "ml_delete", "ml_fetch",
                    "ml_index", "ml_save", "ml_search", "my_space", "my_words", "report_status", "send_report",
-                   "show_board", "show_cards", "space_delete", "start_here")
+                   "show_board", "show_cards", "show_sample", "space_delete", "start_here")
 
 
 def worked_example_defects(text):

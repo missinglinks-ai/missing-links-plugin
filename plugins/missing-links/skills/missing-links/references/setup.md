@@ -15,6 +15,7 @@ Skip all folder and file steps without permission for the named destination. In 
 
 | Step | What happens | Their taps |
 |---|---|---|
+| Start | Open your first reply with what Missing Links is for, then one made-up sample (see "Start: what it is for, and a sample" below). Showing it keeps nothing. | 0 |
 | 0 Look | Which of P1 to P11 (pack section 4) are already true, and which means exist here: storage connector, scheduled tasks, publishing a page. Changes nothing. | 0 |
 | 1a The taps | Run the four tap rounds in `onboarding.md` (beside this file): ten taps, where your notes live, what you want, your radar. Each round can be skipped. | about 16 |
 | 1 Their setup | Confirm the goal and which sources, if any, they want to use. | 1 |
@@ -30,6 +31,30 @@ Skip all folder and file steps without permission for the named destination. In 
 - **On Claude Pro.** The Microsoft 365 connector and scheduled tasks both work on Pro. Each scheduled check runs cold and reads `manifest.json` first.
 - **WhatsApp.** Note it in `sources.md` as "later". Do not ask for it now.
 - **Projects.** If they work in projects, offer a project named "Missing Links" for these chats. It is optional; the plugin works in any chat.
+
+## Start: what it is for, and a sample
+
+**The first reply the person sees opens with this step**, whatever you read or looked up before writing it. Make every tool call first, the sample's too, and write nothing between them: words written before a tool call may never reach the person. Then write one reply, in this order:
+
+1. What Missing Links is for, in one or two short everyday sentences. For example: "Missing Links finds the one thing missing between you and a goal. It helps you decide it by what matters to you, with real evidence, and later checks whether your choice held." The board does not say this, so say it even when the board is already drawn above your reply.
+2. The sample, once: one line about the board above, or the example in words. Leave it out when "Skip it" below applies.
+3. Only then what you found (step 0), "What stays yours" and the first round of taps.
+
+Check the reply before you send it: a new person who reads only its first lines knows what Missing Links is for and has met a sample, unless "Skip it" below left the sample out. If not, this step was skipped.
+
+- **With the tool.** When `show_sample` from the connector named `missing-links` is in the tool list and this chat can draw a board (a terminal cannot), call it once. The call carries nothing about the person or the chat and changes nothing, so it needs no yes of its own. Say in one line that the person and the goal on it are made up, and that showing it keeps nothing. Do not also describe the board in text.
+- **Without the tool.** When it is not there (not connected, not signed in), the call fails, or this chat cannot draw a board (a terminal), give the sample in words instead: at most five short lines under the heading "A made-up example". Do not ask the person to connect or sign in for it, and do not report a fault. For example:
+
+  > **A made-up example**
+  > Goal: ten regular catering orders for a small bakery.
+  > The choice: a Saturday market stall, or a letter to fifty nearby offices.
+  > The stall: meets people face to face; costs every Saturday morning and a fee.
+  > The letters: cheap and quick; few may answer.
+  > Checked in six weeks: how many orders each one brought.
+
+- **Skip it** when the person says they already keep a Missing Links record or this chat has found one, when the sample was already shown in this chat, or when the person asks to skip it. Do not search any source only to find out whether a record exists; what this chat already knows is enough.
+- **Nothing on the sample is the person's.** Its name, goal, options and numbers never go into their goal, record, forecast or taps. A pick on the sample is not a decision of theirs. A choice they tap on the board is kept in their space like any other tap; never count it, quote it back as theirs or build on it.
+- It costs no taps and no question, and does not count towards the three questions or the tap count. Then go on to step 0.
 
 ## When a step fails
 

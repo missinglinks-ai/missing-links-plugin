@@ -33,9 +33,10 @@ Checks that refuse the build (exit 3), because each protects the reader:
 Citation check (deterministic, in lines_of/check_citation): a chronology line or decision whose cited paper
 is not in the record, has no file, resolves outside the evidence folder (meta.evidence_dir, default the
 docket's own folder), is missing or is empty is capped at LOW and counts as open; an entry with no citation
-cannot be above LOW; each missing paper goes to the top of "what would make this real". Whether the cited
-part supports the claim is a reviewer's judgment: it stays "unchecked" unless the entry carries
-support_checked_by (a blank name is no review).
+cannot be above LOW; each missing paper goes to the top of "what would make this real". The user's own ruling or
+accepted decision is not a paper: cited there, it is not asked for, and never confirms the line. Whether the cited part
+supports the claim is a reviewer's judgment: it stays "unchecked" unless the entry carries support_checked_by (a blank
+name is no review).
 
 Every graded claim type is checked the same way. A hearing graded confirmed (its "source"), a counsel
 date graded confirmed (its "confirmed_by") and a law claim graded confirmed (its "source") stand only when
@@ -86,6 +87,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 GRADES = {"confirmed", "inferred", "open"}
 BASES = ["record", "document", "message", "user-stated", "estimate"]
@@ -138,14 +140,14 @@ class Refused(Exception):
 # When Node 20+ and the detection engine are installed, detected values are replaced by tokens and
 # the rest of the text stays readable; the built-in screen above then runs on the masked text as a second net.
 # Anything missing or wrong means the built-in screen alone, exactly as before.
-_MASKED = {}
+_MASKED = {}  # a text the engine found something in: what the page shows instead, and the two pairs of own_words()
 # The engine's own secret types (SECRET_TYPES in its index.js): masked even where the built-in screen shows the shape.
 _SECRET_TYPES = ("PRIVATE_KEY", "API_KEY", "SECRET", "TOKEN", "PASSWORD")
 _ENGINE_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "detect_spans.mjs")
 
 
 def _masked(text):
-    return _MASKED.get(text, text) if isinstance(text, str) else text
+    return _MASKED.get(text, (text,))[0] if isinstance(text, str) else text
 
 
 # SHA-256 digests of engine releases that may be used (see _engine_digest). An engine folder whose digest is not here
@@ -336,16 +338,23 @@ def prime_engine(record, node=None, engine=None):
             return False
         key, masked = os.urandom(32), {}
         for t, sp in zip(texts, found):
-            keep = []
+            keep, spared = [], []
             for x in sp:
                 a, b, k = x["start"], x["end"], x["type"]
                 if (type(a) is not int or type(b) is not int or not isinstance(k, str)
                         or not 0 <= a < b <= len(t)):
                     return False
-                if k in _SECRET_TYPES or not _exempt(t[a:b]):
-                    keep.append((a, b, k))
-            if keep:
-                masked[t] = _mask_one(t, keep, key)
+                (keep if k in _SECRET_TYPES or not _exempt(t[a:b]) else spared).append((a, b, k))
+            # own_words() lets a row of real dates, court numbers and clock times stand that the engine takes for a phone number. What it
+            # finds in a court's number by another name is masked there, also the number with its year (3941/2018 in CO/3941/2018)
+            forms = [_mask_one(t, keep, key)]
+            for dates in (True, False) if keep or spared else ():
+                rows, courts = _known_rows(t, dates)
+                own = [x for x in keep if x[2] != "PHONE_NUMBER" or not rows.issuperset(range(*x[:2]))]
+                own += [x for x in spared if x[2] != "PHONE_NUMBER" and not courts.isdisjoint(range(*x[:2]))]
+                forms.append((_mask_one(t, own, key), _mask_one(_blank(t, rows), own, key)))
+            if {forms[0], *(shown for shown, _ in forms[1:])} != {t}:
+                masked[t] = forms
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         return False
     finally:
@@ -358,11 +367,18 @@ def named(v):
     return bool(str(v or "").strip())
 
 
-def _screen(t):
-    """The built-in screen: an email address or phone number withholds the whole text."""
+def own_words(text, dates=True):
+    """A paper's own words (the original and the translation of a document), or without dates the case of a hearing: what
+    the page shows, and what the built-in screen looks for a phone number in: the same without the rows of _known_rows."""
+    return _MASKED[text][1 if dates else 2] if text in _MASKED else (text, _blank(text, _known_rows(text, dates)[0]))
+
+
+def _screen(t, figures=None):
+    """The built-in screen: an email address or phone number withholds the whole text. figures: the text that a phone
+    number is looked for in, where it is not t itself (own_words)."""
     if EMAIL.search(t):
         return "(withheld: holds an email address; see the private docket)"
-    if has_phone(t):
+    if has_phone(t if figures is None else figures):
         return "(withheld: holds a phone number; see the private docket)"
     return t
 
@@ -387,10 +403,11 @@ def esc_raw(v):
     return E("" if v is None else str(v))
 
 
-def para(t):
+def para(t, papers_words=False):
     """The whole text is screened first (a number may wrap across lines); withheld text is one paragraph."""
-    s = _masked("" if t is None else str(t))
-    w = _screen(s)
+    s = "" if t is None else str(t)
+    s, figures = own_words(s) if papers_words else (_masked(s), None)
+    w = _screen(s, figures)
     if w != s:
         return f"<p>{E(w)}</p>"
     return "".join(f"<p>{E(x)}</p>" for x in s.split("\n") if x.strip())
@@ -449,14 +466,33 @@ def docket_shape(d):
     return ""
 
 
+def id_text(v):
+    """An id as text, "" where there is none: what cites null or a blank cites nothing, also where a ruling or a paper
+    has no id."""
+    s = "" if v is None else str(v)
+    return s if s.strip() else ""
+
+
+def decided_ids(d):
+    """The user's own standing rulings and accepted decisions: in the record, applied, and never a paper."""
+    ids = {id_text(r.get("id")) for r in d.get("rulings", [])} | {
+        id_text(x.get("id")) for x in d.get("decisions", []) if x.get("status") == "accepted"}
+    return ids - {""}
+
+
+def paper(d, cid):
+    """The document, chat or voice note in the record with this id, or None."""
+    cid = id_text(cid)
+    return next((x for k in ("documents", "chats", "voice") for x in d.get(k, []) if cid and id_text(x.get("id")) == cid), None)
+
+
 def checks(d):
     bad = walk_grades(d)
     if bad:
         raise BadInput("grades must be confirmed, inferred or open: " + "; ".join(bad[:5]))
-    decided = {str(r.get("id")) for r in d.get("rulings", [])} | {
-        str(x.get("id")) for x in d.get("decisions", []) if x.get("status") == "accepted"}
+    decided = decided_ids(d)
     for dr in d.get("drafts", []):
-        stray = [i for i in dr.get("rests_on", []) if str(i) not in decided]
+        stray = [i for i in dr.get("rests_on", []) if id_text(i) not in decided]
         if stray:
             raise Refused(f"draft to {dr.get('to')}: rests on {', '.join(map(str, stray))}, which the user has not decided "
                           "(keep a proposal beside the draft until they accept it)")
@@ -620,7 +656,7 @@ def check_citation(d, cid, root):
     Passes only when the id is in the record, its file path resolves INSIDE the evidence folder, the file
     exists and is not empty (a voice note passes on a non-empty transcript held in the record). Whether the
     cited part SUPPORTS the claim is a judgment step for a reviewer (see the skill), never decided here."""
-    item = next((x for k in ("documents", "chats", "voice") for x in d.get(k, []) if str(x.get("id")) == str(cid)), None)
+    item = paper(d, cid)
     if item is None:
         return False, str(cid), "not in the record"
     rel = item.get("file")
@@ -745,16 +781,25 @@ def apply_checks(d, base, evidence_dir=None):
         elif x.get("grade") == "confirmed" and ln["grade"] != "confirmed":
             if ln["basis"] not in CONFIRMABLE:
                 down(x, "inferred", "rests on " + ln["basis"])
+            elif rests_on_own_word(r, x):
+                down(x, "inferred", "rests on your own ruling, not on a paper")
             else:
                 down(x, "inferred", "needs reading: the cited part has not been checked (no support_checked_by)")
     return r
 
 
+def rests_on_own_word(d, x):
+    """True when a line cites nothing but the user's own rulings or accepted decisions."""
+    cited = {id_text(e) for e in (x.get("evidence") or [])}
+    return bool(cited) and cited <= decided_ids(d) and not any(paper(d, e) for e in cited)
+
+
 def entry_check(d, x, root):
     """Citation check for a chronology line or decision. Support-by-the-cited-part stays 'unchecked' unless a
-    reviewer set support_checked_by on the entry."""
-    cited = [str(e) for e in (x.get("evidence") or [])]
-    results = [check_citation(d, c, root) for c in cited]
+    reviewer set support_checked_by on the entry. Such a line may cite the user's own ruling or accepted decision: it
+    is in the record and there is no paper to look for. It never confirms the line (rests_on_own_word)."""
+    cited, own = [id_text(e) for e in (x.get("evidence") or [])], decided_ids(d)
+    results = [(True, c, "") if c in own and paper(d, c) is None else check_citation(d, c, root) for c in cited]
     failed = [{"cited": c, "document": f, "why": w} for c, (ok, f, w) in zip(cited, results) if not ok]
     if not cited:
         failed = [{"cited": "", "document": "", "why": "no citation"}]
@@ -785,6 +830,8 @@ def lines_of(d, base=None):
             chk = entry_check(d, c, root)
             ref = c.get("id") or f"line {i} ({c.get('date', '')})" if kind == "chronology" else c.get("id", "")
             grade = counted_grade(c)
+            if grade == "confirmed" and rests_on_own_word(d, c):
+                grade = "inferred"
             out.append({"ref": ref, "kind": kind, "id": c.get("id", ""), "grade": grade if chk["ok"] else "open",
                         "basis": c.get("basis") or "not recorded", "evidence": c.get("evidence") or [],
                         "matter": c.get("matter") or "general", "check": chk,
@@ -931,6 +978,67 @@ _DATE = re.compile(r"(?<![\d/-])(?:(\d{4})([-/])(\d{2})\2(\d{2})|(\d{1,2})/(\d{1
 _CASE_NO = re.compile(r"(?<![\d/-])(?<!\d\.)\d{1,5}/(?:19|20)\d{2}(?![\d/-])(?!\.\d)")
 
 
+# A row of figures goes on over any sign up to the next letter, ordinary or Arabic comma or semicolon, or colon without a figure or a plus sign on both sides.
+_ROW = re.compile(r"(?:[\d_]|[^\w,;:\u060c\u061b]|(?<=[\d+]):(?=[\d+]))+")  # the last two are the comma and the semicolon of Arabic script
+# A date with a four-digit year and one kind of dot, dash or slash in it (30.03.2033, 2033.03.30), and a clock time (14:30).
+_DAY = re.compile(r"(?<!\d)(?:(\d{4})([-/.])(\d{1,2})\2(\d{1,2})|(\d{1,2})([-/.])(\d{1,2})\6(\d{4}))(?!\d)")
+_CLOCK = re.compile(r"(?<!\d)(?<!\d:)(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?!:?\d)")
+# The codes that courts put in front of their own numbers, each from a court's own page or order. Each further one lets more of
+# what looks like a phone number print, so none is added without asking the plugin's owner.
+_COURTS = {"England and Wales": "BL BR CA CH CL CO CP CR FS HC KB PT QB",
+           "UK Supreme Court and Privy Council": "UKSC JCPC",
+           "DIFC Courts, Dubai": "ARB CFI SCT",
+           "India": "CMA CRP CWP EP FA FAO IA LPA MA OA OS PIL RFA RSA SA WP",
+           "Oklahoma": "CJ CM CS CV FD SC"}
+# A court's own number, standing by itself: a code, a year and a number of up to six figures in either order, joined by dashes
+# or slashes (CS-2033-044, CO/3941/2018).
+_COURT_NO = re.compile(r"(?<![\w+/-])(?:" + "|".join(" ".join(_COURTS.values()).split()) + ")[-/]"
+                       r"(?:(?:19|20)\d\d[-/]\d{1,6}|\d{1,6}[-/](?:19|20)\d\d)(?![\w/-])")
+
+
+def _is_day(year, month, day):
+    """A day on the calendar, 1900 to 2099: 31.02.2033 is not one."""
+    try:
+        return 1900 <= dt.date(int(year), int(month), int(day)).year <= 2099
+    except ValueError:
+        return False
+
+
+def _without_day(m):
+    """Nothing where the match is a real date, in either order of day and month; else the match itself."""
+    year_month_day = [(m[1], m[3], m[4])] if m[1] else [(m[8], m[7], m[5]), (m[8], m[5], m[7])]
+    return " " if any(_is_day(*d) for d in year_month_day) else m.group()
+
+
+def _plain(c):
+    """The character, a figure of another script as the ordinary one, or "+" for one that keeps its row withheld: a plus sign in
+    any shape (its Unicode name says PLUS), and any other sign that is a figure or holds one, like a superscript or a fraction."""
+    if c.isascii() or c.isdecimal():
+        return c if c.isascii() else str(unicodedata.decimal(c))
+    figure = any(x.isnumeric() for x in c + unicodedata.normalize("NFKC", c))
+    return "+" if figure or "PLUS" in unicodedata.name(c, "") else c
+
+
+def _known_rows(text, dates):
+    """The places in a text that stand in a row with a court's own number or (dates) a real date in it, and no figures but
+    those and clock times, with the letters in front of a court's number; and the places of all court numbers, in any row.
+    Where there is any other figure in the row (45 30-03-2033) or a plus sign, it cannot be told from a phone number."""
+    places, text = set(), "".join(map(_plain, text))
+    left = _COURT_NO.sub(lambda m: re.sub(r"\d", " ", m.group()), text)   # as long as the text: a row has the same places in both
+    for row in _ROW.finditer(text):
+        rest = left[row.start():row.end()]
+        rest = _DAY.sub(_without_day, rest) if dates else rest
+        if rest != row.group() and not re.search(r"[\d+]", _CLOCK.sub(" ", rest)):
+            places.update(range(*row.span()))
+    courts = [range(*m.span()) for m in _COURT_NO.finditer(text)]
+    return places.union(*(c for c in courts if c[-1] in places)), set().union(*courts)
+
+
+def _blank(text, places):
+    """The text with a space in each of these places."""
+    return "".join(" " if i in places else c for i, c in enumerate(text)) if places else text
+
+
 def has_phone(text):
     """Phone-number-shaped text: 7 or more digits, spaces, dashes, brackets or a leading plus allowed.
     Real dates and a standalone number/year case number are not numbers; short figures are left alone."""
@@ -957,6 +1065,11 @@ def contact_shown(text):
     digits, so a phone shape is not tested here)."""
     text = _masked(text)
     return "(withheld: holds an email address; see the private docket)" if EMAIL.search(str(text or "")) else text
+
+
+def case_cell(case):
+    """The case of a hearing: a court's own number shows in it (own_words). All else is as in every other field."""
+    return E(_screen(*own_words(case, dates=False))) if isinstance(case, str) else esc(contact_shown(case))
 
 
 def answer_cell(a):
@@ -1057,7 +1170,7 @@ def build(d, base, today, stale_days, images):
     if d.get("hearings"):
         H.append(table(["Case", "Court", "Event date", "Event", "Next date", "Owed by whom before then",
                         "Source", "Basis", "Grade", "Entered"],
-                       [[esc(contact_shown(h.get("case"))), esc(contact_shown(h.get("court"))), esc(h.get("event_date")),
+                       [[case_cell(h.get("case")), esc(contact_shown(h.get("court"))), esc(h.get("event_date")),
                          esc(contact_shown(h.get("event"))),
                          esc(h.get("next_date")), esc(owed_shown(h.get("owed"))), esc(source_ids(h.get("source"))),
                          esc(h.get("basis") or "not recorded"), grade_cell(h),
@@ -1142,7 +1255,7 @@ def build(d, base, today, stale_days, images):
             H.append(img_tag(x["image"], base, f'{x.get("id")} original'))
         rtl = ' class="rtl"' if is_rtl(x.get("original")) else ""
         H.append(table(["Original", "Translation", "What it means"],
-                       [[f"<div{rtl}>{para(x.get('original'))}</div>", para(x.get("translation")),
+                       [[f"<div{rtl}>{para(x.get('original'), True)}</div>", para(x.get("translation"), True),
                          para(x.get("meaning"))]]))
         if x.get("key_facts"):
             H.append(table(["Key fact", "Where", "Grade"],

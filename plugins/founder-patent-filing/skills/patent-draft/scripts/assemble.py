@@ -60,8 +60,10 @@ def parse_abstract(text):
 
 
 def number_section(lines, src, start, pmap):
+    """lines: (line number in the source file, text) pairs, so the map still points at the right line
+    after the section's own heading has been taken out."""
     out, n = [], start
-    for i, line in enumerate(lines, 1):
+    for i, line in lines:
         if not line.strip() or line.startswith("#"):
             out.append(line)
             continue
@@ -80,9 +82,9 @@ def build(texts, heading_titles=True):
     for name, heading in SECTIONS:
         if name not in texts:
             continue
-        lines = texts[name].rstrip("\n").splitlines()
+        lines = list(enumerate(texts[name].rstrip("\n").splitlines(), 1))
         if heading:
-            lines = [l for l in lines if not re.match(r"#+\s*" + re.escape(heading) + r"\s*$", l, re.I)]
+            lines = [(i, l) for i, l in lines if not re.match(r"#+\s*" + re.escape(heading) + r"\s*$", l, re.I)]
             doc += ["## " + heading, ""]
         body, n = number_section(lines, name, n, pmap)
         doc += body + [""]

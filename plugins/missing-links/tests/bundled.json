@@ -1349,24 +1349,6 @@
    "pending_reason": "The source could not be fetched from the build host, so no byte-identical copy could be made or checked."
   },
   {
-   "name": "IndieStack",
-   "repo": "Pattyboi101/indiestack",
-   "commit": "11f8939",
-   "path": "connector entry only, in .mcp.json",
-   "licence": "MIT (software)",
-   "status": "entry",
-   "server": "indiestack",
-   "entry": {
-    "command": "uvx",
-    "args": [
-     "--from",
-     "indiestack==1.20.0",
-     "indiestack-mcp"
-    ]
-   },
-   "files": {}
-  },
-  {
    "name": "MCP Server Dev",
    "repo": "anthropics/claude-plugins-official",
    "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",

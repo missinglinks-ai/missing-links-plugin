@@ -89,7 +89,7 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
 5. **What it costs**, said once, at the moment it matters, never as a sales line. Nothing: Missing Links is free for good. While the page is open: new releases and kept in step (each fix on their yes). If it cannot be opened: nothing is deleted or locked; updates stop and the setup drifts.
 6. **Coming soon, said once when they meet the gap it fills:** the Atlas app (Lens, Money, Health). "Not ready yet. No date and no price." Ask what they would need from it. "Don't mention it" stops both.
 
-## What stays yours (say this before round 1)
+## What stays yours (say this before round 1; in setup, after its Start step)
 
 - You can stay in chat and save nothing. To keep a record, you choose where: your own storage, such as Google Drive or OneDrive, or your private space on the Missing Links service, which Missing Links hosts on Microsoft Azure in Singapore.
 - When Claude calls the Missing Links service, the service receives the information in that request. It stores the items you choose to save. Details and deletion: https://missinglinks.ai/privacy.

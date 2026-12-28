@@ -12,7 +12,7 @@ A plugin written from the final deliverable carries the answer. A plugin written
 
 `scripts/mine_run.py mine <transcript.jsonl> --out <private folder>` reads only the transcript you name (find it in your own `~/.claude/projects`) and writes `mine.json` and `mine.md` into the output folder: the ordered tool steps, repeated identical calls (waste), failed calls, the typed messages that look like corrections, and the messages that answered an assistant question (facts the user had to supply). Rows copied into a forked or resumed session are counted once. Text the harness injects is dropped.
 
-The correction cues are a lead list, not a verdict. Read each hit in context and classify it:
+The correction cues are a lead list, not a verdict. They also catch a rule given in passing ("Good, never overwrite one"), which reads like praise. Read each hit in context and classify it:
 
 | Signal | It becomes |
 |---|---|

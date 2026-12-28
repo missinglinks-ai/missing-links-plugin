@@ -8,6 +8,12 @@ Missing Links, in chat. When you ask, it finds what is blocking a goal you descr
 - **Checks a call.** On the check date, paste the card back and say what happened. Claude scores your call against the forecast printed on that card, and asks whether to keep, change or stop.
 - **Finds links between two areas.** Describe two parts of your work that never meet. Claude suggests a few links between them, each with a way to prove it wrong.
 
+## How to use it
+
+1. Switch the plugin on under Customize > Plugins, then start a new chat. There is nothing to connect and no account to make.
+2. Describe a goal and where it stands, or use one of the example prompts below.
+3. Copy the card if you want it later. On its check date, paste it back and say what happened.
+
 ## Example prompts
 
 - "Find the missing links in my plan to hire a first salesperson"
@@ -27,6 +33,18 @@ There are no commands, no hooks and no code in this plugin.
 - It keeps nothing. A card is text in the chat: copy it if you want it later.
 - It connects to nothing and sends nothing anywhere.
 - Privacy policy: https://missinglinks.ai/privacy
+- Terms of service: https://missinglinks.ai/terms
+
+## Good to know
+
+- A card is help with thinking, not financial, legal, tax or medical advice. For a decision about your health, your legal position, your taxes or your investments, ask someone qualified before you act.
+- The odds are a lean, said as a count out of ten. They are not a promise.
+
+## If something goes wrong
+
+- **Claude answers without a card.** Check that the plugin is switched on under Customize > Plugins, start a new chat, and ask for a Missing Links decision card by name.
+- **A card you paste back gets no score.** Paste the whole card, with its Forecast line as it was printed, and say what happened.
+- **You asked for links between two areas and got none.** Weak links are dropped on purpose. Say a little more about each area and ask again.
 
 ## Support
 

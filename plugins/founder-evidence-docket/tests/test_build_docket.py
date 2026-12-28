@@ -86,6 +86,64 @@ class SourceBasis(unittest.TestCase):
         self.assertEqual(c["lines_by_basis"], {"document": 9, "user-stated": 1})
 
 
+    def test_a_ruling_used_as_evidence_is_not_a_missing_paper(self):
+        """The shipped example cites ruling R1 for ADR-001: the page asked the user to hand over "R1"."""
+        d = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        ranked = bd.rank_gaps(d, BASE)
+        self.assertNotIn("R1", [g["item"] for g in ranked])
+        line = next(x for x in bd.lines_of(d, BASE) if x["ref"] == "ADR-001")
+        self.assertEqual((line["check"]["ok"], line["grade"]), (True, "inferred"))
+        d["decisions"][0]["evidence"] = ["R9"]                    # no such ruling: still flagged
+        self.assertFalse(next(x for x in bd.lines_of(d, BASE) if x["ref"] == "ADR-001")["check"]["ok"])
+
+    def test_a_ruling_never_confirms_a_line(self):
+        d = dict(record(["confirmed"] * 4), rulings=[{"id": "R1", "ruling": "made-up ruling"}])
+        d["chronology"][0]["evidence"] = ["R1"]                   # graded confirmed on a paper's basis
+        self.assertEqual(bd.lines_of(d, BASE)[0]["grade"], "inferred")
+        shown = bd.apply_checks(d, BASE)["chronology"][0]
+        self.assertEqual((shown["grade"], shown["why_grade"]), ("inferred", "rests on your own ruling, not on a paper"))
+        d["chronology"][0]["evidence"] = ["R1", "D1"]             # with a paper beside it, the paper counts
+        self.assertEqual(bd.lines_of(d, BASE)[0]["grade"], "confirmed")
+
+    def test_an_accepted_decision_counts_like_a_ruling_and_a_proposal_does_not(self):
+        d = record(["inferred"] * 4)
+        d["decisions"] = [{"id": "ADR-9", "status": "accepted", "evidence": ["D1"], "grade": "inferred", "basis": "document"}]
+        d["chronology"][0]["evidence"] = ["ADR-9"]
+        self.assertTrue(bd.lines_of(d, BASE)[0]["check"]["ok"])
+        d["decisions"][0]["status"] = "proposed"
+        self.assertEqual(bd.lines_of(d, BASE)[0]["check"]["failed"][0]["why"], "not in the record")
+
+    def test_a_null_or_a_blank_cites_nothing(self):
+        """A ruling without an id and a line that cites null had the same name, "None", so the line counted as inferred."""
+        for nothing in (None, "", " "):
+            for more in ({"rulings": [{"id": nothing}]}, {"decisions": [{"id": nothing, "status": "accepted"}]},
+                         {"documents": [{"id": nothing, "file": "d1.txt"}]}, {"rulings": [{"ruling": "made up"}]}):
+                d = {"chronology": [{"grade": "inferred", "basis": "document", "evidence": [nothing]}], **more}
+                with self.subTest(cited=nothing, record=more):
+                    self.assertEqual(bd.lines_of(d, BASE)[0]["grade"], "open")
+                    self.assertFalse(bd.rests_on_own_word(d, d["chronology"][0]))
+                    self.assertEqual(bd.rank_gaps(d, BASE), [])                 # and no paper of that name is asked for
+                    with self.assertRaises(bd.Refused):
+                        bd.checks(dict(more, drafts=[{"to": "the clerk", "rests_on": [nothing]}]))
+        d = {"rulings": [{"id": 1}], "chronology": [{"grade": "inferred", "basis": "document", "evidence": ["1"]}]}
+        self.assertTrue(bd.lines_of(d, BASE)[0]["check"]["ok"])                 # a number and its text are one id, as before
+
+    def test_a_ruling_confirms_no_hearing_date_or_legal_claim(self):
+        """Even one with an id like a paper's: those claims still ask for the paper itself."""
+        d = dict(record(["confirmed"] * 4), rulings=[{"id": "D9", "ruling": "made-up ruling"}])
+        d["counsel_dates"] = [{"grade": "confirmed", "confirmed_by": "D9", "period_source": "D1"}]
+        d["hearings"] = [{"grade": "confirmed", "source": "D9"}]
+        d["law_claims"] = [{"grade": "confirmed", "source": "D9", "quote": ""}]
+        shown = bd.apply_checks(d, BASE)
+        self.assertEqual([shown[k][0]["grade"] for k in ("counsel_dates", "hearings", "law_claims")], ["inferred"] * 3)
+
+    def test_a_paper_is_looked_for_even_when_a_ruling_has_its_id(self):
+        d = dict(record(["confirmed"] * 4), rulings=[{"id": "D7", "ruling": "made-up ruling"}])
+        d["documents"].append({"id": "D7", "file": "not-here.txt", "basis": "document"})
+        d["chronology"][0]["evidence"] = ["D7"]
+        self.assertEqual(bd.lines_of(d, BASE)[0]["check"]["failed"][0]["why"], "file missing or unreadable")
+
+
 class Ranking(unittest.TestCase):
     def test_largest_effect_first_then_priority(self):
         # Lines: E01-E05 confirmed; E06, E07 inferred citing V1; E08 open; ADR-1 confirmed; ADR-2 open.

@@ -42,7 +42,7 @@ Named <YYYY-MM-DD>.
 - Say: "<the phrase that fixes it>"
 ```
 
-Source is one of: their answer to question <n>, a connected tool by product name, the recent-chats scan, the unused-skills count, a Find Skills search, Claude Code Setup, or an IndieStack search. Write no scores, odds or percentages, and nothing the conversation did not show.
+Source is one of: their answer to question <n>, a connected tool by product name, the recent-chats scan, a Find Skills search, Claude Code Setup, or, once this plugin carries the Unused Skills Report, its count. Write no scores, odds or percentages, and nothing the conversation did not show.
 
 ### Gap types
 

@@ -65,6 +65,19 @@ class Mine(unittest.TestCase):
         self.assertIn("pat  example", texts[0])
         self.assertEqual(self.m["corrections"][0]["after_step"], 3)
 
+    def test_a_rule_given_in_passing_is_a_lead(self):
+        """A made-up log held two corrections; the second opened with "Good" and was missed."""
+        def leads(text, steps=1):
+            before = [tool_use(k, "Bash", command="x") for k in range(steps)]
+            return len(mr.mine([user("Rename the invoices", "u0"), *before, user(text, "u1")])["corrections"])
+        self.assertEqual(leads("Good, never overwrite one. And credit notes are not invoices, leave those out."), 1)
+        for text, without in (("Good, never overwrite one", "Good, overwrite one"), ("Thanks. Always put the date first", "Thanks. Put the date first"),
+                              ("Fine, from now on use euros", "Fine, use euros"), ("Good. Next time sort them by date", "Good. Sort them by date"), ("ok, leave the drafts out", "ok, the drafts")):
+            self.assertEqual((leads(text), leads(without)), (1, 0), text)      # these words find it, and no others in the sentence
+        for text in ("Great, thanks as always", "Never mind, it is fine", "Leave it as it is", "Please also total by month"):
+            self.assertEqual(leads(text), 0, text)
+        self.assertEqual(leads("Never overwrite a file", steps=0), 0)      # part of the first ask, nothing to correct yet
+
     def test_injected_text_and_copied_rows_are_dropped(self):
         everything = json.dumps(self.m)
         self.assertNotIn("injected", everything)
@@ -82,6 +95,15 @@ class Mine(unittest.TestCase):
         self.assertIn("private", (out / "mine.md").read_text(encoding="utf-8"))
         with redirect_stderr(io.StringIO()):
             self.assertEqual(mr.main(["mine", str(Path(self.tmp.name) / "none.jsonl"), "--out", str(out)]), 2)
+
+    def test_half_of_an_emoji_stops_nothing(self):
+        """A log holds one where a text was cut in the middle of it, and then no report was written."""
+        write_jsonl(self.path, [*ROWS, user("No, that is wrong \ud83d", "u9")])
+        out = Path(self.tmp.name) / "out"
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(mr.main(["mine", str(self.path), "--out", str(out)]), 0)
+        self.assertEqual(json.loads((out / "mine.json").read_text(encoding="utf-8"))["corrections"][-1]["text"], "No, that is wrong \ud83d")
+        self.assertIn("No, that is wrong \\ud83d", (out / "mine.md").read_text(encoding="utf-8"))
 
     def test_malformed_transcript_fails_and_writes_nothing(self):
         bad, out = Path(self.tmp.name) / "bad.jsonl", Path(self.tmp.name) / "out2"

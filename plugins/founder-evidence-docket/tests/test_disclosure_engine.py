@@ -2,6 +2,7 @@
 Engine tests run only where Node 20+ and the Disclosure engine are found (set DOCKET_DISCLOSURE_ENGINE to its folder)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -303,6 +304,63 @@ class FakeEngineOutput(Clean):
         self.assertEqual(b._MASKED, {})
         for t in spans:
             self.assertEqual(b.shown(t), t)
+        w = "Will of 30.03.2033 14:30, call 45 30-03-" + "2033"      # two finds that look alike: a date, and a date beside 45
+        phones = [{"type": "PHONE_NUMBER", "start": 8, "end": 21}, {"type": "PHONE_NUMBER", "start": 31, "end": 44}]
+        tag = r"\[PHONE_NUMBER-[0-9a-f]{6}\]"
+        for first, second, own in (({}, {}, rf"30\.03\.2033 14:30, call {tag}"),               # a paper's own words, where such a date shows
+                                   ({"end": 24}, {}, rf"30\.03\.2033 14:30, call {tag}"),       # the engine takes the clock time in as well
+                                   ({}, {"start": 34}, rf"30\.03\.2033 14:30, call 45 {tag}"),  # it finds the date without its 45
+                                   ({"end": 28}, {}, rf"{tag}ll {tag}"),                         # and what is no date or clock time: masked
+                                   ({"end": 18, "type": "DATE_OF_BIRTH"}, {}, rf"\[DATE_OF_BIRTH-[0-9a-f]{{6}}\] 14:30, call {tag}")):   # only a phone is let go
+            self.assertTrue(self.feed({w: [dict(phones[0], **first), dict(phones[1], **second)]}))
+            self.assertRegex(b.para(w, True), rf"^<p>Will of {own}</p>$")
+            for elsewhere in (b.shown(w), b.para(w)):                                    # the same words in any other field: masked as before
+                self.assertNotIn("2033", elsewhere)
+                self.assertRegex(elsewhere, r"^(<p>)?Will of \[(PHONE_NUMBER|DATE_OF_BIRTH)-")
+        short = "Will of 3.4." + "2033"                             # six figures: only the engine takes this for a phone number
+        self.assertTrue(self.feed({short: [{"type": "PHONE_NUMBER", "start": 8, "end": 16}]}))
+        self.assertEqual(b.para(short, True), f"<p>{short}</p>")
+        self.assertRegex(b.shown(short), rf"^Will of {tag}$")
+        for born, hidden in (("04.06.1998", True), ("04/06/1998", False), ("1998/06/04", False), ("1998-06-04", False)):   # what the README says of a birth date
+            t = f"Born {born} in Sampletown"
+            self.assertTrue(self.feed({t: [{"type": "DATE_OF_BIRTH", "start": 5, "end": 15}]}))
+            for said in (b.para(t, True), b.para(t), b.shown(t)):
+                self.assertEqual("1998" not in said, hidden, said)
+        c = "Call at 14:30"                                         # a clock time in a row without a date: masked as before
+        self.assertTrue(self.feed({c: [{"type": "PHONE_NUMBER", "start": 8, "end": 13}]}))
+        self.assertNotIn("14:30", b.para(c, True))
+        row = PHONE + " 30.03." + "2033"                            # a phone number in the date's row: the row is read before it is masked
+        for n in range(16):                                         # whatever sign the token ends in
+            with mock.patch.object(b.os, "urandom", return_value=bytes([n]) * 32):
+                self.assertTrue(self.feed({row: [{"type": "PHONE_NUMBER", "start": 0, "end": len(PHONE)}]}))
+            self.assertIn("(withheld", b.para(row, True))
+        n = "In CS-2033-044, not TEL-2033-" + "044"                 # a court's own number, and one that only looks like it
+        phones = [{"type": "PHONE_NUMBER", "start": 6, "end": 14}, {"type": "PHONE_NUMBER", "start": 24, "end": 32}]
+        self.assertTrue(self.feed({n: phones, short: [{"type": "PHONE_NUMBER", "start": 8, "end": 16}]}))
+        for shown in (b.para(n, True)[3:-4], b.case_cell(n)):       # a paper's own words, and the case of a hearing
+            self.assertRegex(shown, rf"^In CS-2033-044, not TEL-{tag}$")
+        for elsewhere in (b.shown(n), b.para(n)[3:-4]):             # the same words in any other field: masked as before
+            self.assertRegex(elsewhere, rf"^In CS-{tag}, not TEL-{tag}$")
+        self.assertRegex(b.case_cell(short), rf"^Will of {tag}$")   # and a date in the case of a hearing
+        self.assertTrue(self.feed({n: [dict(phones[0], type="ACCOUNT_NUMBER"), phones[1]]}))      # only a phone is let go
+        self.assertNotIn("2033-044", b.para(n, True) + b.case_cell(n))
+        # the find can be the whole number with its letters, or the part that is a number with its year, which is let go anywhere else
+        whole, year = n[:14], "In CO/3941/" + "2018"
+        for text, start, masked in ((whole, 3, "In "), (year, 6, "In CO/")):
+            for kind, want in (("PHONE_NUMBER", re.escape(text)), ("ACCOUNT_NUMBER", masked + r"\[ACCOUNT_NUMBER-[0-9a-f]{6}\]")):
+                self.assertTrue(self.feed({text: [{"type": kind, "start": start, "end": len(text)}]}))
+                for shown in (b.para(text, True)[3:-4], b.case_cell(text)):
+                    self.assertRegex(shown, f"^{want}$")
+                self.assertNotIn(text, b.shown(text))               # in every other field it does not print, as before
+        both = year + " (30.03." + "2033)"                          # a date in the row: a paper's words show it, the case of a hearing doesn't
+        self.assertTrue(self.feed({both: [{"type": "ACCOUNT_NUMBER", "start": 6, "end": 15}]}))
+        self.assertRegex(b.para(both, True)[3:-4], r"^In CO/\[ACCOUNT_NUMBER-[0-9a-f]{6}\] \(30\.03\.2033\)$")
+        self.assertIn("(withheld", b.case_cell(both))
+        for more in (" + costs", " 45", "+", " (2 pages)"):          # a row that is not let go: the number with its year has six figures and no screen of its own
+            short = "In CO/44/" + "2033" + more
+            self.assertTrue(self.feed({short: [{"type": "ACCOUNT_NUMBER", "start": 6, "end": 13}]}))
+            for shown in (b.para(short, True)[3:-4], b.case_cell(short)):
+                self.assertRegex(shown, r"^In CO/\[ACCOUNT_NUMBER-[0-9a-f]{6}\]" + re.escape(more) + "$")
         spans[h] = [{"type": "SECRET", "start": 7, "end": 71}]
         self.assertTrue(self.feed(spans))
         self.assertNotIn(DIGEST, b.shown(h))

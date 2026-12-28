@@ -147,14 +147,6 @@
     "zoom": {
       "type": "http",
       "url": "https://mcp.zoom.us/mcp/zoom/streamable"
-    },
-    "indiestack": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "indiestack==1.20.0",
-        "indiestack-mcp"
-      ]
     }
   }
 }

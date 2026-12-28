@@ -9,7 +9,6 @@ This plugin bundles work by others, each at a pinned commit, under its own licen
 | Claude Skills Analyzer (web skill) | hirefrank/hirefrank-marketplace | 6d953466b108b0293443396b56fbea28d7dcfe86 | `plugins/claude-skills-analyzer/skills/workflow-pattern-analyzer-web/` | MIT, (c) 2025 Frank Harris | `skills/workflow-pattern-analyzer-web/`, licence text in its `LICENSE.txt` (the repository's `LICENSE`) |
 | Find Skills | vercel-labs/skills | 97dc068369c333513f644050f39315cb745d73d4 | `skills/find-skills/SKILL.md` | MIT, (c) 2026 Vercel | `skills/find-skills/`, licence text in its `LICENSE.txt` (the repository's `LICENSE`) |
 | Unused Skills Report | tsetse012/unused-skills-report | 9e841ee24678bfef577ae02417ba0f34ea7b4cb8 | root `SKILL.md` and its script | MIT, (c) 2026 subin | Not yet: pending (see below) |
-| IndieStack | Pattyboi101/indiestack | 11f8939 | connector entry only | MIT (software) | One entry in `.mcp.json` |
 
 ## Changed files
 
@@ -36,9 +35,9 @@ Small Business's skills and connectors carry this plugin's prefix, `missing-link
 
 ## Pending parts
 
-**Unused Skills Report** is not in this folder yet: no byte-identical copy of the pinned commit could be made and checked when this folder was built. When it arrives, each file and its sha256 go into `tests/bundled.json`. Until then the onboarding says the installation is incomplete and skips that lens.
+**Unused Skills Report** is not in this folder yet: no byte-identical copy of the pinned commit could be made and checked when this folder was built. When it arrives, each file and its sha256 go into `tests/bundled.json`. Until then the onboarding says so and skips that step.
 
-The parts below are routes the `fix-a-gap` skill names. They are not bundled: none of them is in this folder, and no copy from a package registry or a repackaging stands in for one. They are recorded as pending because the build host cannot reach github.com. Any of them may be vendored later, byte-for-byte from its pinned commit, only where its licence allows redistribution; that change adds its files and their sha256 to `tests/bundled.json`. Until then `fix-a-gap` says the part is pending and takes a bundled fallback. A commit shown short was not checked against the repository. Paths and licences are recorded as declared for this plugin, not read from the source, so each of these rows in `tests/bundled.json` carries `"licence_verified": false`.
+The parts below are routes the `fix-a-gap` skill names. They are not bundled: none of them is in this folder, and no copy from a package registry or a repackaging stands in for one. They are recorded as pending because the build host cannot reach github.com. Any of them may be vendored later, byte-for-byte from its pinned commit, only where its licence allows redistribution; that change adds its files and their sha256 to `tests/bundled.json`. Until then `fix-a-gap` says in plain words that the usual part is not in the plugin yet, and takes a bundled fallback. A commit shown short was not checked against the repository. Paths and licences are recorded as declared for this plugin, not read from the source, so each of these rows in `tests/bundled.json` carries `"licence_verified": false`.
 
 | Part | Source repository | Commit | Path in source | Licence |
 |---|---|---|---|---|
@@ -63,7 +62,3 @@ The three document skills from anthropics/skills are named by `fix-a-gap` but ar
 | xlsx | anthropics/skills | c82f95bc9d46 | `skills/xlsx/` | not read in this repository |
 | docx | anthropics/skills | c82f95bc9d46 | `skills/docx/` | not read in this repository |
 | pdf | anthropics/skills | c82f95bc9d46 | `skills/pdf/` | not read in this repository |
-
-## IndieStack entry
-
-The `indiestack` entry in `.mcp.json` is the one IndieStack publishes for MCP clients in its package README (`uvx --from indiestack indiestack-mcp`), with the package held at version 1.20.0, the release whose README gave the entry. Only the entry is bundled; the package is fetched by `uvx` and runs under its own MIT licence. Its search queries go to IndieStack's hosted catalogue, whose terms are IndieStack's own.

@@ -93,7 +93,48 @@ class Assemble(unittest.TestCase):
             self.assertEqual(code, 3)
 
 
+    def test_the_map_gives_the_line_in_the_source_file(self):
+        # The heading "# Summary" is line 1 and a blank is line 2, so the paragraph is on line 3. The map
+        # once counted after taking the heading out and said line 2. No heading: the line is the line.
+        with tempfile.TemporaryDirectory() as d:
+            write_work(d)
+            Path(d, "06-summary.md").write_text("# Summary\n\nSummary para.\n", encoding="utf-8")
+            code, _ = run(assemble, [d, str(Path(d, "15"))])
+            self.assertEqual(code, 0)
+            rows = [r.split("\t") for r in Path(d, "15", "paragraph-map.tsv").read_text(encoding="utf-8").splitlines()]
+            for _, source, line in rows[1:]:
+                self.assertRegex(Path(d, source).read_text(encoding="utf-8").splitlines()[int(line) - 1], "para|Detail")
+            self.assertIn(["0003", "06-summary.md", "3"], rows)
+
+
+def first_page(folder, name):
+    with zipfile.ZipFile(Path(folder, name)) as z:
+        return int(re.search(r'<w:pgNumType w:start="(\d+)"/>', z.read("word/document.xml").decode("utf-8")).group(1))
+
+
 class BuildDocx(unittest.TestCase):
+    def test_page_numbers_run_on_into_the_second_file(self):
+        # UK Schedule 2 para 4: description and claims in a single series. IPOS PD 1/2025: description, claims
+        # and abstract numbered consecutively. Every file once started at 1.
+        with tempfile.TemporaryDirectory() as d:
+            write_work(d)
+            Path(d, "07-detailed-description.md").write_text(("y" * 176 + "\n") * 68, encoding="utf-8")   # 4 pages alone
+            run(assemble, [d, str(Path(d, "15"))])
+            for office, one, two in (("uk", "description.docx", "claims.docx"),
+                                     ("sg", "description-and-claims.docx", "abstract.docx")):
+                out = str(Path(d, office))
+                code, res = run(build_docx, [str(Path(d, "15")), out, "--office", office])
+                self.assertEqual(code, 0)
+                pages = res["files"][0]["pages_estimate"]
+                self.assertGreaterEqual(pages, 5)
+                self.assertEqual((first_page(out, one), first_page(out, two)), (1, pages + 1))
+                self.assertEqual((res["page_numbers"]["starts_at"], res["page_numbers"]["grade"]), (pages + 1, "inferred"))
+                self.assertIn("--first-file-pages", res["page_numbers"]["check"])
+                # The word processor shows 9 pages: build again with that count.
+                code, res = run(build_docx, [str(Path(d, "15")), out, "--office", office, "--first-file-pages", "9"])
+                self.assertEqual((code, first_page(out, one), first_page(out, two)), (0, 1, 10))
+                self.assertEqual(res["page_numbers"]["grade"], "confirmed")
+
     def test_page_estimate_known_answer(self):
         # 68 paragraphs x 176 chars = 2 lines each at 88 chars per line = 136 lines;
         # 136 / 34 lines per page (3.3 cm bottom margin) = 4 pages exactly.

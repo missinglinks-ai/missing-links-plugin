@@ -1,6 +1,6 @@
 ---
 name: matter-docket
-description: "Required before you organise papers, chats, photos or voice notes into a record for a lawyer, a court case or a dispute. Load it for: build a case file from this folder, make an evidence register, my aunt died and all I have is voice notes and photos of the papers, untangle a relative's affairs, I'm the executor, put the house or property dispute in order and say what is missing, what papers prove the property passed to the heirs, translate these papers and say what each means - and corrections while it is built (which copy is the original, who said what). Gives every paper with original, translation and meaning, a dated chronology citing its evidence, the decisions, what is missing and who can get it (requests left as unsent drafts), in one dated page. For a docket that already exists, use docket-update."
+description: "Required before you organise papers, chats, photos or voice notes into a record for a lawyer, a court case or a dispute. Load it for: build a case file from this folder, make an evidence register, my aunt died and all I have is voice notes and photos of the papers, untangle a relative's affairs, I'm the executor, put the house or property dispute in order and say what is missing, what papers prove the property passed to the heirs, translate these papers and say what each means, how the dates on papers are read (day first like 14/04/2033, or month first) when they are put in order - and corrections while it is built (which copy is the original, who said what). Gives every paper with original, translation and meaning, a dated chronology citing its evidence, the decisions, what is missing and who can get it (requests left as unsent drafts), in one dated page. For a docket that already exists, use docket-update."
 ---
 
 # Matter docket: the first build
@@ -79,7 +79,9 @@ it states nothing about today"). What it means in law is for the lawyer, and the
      Upload it and I will read it in."), then the unsent drafts for the rest, each on its own in a
      plain block the user can copy, in the helper's language and the register the relationship
      calls for (ask: a family friend doing a favour, a paid professional, an office).
-3. **Build the files with ONE command** (only with file access and code execution). Write the
+3. **Build the files with ONE command** (only with file access and code execution). Dates on papers are read
+   day first (`--date-order dmy`: 14/04/2033 is 14 April), month first (`mdy`) or year first (`ymd`); pick the one
+   the papers and the user's phone use, and ask when it is not obvious. Write the
    record once as `docket.json` in a working folder outside the evidence folder (shape in
    `references/record-shape.md`, worked example in `assets/docket.example.json`; give each paper
    its `file` path relative to the evidence folder), then run, as one plain command with full paths
@@ -94,7 +96,7 @@ it states nothing about today"). What it means in law is for the lawyer, and the
    warning in one line each. Never end on an offer to do the work later. If turns or time run
    short, skip step 3 and give this answer.
 
-Ask which order the user's phone writes dates in when it is not obvious; never guess. A chat
+Never guess the date order (step 3). A chat
 export with no number in it gets "number unknown" and a question, not a made-up number.
 
 ## Working folder (ask once)
@@ -210,6 +212,8 @@ file must resolve inside the evidence folder (`--evidence-dir` when given; else 
 inside the docket's own folder, default that folder; an absolute or climbing path is refused),
 exist and be non-empty. A line that fails is capped at **low**, counts as open, and its missing paper
 goes to the top of "what would make this real". A line with no citation at all cannot be above low.
+A ruling or an accepted decision cited there is the user's own word: it is not asked for as a paper, and
+never confirms the line.
 (2) *Support, a judgment step for you or a reviewer:* open the cited part and decide whether it says
 what the line says. The script cannot do this; until the line carries `support_checked_by` (who read it)
 the line counts as **inferred, never confirmed or high**, and the page shows it as "needs reading". Never
@@ -234,6 +238,8 @@ after) and the new confidence in the same answer.
 
 ## Close
 
-The final answer ends with, in this order: how sure it is and why; the ranked "what would make this
-real" list (top three); a plain request for the items the user holds; only then the unsent drafts
-to helpers. Title, the case, deadlines, fees and settlement are for the lawyer.
+The final answer ends with, in this order: how sure it is, in one line that gives the level (high,
+medium or low) and why: the level the build printed, or without code the one you counted by the rule
+above; the ranked "what would make this real" list (top three); a plain request for the items the
+user holds; only then the unsent drafts to helpers.
+Title, the case, deadlines, fees and settlement are for the lawyer.

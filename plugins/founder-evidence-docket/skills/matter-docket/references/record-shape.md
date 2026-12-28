@@ -32,5 +32,13 @@ anything else, and a period not given in writing by a lawyer or court.
 Grades are `confirmed`, `inferred` or `open`, nothing else. Older material may say measured,
 declared or unknown: map them in that order.
 
+Dates: a paper's `original` and `translation` keep its own writing (30.03.2033). In every other field write 2033-03-30:
+30.03.2033 reads like a phone number there, and the page then withholds the whole text, or, with the optional
+detection engine, may mask the date alone.
+
+A court's own number (CS-2033-044) goes in the `case` of a hearing as the court writes it, and stays as it is in a
+paper's `original` and `translation`. In every other field write case no. 44 of 2033: with seven figures or more it
+reads like a phone number there.
+
 IDs: `D` papers and files, `V` voice notes, `E` chronology lines, `ADR-` decisions. Append-only:
 an ID once given is never reused or renumbered.

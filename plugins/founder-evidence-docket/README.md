@@ -1,6 +1,6 @@
 # Affairs in Order
 
-Release: plugin 0.1.9
+Release: plugin 0.1.10
 
 For the person left to untangle someone's affairs from bits and pieces: voice notes, one-page
 screenshots, photos of papers, old chats. It builds one docket you can hand to a lawyer or a
@@ -93,25 +93,57 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
   `to_pdf.py` needs `playwright` and an installed browser, opens only the local file you give it and aborts every
   request that is not a `file:` address (line 48); `render_pages.py` needs `PyMuPDF` (`import fitz`, line 38).
 - **The docket page** has inline styles, no scripts, no fonts, no images fetched and no CDN or other link. Page
-  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 869).
+  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 916).
 - **Network:** no script fetches from or sends to any address. The processes the package can start are two: the
-  local detection engine below (`subprocess.run`, `build_docket.py` line 329), and, only if you run the optional
+  local detection engine below (`subprocess.run`, `build_docket.py` line 331), and, only if you run the optional
   `to_pdf.py`, the browser that `playwright` launches (`to_pdf.py` line 46), which is limited to local `file:` addresses (line 48).
-- **The detection engine (optional).** It masks the private details it detects in the page; it does not promise to catch every one (some phone-like text, for example, can stay visible), so read the page before you share it. `build_docket.py` looks for a
+- **The detection engine (optional).** It masks the private details it detects in the page, but for what the built-in screen below shows on purpose: a date, a number with its year that stands by itself, the 64-character fingerprint of a file, and, in the places the next two points name, a row of real dates or court numbers that the engine took for a phone number (30.03.2033 14:30, CS-2033-044). It does not promise to catch every one (some phone-like text, for example, can stay visible), so read the page before you share it. `build_docket.py` looks for a
   folder named by the environment setting `DOCKET_DISCLOSURE_ENGINE`, then for a `vendor/sensitive-data-detectors`
-  folder inside an already installed plugin under `~/.claude*/plugins/cache` (`_engine_dir`, line 199). This package
+  folder inside an already installed plugin under `~/.claude*/plugins/cache` (`_engine_dir`, line 201). This package
   does not download, install or contain it. It is used only when Node 20 or newer is on your path and the folder's
-  SHA-256 digest matches a known release (`_TRUSTED_ENGINES`, line 153). The code is copied into a private temporary
+  SHA-256 digest matches a known release (`_TRUSTED_ENGINES`, line 155). The code is copied into a private temporary
   folder, re-checked, run with `node detect_spans.mjs` for at most 10 seconds with only start-up settings of the
-  environment (`_node_env`, line 305), and the folder is deleted afterwards (`prime_engine`, line 313). The text
+  environment (`_node_env`, line 307), and the folder is deleted afterwards (`prime_engine`, line 315). The text
   goes to that local process on standard input (`detect_spans.mjs` imports only `node:path` and `node:url` and opens no connection). The engine's own code is not part of this package. When Node or the engine is absent,
   the digest does not match or anything goes wrong, the built-in screen is used instead.
+- **The built-in screen.** On the page it withholds a whole text that holds an email address or what reads as a phone
+  number: 7 digits or more with nothing between them but white space, dots, slashes, dashes and brackets. Not counted:
+  a number with its year (44/2033) and a date written 2033-03-30, 2033/03/30 or 30/03/2033, when no dash, slash or
+  further digit touches them; any day up to 31 and month up to 12 will do there, so 31/02/2033 prints too. A date in
+  another writing (30.03.2033, 30-03-2033, 2033.03.30, scan-2033-03-30.pdf) hides the text, but for one place: a
+  paper's own words, its original and its translation. There it does not when it has no spaces, a year from 1900 to
+  2099 and a day that is on the calendar, and when the row it stands in has no plus sign and no figures but such dates,
+  court numbers (next point) and clock times with a colon (30.03.2033 14:30), in figures of any script. Beside another
+  figure (1. 30.03.2033) it still does, and a sign that holds a figure, like a superscript or a fraction, is one. A row
+  ends at a letter, at an ordinary or an Arabic comma or semicolon, and at a colon, unless a figure or a plus sign
+  stands on both sides of the colon; any other sign, a comma of another script too, and a line break keep it going. So
+  in a paper's own words a phone number that is written exactly like a real date prints, and so does a birth date. When
+  the optional engine finds a birth date and calls it one, 04.06.1998 is masked, but 04/06/1998, 1998/06/04 and
+  1998-06-04 can still print, anywhere on the page, as before. Outside a paper's own words write 2033-03-30, in a note
+  of the hearing log too, whose own check takes 30.03.2033 and 30-03-2033 for phone numbers, as before. The court and
+  the event of a hearing go through the same screen as the rest, and so does its case, but for a court's own number.
+- **A court's own number.** CS-2033-044 holds seven figures, so it reads like a phone number too. It shows in two
+  places only: in a paper's own words, where it counts like a real date does, and in the case of a hearing, when the
+  row it stands in there has no plus sign and no figures but such numbers and perhaps clock times. It has to stand by
+  itself: one of 40 codes in capitals that courts in England and Wales, India and Oklahoma, the DIFC Courts in Dubai,
+  the UK Supreme Court and the Privy Council put in front of their numbers (`_COURTS`, `build_docket.py` line 988),
+  then a year from 1900 to 2099 and a number of up to six figures, in either order, joined by dashes or slashes
+  (CS-2033-044, CO/3941/2018). So a phone number that is written exactly like that prints there as well (WP-2033-0441).
+  What is written in any other way goes by the point above. TEL-2033-0441, HC-MA-512-2031, cs-2033-044 and UKSC
+  2031/0012 hold seven figures or more and stay withheld. UKSC 3941/2018 prints, as a number with its year, and so does
+  cs-44-2033, which holds six figures. When the optional engine calls a court's number, or a part of it (the
+  3941/2018 in CO/3941/2018), anything but a phone number, both places mask it, whatever else is in its row. In every
+  other field write it as case no. 44 of 2033.
 - **Claude and any model provider** process what you give them under their own terms.
 
 ## Install
 
 Add the marketplace `missinglinks-ai/missing-links-plugin`, then run
 `/plugin install founder-evidence-docket@missing-links`.
+
+## What changed in 0.1.10
+
+- 0.1.10: the first skill now says in its description that it covers how the dates on papers are read (day first or month first); the update skill names its sweep checklist at the top and points at the stale limit it shares with the first build. Wording only, no script changed.
 
 ## What changed in 0.1.9
 

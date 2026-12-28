@@ -17,7 +17,9 @@ import json
 import re
 import sys
 import unittest
+import warnings
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 ODI_FORM = re.compile(r"^(Minimi[sz]e|Increase|Maximi[sz]e|Reduce)\s+the\s+\w+", re.I)
@@ -30,42 +32,47 @@ def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, 
 
     def add(name, ok, detail):
         out.append((name, "PASS" if ok else "FAIL", detail))
+    card = filled("the card", card, dict)
+    hire, meas = (filled(f"the field {f!r}", card.get(f), dict) for f in ("hire", "measurement"))
+    outcomes, exc = ([(f"{one} {i}", filled(f"{one} {i}", x, dict)) for i, x in enumerate(filled(f"the field '{one}s'", card.get(one + "s"), list), 1)]
+                     for one in ("outcome", "exception"))  # each with its place, which names it in a message: an id is the card's own word
     missing = [f for f in CARD_FIELDS if not card.get(f)]
     add("card-fields", not missing, "all present" if not missing else "missing " + ", ".join(missing))
-    outcomes = card.get("outcomes") or []
-    bad = [o.get("id", "?") for o in outcomes if not ODI_FORM.match(o.get("statement", ""))]
+    bad = [place for place, o in outcomes if not ODI_FORM.match(filled(f"the statement of {place}", o.get("statement"), str))]
     add("card-outcome-form", outcomes and not bad,
         f"{len(outcomes)} outcome(s) in ODI form" if not bad else "not 'Minimize the ...' form: " + ", ".join(bad))
-    rated = [o.get("id", "?") for o in outcomes if o.get("rating") is not None
+    rated = [place for place, o in outcomes if o.get("rating") is not None
              and not (isinstance(o["rating"], dict) and o["rating"].get("source") == "customer")]
     add("card-ratings-are-customers", not rated,
         "no rating, or customer ratings only" if not rated else "inferred or unlabelled value stored as a rating: "
         + ", ".join(rated))
-    hire = card.get("hire") or {}
     add("card-hire-and-skip", bool(hire.get("hire_when")) and bool(hire.get("skip_when")),
         "hire_when and skip_when both named" if hire.get("hire_when") and hire.get("skip_when")
         else "name both when to hire and when to stay out (near misses)")
-    meas = card.get("measurement") or {}
     gaps = [m for m in MEASURES if not meas.get(m)]
     add("card-three-relationships", not gaps,
         "hiring, job and outcome each measured" if not gaps else "no measure for " + ", ".join(gaps))
-    exc = card.get("exceptions") or []
-    untied = [e.get("id", "?") for e in exc if not e.get("test") or not e.get("consequence")]
+    tests = [(f"the test of {place}", filled(f"the test of {place}", e.get("test"), str)) for place, e in exc]
+    untied = [place for (place, e), (_, test) in zip(exc, tests) if not test or not e.get("consequence")]
     add("card-exceptions-tied", exc and not untied,
         f"{len(exc)} exception(s), each with a consequence and a test" if exc and not untied
         else "each exception needs a consequence and a test: " + (", ".join(untied) or "none listed"))
     if package is not None and exc:
-        root = package.resolve()
-
         def found(test):
             path, _, name = test.partition("::")
-            f = (package / path).resolve()
-            if root not in f.parents or not f.is_file():
-                return False  # outside the package, or no such file
             try:
-                tree = ast.parse(f.read_text(encoding="utf-8"), str(f))
-            except (SyntaxError, ValueError):
-                return False  # Python cannot compile it, so the test could never run
+                root, f = package.resolve(), (package / path).resolve()
+                if root not in f.parents or not f.is_file():
+                    return False  # outside the package, or no such file
+                with warnings.catch_warnings():  # one of Python's own, on an escape such as \d, shows the file's name and the line
+                    warnings.simplefilter("ignore")
+                    source = f.read_bytes()
+                    compile(source, str(f), "exec", dont_inherit=True)  # stops also at what ast.parse lets pass, such as a return outside a function
+                    tree = ast.parse(source, str(f))
+            except (OSError, RuntimeError, SyntaxError, ValueError, MemoryError):
+                # no file can have that name, or Python cannot read or compile it, so the test could never run. Links in a ring are a RuntimeError
+                # up to Python 3.12; what is nested too deeply is one everywhere, or a MemoryError
+                return False
             fns = (ast.FunctionDef, ast.AsyncFunctionDef)
 
             mods, names, known = set(), set(), set()  # what the file binds, at module level and in order, to unittest and TestCase
@@ -177,30 +184,121 @@ def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, 
             if len(parts) == 2:  # a top-level function is never run by unittest, so path::name alone is not found
                 return any(c.name == parts[0] and parts[1] in tests_in(c) for c in cases)
             return False
-        lost = [e["test"] for e in exc if e.get("test") and not found(e["test"])]
+        try:
+            lost = [place for place, test in tests if test and not found(test)]
+        except RecursionError:  # Python compiles it, and one line of it holds some thousand parts, each inside the next
+            raise ValueError("a test file is nested too deeply to look through") from None
         add("card-exception-tests-exist", not lost,
             "every exception test is a test inside the package" if not lost else "not found: " + ", ".join(lost))
     elif exc:
         out.append(("card-exception-tests-exist", "UNRUN", "no --package given; the tests were not looked for"))
     return out
 
-def score(rows: list[dict], min_pairs: int = 2) -> list[dict]:
+RATING_FIELDS = ("outcome", "segment", "participant", "importance", "satisfaction")
+# the fields of a ratings file and of a job card
+FIELDS = {*RATING_FIELDS, "source", *CARD_FIELDS, *MEASURES, "id", "statement", "rating", "hire_when", "skip_when", "consequence", "test"}
+
+def called(name: str) -> str:
+    """A field in a message: by its name where it is one of those. Any other name is the file's own and can hold a person's details, as every value can."""
+    return f"the field {name!r}" if name in FIELDS else "a field"
+
+def kind(value) -> str:
+    """What stands in a field, for a message. The value itself is not shown."""
+    return ("true or false" if isinstance(value, bool) else "a list" if isinstance(value, list) else "a map" if isinstance(value, dict)
+            else "null" if value is None else "a number" if not isinstance(value, str) else "a text" if value.strip() else "a blank text")
+
+def filled(where: str, value, needed: type):
+    """A value that the check of a job card looks into. Null, 0, false and what is empty are nothing filled in; anything else of another kind is
+    refused by its place."""
+    if value and not isinstance(value, needed):
+        raise ValueError(f"{where} is {kind(value)}; it must be {'a text' if needed is str else kind(needed())}")
+    return value or needed()
+
+class NoValue(str):
+    """NaN, Infinity or -Infinity: Python alone reads them, and JSON does not have them."""
+
+def read_json(text: str, **more):
+    """JSON as it is meant: a word that it does not have is refused by the field it stands in, and so is a field that stands twice, of which
+    Python alone keeps the last without a word."""
+    def word_in(value):
+        return value if isinstance(value, NoValue) else next(filter(None, map(word_in, value)), None) if isinstance(value, list) else None
+    def fields(pairs):
+        found = {}
+        for name, value in pairs:
+            if name in found:
+                raise ValueError(f"{called(name)} stands twice")
+            if word_in(value):
+                raise ValueError(f"{called(name)} holds {word_in(value)}, which is no value in JSON")
+            found[name] = value
+        return found
+    try:
+        value = json.loads(text, parse_constant=NoValue, object_pairs_hook=fields, **more)
+        if word_in(value):
+            raise ValueError(f"{word_in(value)} is no value in JSON")
+        return value
+    except RecursionError:
+        raise ValueError("its lists and maps are nested too deeply to read") from None
+
+class Typed(Decimal):
+    """A number of either file, exact and shown as it was typed: to Python alone 4.0000000000000001 is 4, and -0 and 1e-500 are 0."""
+    def __new__(cls, typed: str):
+        try:
+            number, kept = super().__new__(cls, typed), True
+        except ArithmeticError:  # an exponent of about 19 digits or more: infinite or 0, as JSON.parse has it
+            number, kept = super().__new__(cls, float(typed)), False
+        number.typed, number.kept = typed, kept
+        return number
+
+    def __bool__(self) -> bool:  # by its digits, so also where the exponent is too long
+        return re.match("[^eE]*[1-9]", self.typed) is not None
+
+    def __repr__(self) -> str:
+        return self.typed
+    __str__ = __repr__
+
+WHOLE = re.compile(r"[^\S\x1c-\x1f]*[+-]?\d+(?:_\d+)*[^\S\x1c-\x1f]*")  # a text that int() takes; it stops at 4,300 digits, and Decimal does not
+
+def rating(where: str, field: str, value) -> int:
+    """A rating as a whole number from 1 to 5, also where it is typed as "05"; 4.5, true or "often" is refused by name,
+    never cut or guessed."""
+    number = value if not isinstance(value, str) else Decimal(value) if WHOLE.fullmatch(value) else None
+    if isinstance(number, bool) or number not in (1, 2, 3, 4, 5):
+        raise ValueError(f"{where}: {field} is not a whole number from 1 to 5 (it is {kind(value)})")
+    return int(number)
+
+def label(where: str, field: str, value):
+    """The name of an outcome, a segment or a participant as it was typed: the number 7 and the text "7" are two names.
+    Null, a blank text, a list, a map or true/false is refused by name, and so is a number that could not be told from another
+    one, and half of a character (\\ud800), which cannot be printed."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)) or not str(value).strip():
+        raise ValueError(f"{where}: {field} is {kind(value)}; it must be one name or number")
+    if not getattr(value, "kept", True):
+        raise ValueError(f"{where}: {field} is a number whose exponent is too long to tell it from another one; put it in quotes")
+    if isinstance(value, str) and re.search("[\ud800-\udfff]", value):
+        raise ValueError(f"{where}: {field} has half of a character in it")
+    return value
+
+def score(rows: list[dict], min_pairs: int = 2, places: list[str] | None = None) -> list[dict]:
+    """The score per outcome and segment. `places` says where each row stands (line 3), one for each, for the message about a bad one."""
     seen, cells = set(), defaultdict(list)
-    for i, r in enumerate(rows, 1):
+    for where, r in zip([f"row {i}" for i in range(1, len(rows) + 1)] if places is None else places, rows, strict=True):
+        if not isinstance(r, dict):
+            raise ValueError(f"{where}: not a JSON object (it is {kind(r)})")
         if "source" not in r:
-            raise ValueError(f"row {i}: no source marker; mark each row \"source\": \"customer\" or leave it out of the score")
+            raise ValueError(f"{where}: no source marker; mark each row \"source\": \"customer\" or leave it out of the score")
         if r["source"] != "customer":
-            raise ValueError(f"row {i}: source {r.get('source')!r} is not a customer rating")
-        key = (r["segment"], r["participant"], r["outcome"])
+            raise ValueError(f"{where}: its source is not \"customer\" (it is {kind(r['source'])}), so it is not a customer rating")
+        gone = [k for k in RATING_FIELDS if k not in r]
+        if gone:
+            raise ValueError(f"{where}: no {' and no '.join(gone)}; each row needs {', '.join(RATING_FIELDS)} and source")
+        key = segment, _, outcome = tuple(label(where, k, r[k]) for k in ("segment", "participant", "outcome"))
         if key in seen:
-            raise ValueError(f"row {i}: duplicate answer for one participant and outcome")
+            raise ValueError(f"{where}: duplicate answer for one participant and outcome")
         seen.add(key)
-        imp, sat = int(r["importance"]), int(r["satisfaction"])
-        if not (1 <= imp <= 5 and 1 <= sat <= 5):
-            raise ValueError(f"row {i}: ratings run 1 to 5")
-        cells[(r["outcome"], r["segment"])].append((imp, sat))
+        imp, sat = rating(where, "importance", r["importance"]), rating(where, "satisfaction", r["satisfaction"])
+        cells[(outcome, segment)].append((imp, sat))
     out = []
-    for (outcome, segment), pairs in sorted(cells.items()):
+    for (outcome, segment), pairs in sorted(cells.items(), key=lambda c: [str(x) for x in c[0]]):
         n = len(pairs)
         row = {"outcome": outcome, "segment": segment, "pairs": n}
         if n < min_pairs:
@@ -224,20 +322,31 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "check-card":
-            results = check_card(json.loads(args.card.read_text(encoding="utf-8")), args.package)
+            results = check_card(read_json(args.card.read_text(encoding="utf-8"), parse_float=Typed, parse_int=Typed), args.package)
             for name, state, detail in results:
                 print(f"{state:5} {name}: {detail}")
             return 1 if any(st == "FAIL" for _, st, _ in results) else 0
-        rows = [json.loads(line) for line in args.ratings.read_text(encoding="utf-8").splitlines() if line.strip()]
-        table = score(rows, args.min_pairs)
+        rows, places = [], []
+        for i, line in enumerate(re.split(rb"\r\n?|\n", args.ratings.read_bytes()), 1):
+            try:
+                text = line.decode("utf-8")
+                if text.strip(" \t"):  # any other line is read or named: JSON has no further kind of space inside a line
+                    rows.append(read_json(text, parse_float=Typed, parse_int=Typed))
+                    places.append(f"line {i}")
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"line {i} is not JSON ({exc})") from None
+            except ValueError as exc:
+                raise ValueError(f"line {i}: {exc}") from None
+        table = score(rows, args.min_pairs, places)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         print(f"input: {exc}", file=sys.stderr)
         return 2
-    for r in table:
+    for r in table:  # a name typed as text stands in quotes: 7 and '7' are two
         o = "-" if r["opportunity"] is None else r["opportunity"]
-        print(f"{r['outcome']:8} {r['segment']:12} pairs {r['pairs']:3}  I {r['importance']}  S {r['satisfaction']}"
+        print(f"{r['outcome']!r:8} {r['segment']!r:12} pairs {r['pairs']:3}  I {r['importance']}  S {r['satisfaction']}"
               f"  opportunity {o} {r['note']}")
     return 0
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # a character that the screen cannot show is printed as its escape
     sys.exit(main())

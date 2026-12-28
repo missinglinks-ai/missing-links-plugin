@@ -22,7 +22,9 @@ INJECTED = ("<system-reminder", "<command-", "<local-command", "Caveat:", "[Requ
             "<task" + "-notification", "This session is being continued", "Base directory for this skill")
 CUES = re.compile(r"^\s*(no\b|nope|not that|wrong|that'?s not|don'?t|do not|stop\b|instead\b|actually\b|i meant|"
                   r"you missed|you forgot|again\b|still\b|why did you|undo|revert)|\b(not what i|should have|"
-                  r"i said|please redo|try again|that is wrong|isn'?t right)\b", re.I)
+                  r"i said|please redo|try again|that is wrong|isn'?t right|"
+                  # a rule given in passing ("Good, never overwrite one"), which reads like praise
+                  r"never (?!mind\b)\w+|(?<!as )always \w+|from now on|next time|leave (?:\w+ ){0,3}out)\b", re.I)
 
 def text_of(content) -> str:
     if isinstance(content, str):
@@ -267,7 +269,7 @@ def write_private(out: Path, files: dict, force: bool = False):
                 except BaseException:
                     os.close(fd)
                     raise
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            with os.fdopen(fd, "w", encoding="utf-8", errors="backslashreplace") as fh:  # half of a cut emoji (\ud83d) as its escape
                 fh.write(text)
         for name in existing:  # a second name for the old report, kept until every new one is in place
             bak = f".{name}.{tag}.bak"
@@ -353,4 +355,5 @@ def main(argv=None) -> int:
     return 0
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # a character that the screen cannot show is printed as its escape
     sys.exit(main())

@@ -272,6 +272,31 @@ class ReadmeDisclosure(unittest.TestCase):
         self.assertEqual(undisclosed(ok, pkg), [])
 
 
+class ReadmeLineNumbers(unittest.TestCase):
+    """The README names the lines that start a program, limit it or read the engine. A change above them moves them."""
+    NAMED = (("build_docket.py", "_TRUSTED_ENGINES = ", "`_TRUSTED_ENGINES`, line {}"),
+             ("build_docket.py", "def _engine_dir(", "`_engine_dir`, line {}"),
+             ("build_docket.py", "def _node_env(", "`_node_env`, line {}"),
+             ("build_docket.py", "def prime_engine(", "`prime_engine`, line {}"),
+             ("build_docket.py", "= subprocess.run(", "`subprocess.run`, `build_docket.py` line {}"),
+             ("build_docket.py", 'src="data:', "`data:` text (`build_docket.py` line {}"),
+             ("build_docket.py", "_COURTS = {", "`_COURTS`, `build_docket.py` line {}"),
+             ("to_pdf.py", ".launch(", "launches (`to_pdf.py` line {}"),
+             ("to_pdf.py", 'startswith("file:")', "request that is not a `file:` address (line {}"),
+             ("render_pages.py", "import fitz", "`import fitz`, line {}"),
+             ("transcribe_voice.py", '"HF_HUB_OFFLINE"', "nothing is downloaded (lines {} and"),
+             ("transcribe_voice.py", "local_files_only=True)", "and {});"))
+
+    def test_every_line_the_readme_names_is_the_right_one(self):
+        readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+        for file, code, words in self.NAMED:
+            lines = (ROOT / "skills/matter-docket/scripts" / file).read_text(encoding="utf-8").splitlines()
+            at = [n for n, line in enumerate(lines, 1) if code in line]
+            with self.subTest(file=file, code=code):
+                self.assertEqual(len(at), 1)
+                self.assertTrue(words.format(at[0]) in readme, "the README should say " + words.format(at[0]))
+
+
 class FixturesDeclared(unittest.TestCase):
     def test_every_fixture_folder_is_declared_made_up(self):
         mark = ROOT / "tests" / "fixtures" / "MADE-UP.md"

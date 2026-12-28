@@ -16,7 +16,7 @@ Questions 1 to 9 belong to Small Business. Its `smb-onboard` skill asks them, in
 | 8 | Country and currency | "Which country is the business in, and what currency do you invoice in?" | only if no ledger or storefront connector supplied them | Country, Currency |
 | 9 | Financial year end | "When does your financial year end?" | only if the ledger did not supply it | Financial year end |
 | 10 | Recent-chats scan | "May I look through your recent chats for tasks you repeat? Quick (20 to 30 chats), standard (50 to 75) or deep (100 or more), or skip it." | only if chat-history tools are present | not stored |
-| 11 | Unused skills and connectors | "May I count which installed skills and connectors you have never used, from the session files Claude Code keeps on this computer? I read names only, never what you wrote." | only if local Claude Code session files are present and the Unused Skills Report loaded | not stored |
+| 11 | Unused skills and connectors | "May I count which installed skills and connectors you have never used, from the session files Claude Code keeps on this computer? I read names only, never what you wrote." | not until this plugin carries the Unused Skills Report; then only if it loaded and local Claude Code session files are present | not stored |
 | 12 | Building software | "Do you build software or keep a code project Claude works in?" | always | not stored |
 
 The depths in question 10 are the Skills Analyzer's own scan sizes (its Phase 1).

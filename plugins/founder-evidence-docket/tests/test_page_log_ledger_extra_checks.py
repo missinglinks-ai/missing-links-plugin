@@ -34,6 +34,11 @@ class ExtraLog(t.HearingLog):
                       "--owed", "reply by 2033-04-20 with 3 copies")
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_a_note_takes_a_date_as_the_skill_writes_it(self):
+        for day, code in (("2033-04-20", 0), ("20/04/2033", 0), ("20.04.2033", 3)):      # the last one reads as a phone number here
+            r = self.run_(*self.HB, "--basis", "message", "--grade", "inferred", "--source", "D001", "--owed", "reply by " + day)
+            self.assertEqual(r.returncode, code, day + r.stderr)
+
     def test_transcript_confirms_only_a_voice_note(self):
         d = self.data()
         d["documents"].append({"id": "D050", "transcript": "fictional spoken text", "basis": "record",

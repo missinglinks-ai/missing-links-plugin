@@ -93,7 +93,7 @@ def text_files(pkg: Path, skipped=None):
 def load_rules(path):
     if not path:
         return {}
-    rules = json.loads(Path(path).read_text(encoding="utf-8"))
+    rules = read_json(Path(path).read_text(encoding="utf-8"))
     if not isinstance(rules, dict):
         raise ValueError("rules must be a JSON object")
     for k, typ in (("allowed_top", list), ("repo_hygiene", list), ("size", dict), ("fixed_recipient", dict)):
@@ -134,16 +134,185 @@ def read_private(env_name):
             bad += 1
     return (None, f"{bad} line(s) in the list are not valid patterns") if bad else (pats, None)
 
-def frontmatter(text: str):
-    m = re.match(r"---\s*\n(.*?)\n---\s*\n", text, re.S)
-    if not m:
+YAML_ESCAPES = {"0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n", "v": "\v", "f": "\f", "r": "\r", "e": "\x1b", " ": " ",
+                '"': '"', "/": "/", "\\": "\\", "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029"}
+LINE_END = r"[ \t]*\n((?:[ \t]*\n)*)[ \t]*|[ \t]+"  # or blanks with no line end behind them, taken whole: a long run is read once, not from each of its places
+IN_DOUBLE_QUOTES = re.compile(r"\\\n((?:[ \t]*\n)*)[ \t]*|" + LINE_END + r"|\\(?:x([\da-fA-F]{2})|u([\da-fA-F]{4})|U([\da-fA-F]{8})|(.))", re.S | re.A)
+QUOTED = r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')"""
+SPACE = " \t"  # all that YAML takes for white space in a line: a no-break space is a character of the text
+# what a reader of YAML takes for nothing, for true or false, or for a number or a date where it stands without quotes. The readers differ, so this
+# is what at least one release of PyYAML 6, yaml 2 or js-yaml from 3.13 on takes so, and the single y and n that YAML 1.1 lists. Only the digits
+# 0 to 9 make a number (re.A): those of another script are text
+NOT_TEXT = re.compile("|".join((
+    r"~|null|Null|NULL|true|True|TRUE|false|False|FALSE|[-+]?\.(?:inf|Inf|INF|nan|NaN|NAN)",
+    r"<<|=|y|Y|yes|Yes|YES|n|N|no|No|NO|on|On|ON|off|Off|OFF",
+    r"[-+]?(?:0b[01_]+|0o[0-7_]*[0-7]|0x[\da-fA-F_]+|0[0-7_]*|[1-9][\d_]*(?::[0-5]?\d)*)",  # 1:30 is 90
+    r"[-+]?\d[\d_]*(?:\d|(?::[0-5]?\d)*\.[\d_]*|(?:\.[\d_]*)?[eE][-+]?\d+)",
+    r"[-+]?\.\d+(?:[eE][-+]?\d+)?|\.(?:\d[\d_]*|[\d_]+(?:\d|[eE][-+]?\d+))",
+    r"\d{4}-\d\d-\d\d|\d{4}-\d\d?-\d\d?(?:[Tt]|[ \t]+)\d\d?:\d\d:\d\d(?:\.\d*)?(?:[ \t]*(?:Z|[-+]\d\d?(?::\d\d)?))?")), re.A)
+
+def only_notes(lines) -> bool:
+    """True where each line is empty or a comment."""
+    return all(x.strip(SPACE)[:1] in ("", "#") for x in lines)
+
+def tab_in_front(lines) -> bool:
+    """True where a line begins with a tab, or with spaces and a tab: in front of a line YAML takes spaces alone."""
+    return any(x.lstrip(" ")[:1] == "\t" for x in lines)
+
+def folded(text: str) -> str:
+    """One line end inside a value reads as a space, and each blank line as a line end."""
+    return re.sub(LINE_END, lambda m: m[0] if m[1] is None else "\n" * m[1].count("\n") or " ", text)
+
+def one_character(m) -> str:
+    """What an escape or a line end between double quotes stands for. An escape that YAML does not know raises, and so does half of a
+    character (\\ud800 to \\udfff, alone or in a pair): YAML has no such thing, and encode() refuses it."""
+    if m[1] is not None:  # a backslash at the end of a line: the line end goes
+        return "\n" * m[1].count("\n")
+    if m[0][0] != "\\":
+        return folded(m[0])
+    code = m[3] or m[4] or m[5]
+    return chr(int(code, 16)).encode().decode() if code else YAML_ESCAPES[m[6]]
+
+def unquoted(v: str, beside_key: bool):
+    """A YAML value without its quotes and without a comment after it. None where it is not text as it stands."""
+    m = re.fullmatch(QUOTED + r"(?:[ \t\n]+(#.*))?", v, re.S)
+    if m and not only_notes((m[2] or "").split("\n")):
         return None
-    out = {}
-    for line in m.group(1).splitlines():
-        k, sep, v = line.partition(":")
-        if sep and not line.startswith((" ", "\t")):
-            out[k.strip()] = v.strip().strip("\"'")
-    return out
+    if m and v[0] == "'":
+        return folded(m[1][1:-1]).replace("''", "'")
+    if m:
+        try:
+            return IN_DOUBLE_QUOTES.sub(one_character, m[1][1:-1])
+        except (KeyError, ValueError, OverflowError):
+            return None
+    if re.match(r"[\"'*&!%@`|>\[\]{},]|[-?:]([ \t\n]|$)", v):
+        return None
+    text, *note = re.split(r"(?<![ \t\n])[ \t\n]+(?=#)", v, maxsplit=1)
+    if re.search(r":([ \t\n]|$)", text):  # to YAML a map or an error. Claude reads one line with ": " in it, beside its key, as text
+        line, *under = v.split("\n")
+        line = line.rstrip(SPACE)
+        return line if beside_key and ": " in line[:len(text) + 1] and only_notes(under) else None  # a ": " in a comment alone is no such line
+    text = folded(text)  # first: a date and a time on two lines are one value, and no text
+    return text if only_notes("".join(note).split("\n")) and not NOT_TEXT.fullmatch(text) else None
+
+def joined(lines, stays) -> tuple:
+    """(text, blank lines at its end). YAML reads one line end as a space and each blank line as a line end; where
+    stays(line before, line after) is true, the line end itself stays too."""
+    text, last, gap = "", "", 0
+    for line in lines:
+        if not line:
+            gap += 1
+            continue
+        text += ("\n" * gap if not last else "\n" * (gap + 1) if stays(last, line) else "\n" * gap or " ") + line
+        last, gap = line, 0
+    return text, gap
+
+def yaml_text(first: str, *more: str):
+    """The text of one key, to the character, from the rest of its line and the lines under it as they stand in the
+    file. None where it is not text as it stands."""
+    lines = [first, *more]
+    start = next((i for i, x in enumerate(lines) if not only_notes([x])), None)  # a comment may come first
+    if start is None:
+        return ""
+    above, under, value = lines[1:start + 1], lines[start + 1:], "\n".join(lines[start:])
+    head = re.fullmatch(r"([>|])([-+]?[1-9]?|[1-9][-+])([ \t]+#.*)?", lines[start].strip(SPACE))
+    if head:  # a block: only its indent goes, and a quote in it is part of the text
+        begins = next((i for i, x in enumerate(under) if x.strip(" ")), len(under))
+        indent = max([1, *(len(x) - len(x.lstrip(" ")) for x in under[:begins + 1])])
+        given = re.sub(r"\D", "", head[2])
+        width = int(given or indent)
+        end = next((i for i, x in enumerate(under) if x[:width].strip(" ")), len(under))  # a line further left ends it
+        if tab_in_front([*above, *under[end:], *([] if given else under[begins:begins + 1])]) or not only_notes(under[end:]):
+            return None  # where no number gives the indent, the first line of the text shows it
+        text, gap = joined([x[width:] for x in under[:end]], lambda a, b: head[1] == "|" or a[0] in SPACE or b[0] in SPACE)
+        return text + ("" if "-" in head[2] else "\n" * (bool(text) + gap * ("+" in head[2])))
+    quotes = re.match(QUOTED, value.lstrip(SPACE), re.S)  # a line that begins between them may begin with spaces and a tab
+    if tab_in_front([*above, *under[quotes[0].count("\n") if quotes else 0:]]):
+        return None
+    return unquoted(value.strip(SPACE + "\n"), start == 0)
+
+HEADER = re.compile(r"---[ \t]*((?:\n.*?)??)\n---[ \t]*(?:\n|\Z)", re.S)  # each line of it with the line end before it, so that it may hold none
+# a key in quotes, or as it stands: then it begins with none of YAML's own signs, nor with the --- or ... that begins or ends a document, and a comment ends it
+KEY = re.compile(r"(?!(?:---|\.{3})[ \t])(?:" + QUOTED + r"""|((?:[^ \t?:,#&*!|>%@`"'\[\]{}-]|[-?:](?=[^ \t]))(?:[^ \t]|[ \t]+[^ \t#])*?))[ \t]*:(?=[ \t]|$)""")
+# what may stand nowhere in a header, not even in a comment: the control characters but the tab, the three that older YAML takes for a
+# line end, and a byte that is not UTF-8, which surrogateescape reads as a surrogate. Written as an escape between double quotes ("\x01") it is text.
+# And a tab as the first thing in a line: there is a reader that refuses it wherever the line stands, between quotes too
+STRAY = re.compile(r"(?<=\n)\t|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffe\uffff]")
+
+PROPERTY = re.compile(r"(?<![^ \t])[&!][^ \t]*")  # an anchor or a tag, which may stand before a value or on a line of its own over it
+
+def begins(line: str) -> str:
+    """The first character of a value whose first line this is, a blank where it is indented. Nothing where the line holds only an anchor, a tag or a comment."""
+    rest = PROPERTY.sub("", line)
+    return "" if only_notes([rest]) else rest[0]
+
+def header_keys(text: str):
+    """Each top-level key of the header with its lines and the number of its own, in the order they stand, and the number of the first line that is neither a key that is
+    text nor part of the one above it. An indented line, a comment and a blank line are part of it, and an item of a list at the left edge where
+    the value of the key begins with one: a key with a text beside it, or with an indented list, has no place for it."""
+    m = HEADER.match(text)
+    if not m:
+        return None, None
+    found, lines, odd, value = [], [], None, ""
+    for n, line in enumerate(m.group(1).split("\n")[1:], 2):  # splitlines() would drop a blank last line, which a "|+" block keeps
+        opens = KEY.match(line)
+        if not opens or opens.end() > 1025:  # YAML looks for the colon of a key within 1,024 characters
+            key = None
+        else:  # None too where a plain key is no text to YAML: 1, true
+            key = unquoted(opens[1], False) if opens[1] else None if NOT_TEXT.fullmatch(opens[2]) else opens[2]
+        if key is not None:
+            lines = [line[opens.end():]]
+            found.append((key, lines, n))
+            value = begins(lines[0])
+            continue
+        lines.append(line)
+        if only_notes([line]) and (found or not tab_in_front([line])):
+            continue
+        value = value or begins(line)
+        if not (odd or found and (line[0] in SPACE or value == "-" and re.match(r"-( +[^ \t]| *$)", line))):
+            odd = n
+    return found, odd
+
+def frontmatter(text: str):
+    """The text of the two keys that Claude chooses a skill by, each read whole."""
+    found = header_keys(text)[0]
+    return None if found is None else {k: yaml_text(*v) for k, v, _ in found if k in ("name", "description")}
+
+# the fields of plugin.json and of the rules file that this script looks for
+FIELDS = {"name", "version", "description", "allowed_top", "repo_hygiene", "pattern", "size", "warn_lines", "warn_files", "fail_lines", "fixed_recipient", "email_allow"}
+
+def called(name: str) -> str:
+    """A field in a message: by its name where this script looks for it. Any other name is the file's own and can hold a person's details, as every value can."""
+    return f"the field {name!r}" if name in FIELDS else "a field"
+
+class NoValue(str):
+    """NaN, Infinity or -Infinity: Python alone reads them, and JSON and Claude do not."""
+
+def read_json(text: str):
+    """JSON as it is meant: a word that it does not have is refused by the field it stands in, and so is a field that stands twice, of which
+    Python alone keeps the last without a word."""
+    def word_in(value):
+        return value if isinstance(value, NoValue) else next(filter(None, map(word_in, value)), None) if isinstance(value, list) else None
+    def fields(pairs):
+        found = {}
+        for name, value in pairs:
+            if name in found:
+                raise ValueError(f"{called(name)} stands twice")
+            if word_in(value):
+                raise ValueError(f"{called(name)} holds {word_in(value)}, which is no value in JSON")
+            found[name] = value
+        return found
+    try:
+        value = json.loads(text, parse_constant=NoValue, object_pairs_hook=fields)
+        if word_in(value):
+            raise ValueError(f"{word_in(value)} is no value in JSON")
+        return value
+    except RecursionError:
+        raise ValueError("its lists and maps are nested too deeply to read") from None
+
+def reason(exc):
+    """What is wrong in a file, in this script's own words. Of any other error only the kind, because its text can quote the file."""
+    return exc if type(exc) is ValueError else exc.__class__.__name__
 
 def manifest_of(pkg: Path):
     """(data, None) or (None, why). A symlinked manifest, or folder on the way to it, is checked first and never opened."""
@@ -151,11 +320,11 @@ def manifest_of(pkg: Path):
     if linked(pkg, m):
         return None, "plugin.json, or a folder on the way to it, is a symlink; not read"
     try:
-        data = json.loads(m.read_text(encoding="utf-8"))
+        data = read_json(m.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None, ".claude-plugin/plugin.json is missing"
     except (OSError, ValueError) as exc:
-        return None, f"plugin.json does not parse: {exc.__class__.__name__}"
+        return None, f"plugin.json does not parse: {reason(exc)}"
     return (data, None) if isinstance(data, dict) else (None, "plugin.json is not a JSON object")
 
 def check_layout(pkg: Path, base_version, rules):
@@ -191,15 +360,33 @@ def check_layout(pkg: Path, base_version, rules):
         out.append(("layout-tests", "WARN", "no tests/test*.py"))
     bad = []
     for s in skills:
-        fm = None if linked(pkg, s) else frontmatter(s.read_text(encoding="utf-8", errors="replace"))
+        text = "" if linked(pkg, s) else s.read_text(encoding="utf-8", errors="surrogateescape")
+        fm, header = frontmatter(text), HEADER.match(text)
         name, desc = (fm or {}).get("name", ""), (fm or {}).get("description", "")
+        stray = STRAY.search(header[0]) if header else None
+        found, odd = header_keys(text)
+        seen = set()
+        twice = next((n for k, _, n in found or () if k in seen or seen.add(k)), None)
         if fm is None:
             bad.append(f"{s.parent.name}: no frontmatter")
+        elif stray:
+            code, line = ord(stray[0]), text.count("\n", 0, stray.start()) + 1
+            what = "a byte that is not UTF-8" if 0xD800 <= code < 0xE000 else f"the character U+{code:04X}"
+            what = "begins with a tab, where YAML takes spaces alone" if code == 9 else f"holds {what}, which YAML refuses or takes for a line end; take it out"
+            bad.append(f"{s.parent.name}: line {line} of the header {what}")
+        elif odd:
+            bad.append(f"{s.parent.name}: line {odd} of the header is neither a key that is text to YAML, as it stands or in quotes and with its colon within 1,024 characters, nor part of the key above it (a line indented with spaces, a comment, blank, or an item of the list that is its value)")
+        elif twice:
+            bad.append(f"{s.parent.name}: line {twice} of the header holds a key that stands above it already; some YAML readers refuse that, others keep only the last; leave one")
+        elif name is None:
+            bad.append(f"{s.parent.name}: name must be text to YAML, in quotes where it would read as a number or as true or false")
         elif name != s.parent.name or not SKILL_NAME.match(name) or len(name) > 64:
             bad.append(f"{s.parent.name}: name {name!r} must match its folder (lowercase, digits, hyphens, at most 64)")
-        elif not desc or len(desc) > 1024:
-            bad.append(f"{s.parent.name}: description must be 1 to 1024 characters, is {len(desc)}")
-    out.append(("skills-frontmatter", "FAIL" if bad else "PASS", "; ".join(bad) if bad else f"{len(skills)} skill(s) well formed"))
+        elif desc is None:
+            bad.append(f"{s.parent.name}: description must be text to YAML: no alias, anchor, tag, list, map, open quote, unknown escape or tab in front of a line, and in quotes where it begins with a sign such as @ or would read as true or false, a number or a date")
+        elif not desc.strip() or len(desc) > 1024:
+            bad.append(f"{s.parent.name}: description must be 1 to 1024 characters and not blank, is {len(desc)}")
+    out.append(("skills-frontmatter", "FAIL" if bad else "PASS", "; ".join(bad) if bad else f"{len(skills)} skill(s) with a well-formed name and description"))
     return out
 
 def check_junk(pkg: Path, label="junk-files"):
@@ -326,7 +513,7 @@ def main(argv=None):
     try:
         rules = load_rules(a.rules)
     except (OSError, ValueError, re.error, KeyError, TypeError) as exc:
-        print(f"input: rules unreadable: {exc.__class__.__name__}", file=sys.stderr)
+        print(f"input: rules unreadable: {reason(exc)}", file=sys.stderr)
         return 2
     private, why = read_private(a.private_list_env)
     results = check_layout(a.package, a.base_version, rules) + check_junk(a.package) + scan(a.package, private, rules, why)
@@ -344,4 +531,5 @@ def main(argv=None):
     return 1 if fails else 0
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # a character that the screen cannot show is printed as its escape
     sys.exit(main())

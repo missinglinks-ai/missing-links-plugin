@@ -51,7 +51,11 @@ What the skills ask Claude itself to do:
 - Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
 - Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
 
-Release: plugin 0.2.7
+Release: plugin 0.2.8
+
+## What changed in 0.2.8
+
+- 0.2.8: page numbers now run on from the first file to the second, as both offices want one series: the claims carry on from the description in the UK, and the abstract carries on from the claims in Singapore. The build estimates the first file's page count; if your word processor shows another, build again with `--first-file-pages <count>` and the second file starts at the right number. The checker's rule references now point at the right file, and the filing notes name the page-numbering rule.
 
 ## What changed in 0.2.7
 

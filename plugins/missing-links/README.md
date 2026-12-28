@@ -131,6 +131,10 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.5 (28 Dec 2026)
+
+- This version carries no change to Missing Links itself. It exists so that the updated Cash Runway and Patent Filing reach people who already installed them.
+
 ## What changed in 0.3.4 (28 Dec 2026)
 
 - Setup now opens with what Missing Links is for and one made-up sample board, so you see what a card looks like before you tap anything. Showing it keeps nothing, and it is left out if you already keep a Missing Links record.
@@ -267,4 +271,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.4, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.5, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

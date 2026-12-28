@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.7
+Release: plugin 0.1.8
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -88,6 +88,10 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.8
+
+- 0.1.8: a forecast that counts money not yet signed (a sale or payout) shows that money only as an upside: the line for it and the days an unsigned lever would buy. Every other date in the answer, the bad run after a cut included, is read from a run without it. A pot that is under its limit is now shown as "under by" with the amount in cents, where before it read "over by" with a negative figure.
 
 ## What changed in 0.1.7
 

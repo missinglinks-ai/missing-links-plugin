@@ -1,7 +1,7 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.3.4",
+ "version": "0.3.5",
  "made": "2026-12-28",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
@@ -699,6 +699,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell, and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. The reports folder is offered again at setup, shared only with Missing Links support, so it is no longer on this list.",
  "changes": [
+  "0.3.5: no change to what this plugin does: its skills, commands and connectors are those of 0.3.4; the marketplace's release carries the updated founder-cash-runway 0.1.8 and founder-patent-filing 0.2.8",
   "0.3.4: setup opens with what Missing Links is for and a made-up sample board, left out when you already keep a record, and shown in words when the sample tool is not connected; the onboarding says before anything is connected that the older QuickBooks connector stops working in January 2027",
   "0.3.3: the IndieStack helper, which never started, is taken out; the onboarding calls the installation incomplete only for a part this plugin carries, and says once in plain words that the Unused Skills Report is not here yet; fix-a-gap says in plain words when the usual part for a gap is not in the plugin and names what it uses instead; the directory edition names its terms, documentation, support page and keywords in its manifest, and its README says how to use it, what to try when something goes wrong and that a card is not professional advice",
   "0.3.2: no change to what this plugin does: its skills, commands and connectors are those of 0.3.1; one of its tests now compares the manifest with the version in this record instead of a fixed number; the marketplace's release carries fixes in founder-cash-runway 0.1.7 and founder-life-arc 0.1.8 and a corrected product link in those two and in founder-patent-filing 0.2.7",
@@ -729,11 +730,11 @@
   }
  },
  "files_sha256": {
-  ".claude-plugin/plugin.json": "a56b93fde06db4e251230fe5463787bb81e7a3ac43dd7b2df1d7c58f9090deb8",
+  ".claude-plugin/plugin.json": "c250c318c18dafacbfdb2d1e27cf34089ee677f114c5ea13bfe3f92ce110feda",
   ".mcp.json": "accf8da76cedbcde101688b7c01175d2a027d16487b29ac734bdf58da5cdcf4b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
   "NOTICES.md": "273505906e7a090607458356a6e6066317d8ec7b435f1b8b744d2e004c3a3945",
-  "README.md": "da9c7c89defebb7cdf18ed872d8fc5368bb065d1544f5cfb09a83f58dda9c349",
+  "README.md": "c81d81a48fa1cb662786f8c8c1512f0b1d5f51f165f5b7783c270520ddeba6fb",
   "commands/onboarding.md": "06bf9e11a1dff973da950585299bc327432a3d1fc81843f855f74a7c90f61388",
   "commands/setup.md": "c0782938fdefde55b456255217a4dd6600f3f71b07b5be320afa42ca4feac4b0",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",

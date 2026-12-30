@@ -48,6 +48,13 @@ class Ledger(unittest.TestCase):
         self.assertEqual(self.run_("2033-01-01,owed,1,,D2\n").returncode, 2)
         self.assertEqual(self.run_("2033-01-01,due,1,,D2\n", asof="soon").returncode, 2)
 
+    def test_without_a_docket_the_user_is_told_to_check_the_ids(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "l.csv"
+            p.write_text(HEAD + "2033-01-01,due,1,,D2\n", encoding="utf-8")
+            r = subprocess.run([sys.executable, SCRIPT, str(p), "--as-of", "2033-03-15"], capture_output=True, text=True)
+        self.assertIn("check each one exists in the docket yourself", r.stdout)
+
     def test_row_with_entries_but_no_date_is_refused_by_line(self):
         r = self.run_("2033-01-01,due,100,,D2\n,due,50,,D2\n")
         self.assertEqual(r.returncode, 3)

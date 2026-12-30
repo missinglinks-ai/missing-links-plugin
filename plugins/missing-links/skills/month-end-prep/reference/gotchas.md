@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 55, 61, 75, 77-78, 83, 86, 90); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 55, 61, 75, 77-78, 83, 86, 90-92); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Gotchas
 
 Common mistakes and edge cases in month-end close. Each entry has the pattern,
@@ -53,11 +53,13 @@ the owner knows what the clean result covers. Mapping in
 
 ## Gotcha: Treating a refund as a missing settlement
 
+**Why it matters:** A processor refund appears as a negative transaction in the
 settlement report. If you treat it as an unmatched outflow, you'll flag a
 legitimate refund as a problem.
 
 ### ✗ Bad
 
+> Flagged: processor outflow of –USD 89.00 on March 18 has no matching QB deposit.
 > Possible missing transaction.
 
 The –USD 89.00 is a refund to a customer. It should match a QB credit memo, not
@@ -71,18 +73,26 @@ deposits. Only flag an unmatched negative if no credit memo exists in QB.
 
 ---
 
+## Gotcha: Comparing the gross processor amount to the net QB deposit
 
+**Why it matters:** QuickBooks often records the net bank deposit (after processor
+fees), but the processor's transaction report shows the gross sale amount. Comparing
 gross to net will always show a discrepancy equal to the fee.
 
 ### ✗ Bad
 
+> Discrepancy: processor settlement USD 500.00, QB deposit USD 484.80 — delta USD 15.20.
 > Flagged as reconciliation error.
 
+The USD 15.20 is the processor's 3.04% fee. This is expected and correct.
 
 ### ✓ Good
 
-(`transaction_info.transaction_amount.value` minus
-`transaction_info.fee_amount.value`) when comparing to the QB bank deposit.
+Use the **net payout** from the processor's settlement report
+(where it has no such field, the gross amount minus everything that report takes
+out of the payout, its fees, refunds, chargebacks and amounts held back, plus
+everything it puts back in, such as a released reserve) when comparing to the
+QB bank deposit.
 If the delta is < USD 0.50 after fee adjustment, mark as RECONCILED.
 
 ---

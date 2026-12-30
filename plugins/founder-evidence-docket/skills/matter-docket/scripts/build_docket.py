@@ -56,7 +56,7 @@ that climbs out of it is refused (exit 3), so a record cannot point the citation
 Correspondence: the page is the copy you may share, so it never carries a question, an answer, a recipient,
 a channel, a sender or a draft. The asks table shows only that a question is out, when it was sent, its follow-up date
 and whether an answer arrived (with its date); the full record stays in the private docket. A hearing row shows
-only the ids of the papers it cites, and its owed-by text is withheld when it names a channel, number or email address.
+only the ids of the papers it cites, and its owed-by text is withheld when it names a known channel (email, Slack etc.), number or email address.
 
 Warning banners (the page still builds): a paper dated later than the day it was received or later than
 today (check for a misread date or a backdated paper); an ask you sent whose follow-up date passed with
@@ -124,7 +124,7 @@ NO_REPLY = re.compile(r"(?i)\b(?:no reply|not replied|went quiet|did not (?:repl
 E = html.escape
 # A channel or number named in free text (the shareable page never carries one).
 CHANNEL = re.compile(r"(?i)\b(?:whatsapp|telegram|signal|sms|e-?mail|messenger|wechat|viber|instagram|facebook|"
-                     r"imessage|text message|mobile|phone|number ending)\b")
+                     r"imessage|text message|mobile|phone|number ending|slack|discord|skype|linkedin|snapchat|threema|(?:microsoft|ms) teams)\b")
 HEARING_KINDS = ("order", "cause-list")
 
 
@@ -566,6 +566,35 @@ def iso_or_none(s):
         return None
 
 
+def waits_for_answer(d, n, today):
+    """Is ask n still without an answer? One that names gaps waits for each that is not closed, until that person has answered about it
+    since, on whichever row, or somebody said they do not have it, or until the day it was promised for. On the same day only its own or a later row counts."""
+    def key(name):
+        return re.sub(r"^the ", "", " ".join(str(name or "").split()).casefold())
+    cast = {}                                                     # a role or alias that one person carries stands for that person
+    for c in d.get("cast", []):
+        for name in [c.get("name"), c.get("role"), *(c.get("aliases") or [])] if c.get("name") else []:
+            cast.setdefault(key(name), set()).add(key(c["name"]))
+
+    def who(name):
+        same = cast.get(key(name), ())
+        return next(iter(same)) if len(same) == 1 else key(name)
+    asks = d["asks"]
+    ask, gaps = asks[n], set(asks[n].get("gaps") or [])
+    if ask.get("unasked") or ask.get("taken_back") or not gaps:
+        return not (ask.get("unasked") or ask.get("taken_back") or ask.get("answered_on"))
+    told, promised = {g.get("id") for g in d.get("gaps", []) if gap_closed(g, d)}, {}
+    for k, a in enumerate(asks):
+        for x in [] if a.get("taken_back") else [a] + list(a.get("later") or []):
+            if who(ask.get("to")) in (who(a.get("to")), who(x.get("not_with"))) and x.get("answered_on") and (str(x["answered_on"]), k) >= (str(ask.get("sent_on") or ""), n):
+                told |= set(x.get("about") or a.get("gaps") or [])
+            if x.get("left_by") and who(x.get("left_with") or a.get("to")) == who(ask.get("to")):
+                for g in x.get("about") or a.get("gaps") or []:           # the newest day named for it
+                    if str(x.get("answered_on")) >= promised.get(g, ("",))[0]:
+                        promised[g] = (str(x.get("answered_on")), str(x["left_by"]))
+    return not gaps <= told | {g for g, (_, by) in promised.items() if by >= today.isoformat()}
+
+
 def warning_notes(d, today):
     """Warnings that do not stop the build: a paper dated after it was received (or after today), an ask
     whose follow-up date passed with no answer, and one name spelling shared by two roles."""
@@ -577,10 +606,10 @@ def warning_notes(d, today):
                          f"({got.isoformat()}). Check for a misread date or a backdated paper before relying on it.")
         elif paper and paper > today:
             notes.append(f"{shown(x.get('id'))} is dated {paper.isoformat()}, after today. Check the date.")
-    for a in d.get("asks", []):
+    for n, a in enumerate(d.get("asks", [])):
         due = iso_or_none(a.get("follow_up_by"))
-        if due and due < today and not a.get("answered_on"):
-            notes.append(f"No answer yet to your ask of {shown(a.get('sent_on')) or 'an earlier date'}"
+        if due and due < today and waits_for_answer(d, n, today):
+            notes.append(f"No {'full ' if a.get('answered_on') else ''}answer yet to your ask of {shown(a.get('sent_on')) or 'an earlier date'}"
                          f"; you planned to follow up by {due.isoformat()}.")
     seen = {}
     for c in d.get("cast", []):
@@ -839,6 +868,13 @@ def lines_of(d, base=None):
     return out
 
 
+def gap_closed(g, d):
+    """Closed only when every item named in closed_by is in the register and was read; a hand-made or broken closing counts as open."""
+    by = g.get("closed_by") or []
+    by = {str(x) for x in (by if isinstance(by, list) else [by])}
+    return bool(by) and not by - {str(x.get("id")) for k in ("documents", "chats", "voice") for x in d.get(k, []) if x.get("read_on")}
+
+
 def rank_gaps(d, base=None):
     """Rank the gaps by effect: how many not-yet-confirmed lines each would move.
 
@@ -859,6 +895,8 @@ def rank_gaps(d, base=None):
                                          "priority": "now", "who": "you", "handover": "place the file in the evidence folder",
                                          "moves": []}, m["hit"]))
     for pos, g in enumerate(d.get("gaps", [])):
+        if gap_closed(g, d):
+            continue
         moves = set(g.get("moves") or [])
         hit = [ln["ref"] for ln in weak if (ln["id"] and ln["id"] in moves) or moves & set(ln["evidence"])]
         ranked.append((-len(hit), PRIORITY.get(str(g.get("priority", "")).lower(), 3), pos, g, hit))
@@ -1194,12 +1232,13 @@ def build(d, base, today, stale_days, images):
     else:
         H.append('<p class="meta">None recorded.</p>')
 
-    if d.get("asks"):
+    sent = [a for a in d.get("asks", []) if not a.get("unasked") and not a.get("taken_back")]
+    if sent:
         H.append("<h2>Asks you sent, and follow-up</h2>")
         H.append(table(["Ask", "Sent on", "Follow up by", "Answered on", "Answer"],
                        [["a question is out (text and recipient in the private docket)", esc(a.get("sent_on")),
                          esc(a.get("follow_up_by")), esc(a.get("answered_on") or "not yet"), answer_cell(a)]
-                        for a in d["asks"]]))
+                        for a in sent]))
     if d.get("law_claims"):
         H.append("<h2>Law claims (for your lawyer to check)</h2>")
         H.append('<p class="meta">Each claim needs its instrument, provision, a short quote, a source and the '
@@ -1292,6 +1331,12 @@ def build(d, base, today, stale_days, images):
                      (f'{g["effect"]} line(s): {esc(g["would_move"])}' if g["effect"] else "no line yet")
                      + (f'<br><span class="meta">{esc(g.get("changes"))}</span>' if g.get("changes") else ""),
                      esc(g.get("priority"))] for k, g in enumerate(rank_gaps(d, base), 1)]))
+    settled = [g for g in d.get("gaps", []) if gap_closed(g, d)]
+    if settled:
+        H.append("<h3>Settled since the first build</h3>")
+        H.append(table(["Was missing", "Settled on", "By"],
+                       [[esc(g.get("item")), esc(g.get("closed_on")),
+                         ("not needed any more: " if g.get("not_needed") else "") + esc(g.get("closed_by"))] for g in settled]))
     waiting = [x for x in d.get("drafts", []) if (x.get("status") or "unsent") in ("waiting", "unsent", "given")]
     if waiting:
         H.append(f'<p class="meta">{len(waiting)} draft(s) waiting, not sent; recipient, channel and text '

@@ -316,9 +316,13 @@ def write_private(out: Path, files: dict, force: bool = False):
                                  f"copies kept in {out} as: {kept}") from exc
             raise
         recheck()
-        for name in list(backups):
+        for name in list(backups):  # the new reports are all in place: an old copy that stays is no failed write
             recheck()
-            os.unlink(p(backups.pop(name)), **dk)
+            bak = backups.pop(name)
+            try:
+                os.unlink(p(bak), **dk)
+            except OSError:
+                print(f"warning: could not remove the earlier copy {out / bak}; remove it yourself", file=sys.stderr)
     finally:
         for tmp in (*temps.values(), *backups.values(), *([lock] if lock else [])):
             try:

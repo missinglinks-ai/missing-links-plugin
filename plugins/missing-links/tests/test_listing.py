@@ -1293,15 +1293,12 @@ class WorkedExamples(unittest.TestCase):
     # (a line of ours in one would break its pin in tests/bundled.json); a copy we change is labelled instead.
     UNLABELLED_UPSTREAM = {
         "plugins/missing-links/shared/reference/artifact-example.html",
-        "plugins/missing-links/skills/canva-creator/reference/examples/boutique-brief-campaign.md",
         "plugins/missing-links/skills/content-strategy/reference/examples/retail-boutique-example.md",
         "plugins/missing-links/skills/contract-review/reference/examples/flagged-summary-saas.md",
         "plugins/missing-links/skills/invoice-chase/reference/examples/firm-reminder.md",
         "plugins/missing-links/skills/invoice-chase/reference/examples/gentle-reminder.md",
         "plugins/missing-links/skills/month-end-prep/reference/examples/pl-narrative.md",
         "plugins/missing-links/skills/smb-onboard/reference/examples/happy-path.md",
-        "plugins/missing-links/skills/social-content-engine/reference/examples/okonkwo-campaign.md",
-        "plugins/missing-links/skills/tax-season-organizer/reference/examples/quarterly-estimate.md",
     }
 
     def test_every_shipped_example_is_labelled_fictional(self):

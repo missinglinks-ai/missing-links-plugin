@@ -15,7 +15,7 @@ h1.page{font:700 24px/1.2 var(--font-inter);letter-spacing:-0.01em;margin:0 0 va
 .tab:hover{color:var(--fg1);border-bottom-color:var(--primary)}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3);margin-bottom:var(--space-6)}
 @media (max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr)} .main{padding:var(--space-4)}}
-.kpi{padding:14px var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.kpi{min-width:0;padding:14px var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
 .kpi .k{font:500 12px/1.2 var(--font-inter);color:var(--fg2);margin-bottom:6px}
 .kpi .v{font:700 24px/1.1 var(--font-inter);color:var(--fg1);letter-spacing:-0.01em}
 .kpi .d{font:500 12px/1.3 var(--font-inter);margin-top:6px;color:var(--fg2)}
@@ -38,7 +38,7 @@ h1.page{font:700 24px/1.2 var(--font-inter);letter-spacing:-0.01em;margin:0 0 va
 .nl{fill:none;stroke:var(--primary);stroke-width:2.5} .nd{fill:var(--primary);stroke:var(--surface);stroke-width:2}
 .bl{fill:none;stroke:var(--chart-3);stroke-width:2;stroke-dasharray:5 4}
 .el{stroke:var(--fg3);stroke-width:1} .et{fill:var(--fg2);font:400 10.5px var(--font-inter)} .dl{fill:var(--fg1);font:600 12px var(--font-inter)}
-.hit{fill:transparent;cursor:crosshair}
+.hit{fill:transparent;cursor:crosshair} .band,.nl,.bl,.gl,.el,.today,.brn,.rev{pointer-events:none} /* a pointer goes through the curves to the names and the months under them */
 .k1{fill:var(--chart-1);background:var(--chart-1)} .k2{fill:var(--chart-2);background:var(--chart-2)} .k3{fill:var(--chart-3);background:var(--chart-3)}
 .k4{fill:var(--chart-4);background:var(--chart-4)} .k5{fill:var(--chart-5);background:var(--chart-5)}
 .lg{display:inline-flex;align-items:center;gap:6px;margin:0 var(--space-4) var(--space-2) 0;font:500 12px/1.4 var(--font-inter);color:var(--fg2)}
@@ -52,7 +52,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 ol.q li{margin-bottom:var(--space-2)}
 .foot{font:400 12px/1.5 var(--font-inter);color:var(--fg3);margin-top:var(--space-4)}
-.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--fg1);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;font:500 12px/1.4 var(--font-inter);display:none;max-width:320px}
+.tip{position:fixed;z-index:3;pointer-events:none;background:var(--surface);color:var(--fg1);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;font:500 12px/1.4 var(--font-inter);display:none;max-width:320px;max-height:75%;overflow:auto;overflow-wrap:anywhere}
+@media (hover:none){.tip{overscroll-behavior:contain}} /* a finger that has reached the end of a long tip does not move the page under it */
 details summary{cursor:pointer;font:500 13px/1.4 var(--font-inter);color:var(--primary)}
 .eras td:nth-child(1),.eras td:nth-child(2),.eras td:nth-child(3),.eras th{white-space:nowrap}
 .uni{fill:transparent;stroke:var(--chart-1);stroke-width:1.5;stroke-dasharray:3 2} .lg i.uni{background:transparent;border:1.5px dashed var(--chart-1)}
@@ -111,8 +112,22 @@ td.stale{color:var(--warning);font-weight:600}
 table.sharpen td{vertical-align:top;font-size:.88rem}
 table.sharpen td:nth-child(2){min-width:14rem}
 
-/* phone: the sharpen list as stacked cards, one field per line */
+/* every chart is drawn twice: once for a wide screen, once for a phone or a side panel, where the wide one's letters would be 4 to 8 pixels high.
+   The room the page has decides, not the window; a browser from before 2023 cannot ask for that, so there the window does. 796 is a window of 860 without the margins. */
+.main{container-type:inline-size;overflow-wrap:break-word} .narrow{display:none}
+@media screen{@container (max-width:796px){.wide{display:none} .narrow{display:block}}}
+@supports not (container-type:inline-size){@media screen and (max-width:860px){.wide{display:none} .narrow{display:block}}}
+@media screen{@container (max-width:608px){.panel-head{flex-direction:column;gap:2px}}} /* a window of 640 without the margins, as under "phone" below */
+.narrow .chart{max-width:420px;margin:0 auto} .narrow details{margin-bottom:var(--space-3)}
+.narrow .ax,.narrow .cap,.narrow .et,.narrow .lt,.narrow .dl{font-size:12px} .narrow .lane-l{font-size:12.5px}
+.en{fill:var(--surface);stroke:var(--fg3);stroke-width:1.2} .fl{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round} .narrow .et{fill:var(--fg1);font-weight:600}
+ul.keys{list-style:none;margin:var(--space-2) 0 var(--space-3);padding:0;display:grid;gap:4px var(--space-4);grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))} ul.keys li{font:400 13px/1.45 var(--font-inter);color:var(--fg2);overflow-wrap:anywhere}
+.panel-body ul.keys li{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:8px} ul.keys b{min-width:18px} .lg{overflow-wrap:anywhere} .lg b{overflow-wrap:normal} .lg i{flex:none}
+
+/* phone: a panel's hint goes under its title; tables sit closer together, so a five-column one shows its last column; the sharpen list as stacked cards, one field per line */
 @media (max-width:640px){
+ .panel-head{flex-direction:column;gap:2px}
+ th,td{padding-left:6px;padding-right:6px} td:first-child:nth-last-child(n+5){white-space:nowrap}
  table.sharpen thead{display:none}
  table.sharpen,table.sharpen tbody,table.sharpen tr,table.sharpen td{display:block;width:100%}
  table.sharpen tr{border:1px solid var(--border);border-radius:var(--radius,8px);margin:0 0 .6rem;padding:.4rem .6rem}

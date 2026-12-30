@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 124, 133-134); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 124, 133-135); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Zoho Books — Reconciliation Reference
 
 Sibling of [quickbooks-reconcile.md](quickbooks-reconcile.md) and
@@ -122,6 +122,7 @@ Above the attention threshold, read it first:
 
 The connector has no bank-transaction list, so a payout cannot be found as a
 ledger line. Step 3 for a Zoho Books ledger goes straight to the CSV match in
+`SKILL.md`: the processor's settlement
 report against the **bank statement** the owner uploads. Ask for the
 statement in the same breath as the P&L export.
 
@@ -130,7 +131,9 @@ Two things the connector does supply for this leg:
 - `list_customer_payments` for the month — payments recorded against
   invoices, with `payment_mode` and `reference_number`. A processor payout
   that was recorded as a customer payment shows here.
-  settlement to expect for it.
+- Invoices carry `payment_options.payment_gateways` — which gateways
+  the invoice was set up to accept. With one gateway, look for an online payment in
+  that processor's settlement; with several, in each one's.
 
 ---
 

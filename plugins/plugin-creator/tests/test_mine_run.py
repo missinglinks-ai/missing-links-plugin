@@ -308,6 +308,34 @@ class Mine(unittest.TestCase):
         mr.write_private(out, {"a.txt": "new"}, force=True)
         self.assertEqual(sorted(p.name for p in out.iterdir()), ["a.txt"])
 
+    def test_an_earlier_copy_that_cannot_be_removed_does_not_fail_the_write(self):
+        """Both new reports were in place, and the call still ended as a failed write."""
+        from unittest import mock
+        unlink = os.unlink
+
+        def stuck(path, *args, **kwargs):
+            if str(path).endswith(".bak"):
+                raise PermissionError("held open")
+            return unlink(path, *args, **kwargs)
+        with tempfile.TemporaryDirectory() as tmp, redirect_stderr(io.StringIO()) as err:
+            out = Path(tmp) / "o"
+            out.mkdir(mode=0o700)
+            for name in ("mine.json", "mine.md"):
+                (out / name).write_text("old", encoding="utf-8")
+            with mock.patch.object(os, "unlink", stuck):
+                mr.write_private(out, {"mine.json": "new", "mine.md": "new"}, force=True)
+            self.assertEqual([(out / n).read_text(encoding="utf-8") for n in ("mine.json", "mine.md")], ["new", "new"])
+            left = sorted(p.name for p in out.glob(".*.bak"))
+            self.assertEqual(len(left), 2)
+            self.assertTrue(all(name in err.getvalue() for name in left), err.getvalue())
+            self.assertFalse((out / mr._LOCK).exists())
+
+    def test_the_readme_says_what_a_stopped_run_can_leave(self):
+        """"Puts the earlier pair back if a write fails" promised more than the code can do."""
+        readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
+        self.assertNotIn("puts the earlier pair back if a write fails", readme)
+        self.assertIn("a run stopped part way can leave one new and one old report", readme)
+
     def test_a_restore_that_fails_is_reported_not_swallowed(self):
         import os
         from unittest import mock

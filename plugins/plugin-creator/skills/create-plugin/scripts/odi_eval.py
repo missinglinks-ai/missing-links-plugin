@@ -26,6 +26,7 @@ ODI_FORM = re.compile(r"^(Minimi[sz]e|Increase|Maximi[sz]e|Reduce)\s+the\s+\w+",
 CARD_FIELDS = ("plugin", "job", "situation", "outcomes", "hire", "exceptions", "measurement", "evaluator",
                "decision_rule")
 MEASURES = ("hiring", "job", "outcome")
+CASES = ("TestCase", "IsolatedAsyncioTestCase")  # the classes of unittest that a test class derives from
 
 def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, str]]:
     out = []
@@ -75,13 +76,13 @@ def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, 
                 return False
             fns = (ast.FunctionDef, ast.AsyncFunctionDef)
 
-            mods, names, known = set(), set(), set()  # what the file binds, at module level and in order, to unittest and TestCase
+            mods, names, known = set(), set(), set()  # what the file binds, at module level and in order, to unittest and its case classes
 
             def is_case(b):  # unittest discover runs only classes deriving from TestCase; one base at a time
                 if isinstance(b, ast.NamedExpr):  # (Alias := TestCase) is the value it carries
                     return is_case(b.value)
                 return ((isinstance(b, ast.Name) and (b.id in names or b.id in known))
-                        or (isinstance(b, ast.Attribute) and b.attr == "TestCase"
+                        or (isinstance(b, ast.Attribute) and b.attr in CASES
                             and isinstance(b.value, ast.Name) and b.value.id in mods))
 
             def unbind(*ids):  # a later top-level binding of a name ends what it meant before
@@ -120,8 +121,8 @@ def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, 
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     for a in node.names:
                         if a.name == "*" and node.module == "unittest" and node.level == 0:
-                            # its star binds only these; only TestCase already meaning TestCase stays (either branch keeps it)
-                            yield from (u for u in unittest.__all__ if not (u == "TestCase" and u in names))
+                            # its star binds only these; a case class already meaning one stays (either branch keeps it)
+                            yield from (u for u in unittest.__all__ if not (u in CASES and u in names))
                         else:
                             yield "*" if a.name == "*" else a.asname or a.name.split(".")[0]
                     return
@@ -150,9 +151,9 @@ def check_card(card: dict, package: Path | None = None) -> list[tuple[str, str, 
                 elif isinstance(n, ast.ImportFrom):
                     for a in n.names:
                         bound = a.asname or a.name
-                        if n.module == "unittest" and n.level == 0 and a.name in ("TestCase", "*"):
+                        if n.module == "unittest" and n.level == 0 and a.name in (*CASES, "*"):
                             unbind(*(unittest.__all__ if a.name == "*" else [bound]))  # its star binds only these
-                            names.add("TestCase" if a.name == "*" else bound)
+                            names.update(CASES if a.name == "*" else [bound])
                         else:
                             unbind(bound)
                 elif isinstance(n, ast.ClassDef):

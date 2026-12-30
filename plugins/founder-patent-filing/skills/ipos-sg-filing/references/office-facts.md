@@ -43,7 +43,7 @@ Source: https://www.ipos.gov.sg/about-ip/patents/how-to-register-overview/domest
 | Publication as soon as possible after 18 months. | confirmed |
 | Response to an invitation to amend: 2 months. Response to a written opinion: 5 months. | confirmed |
 | Request for the certificate of grant: within 2 months of the notice of eligibility. | confirmed |
-| PF8 due 16 months from the declared priority date, or from filing if no priority. | inferred (Patents Rules r.18; re-read) |
+| PF8 due 16 months from the declared priority date, or from filing if no priority. For a divisional application: that same day, or the day the divisional is filed (PF1), whichever is later. For an international application that enters Singapore: that same day, or 2 months after the national phase begins, whichever is later; no PF8 is needed when the international application already named the inventors. | confirmed (IPOS Patents Formalities Manual, 11.1.3 and 11.1.4, file of 5 Apr 2024, and Patents Rules r.18; both read 30 Dec 2026) |
 | Priority application number due within 16 months; a certified copy, if requested, within 2 months of the notice. | inferred (Patents Rules r.9B; re-read) |
 
 ## Document format (IPOS Digital Hub Practice Direction No. 1 of 2025, effective 23 June 2025)
@@ -68,7 +68,7 @@ Source: https://isomer-user-content.by.gov.sg/61/109d8dd7-ce3f-4c14-9eb1-14046c0
 | Paragraph numbers in the form [0001]. Claims numbered in Arabic numerals; "Claim N:" is acceptable. | confirmed |
 | Figures labelled "Fig. N" on their own line; table captions like [Table 1]; images JPG, JPEG or PNG. | confirmed |
 | Amendments need a marked-up copy and a clean copy. | confirmed |
-| Abstract normally at most 150 words. | inferred (Patents Formalities Manual; re-read) |
+| Abstract normally at most 150 words. | confirmed (Patents Formalities Manual 2.2.19, read 30 Dec 2026) |
 
 ## Sign-in and set-up (not confirmed at source)
 

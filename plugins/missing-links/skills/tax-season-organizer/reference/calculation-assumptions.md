@@ -1,16 +1,18 @@
-# Tax Calculation Assumptions — figures are for the 2025 tax year
+<!-- Changed by Missing Links: lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 1, 6-8, 10, 13, 36, 63, 65-73, 120, 122-127, 142); see NOTICES.md. -->
+# Tax Calculation Assumptions — figures are for the 2026 and 2027 tax years
 
 This file documents the math and assumptions used in quarterly estimated tax calculations.
 Always surface these assumptions in the output so the accountant can adjust.
 
-> **Every rate, bracket, wage base, and due date below is a 2025 figure.** The math
-> does not go stale; the numbers do. Before using any number from this file, check it
-> against the tax year the owner is actually asking about.
+> **Every bracket, wage base, and due date below is a 2026 or a 2027 figure.** The math
+> does not go stale; the numbers do. From January to April 2027, use 2026 for the year
+> just ended and 2027 for the coming payments. Before using any number from this file,
+> check it against the tax year the owner is actually asking about.
 >
-> **If the tax year in question is not 2025:** do not quietly reuse these figures and
+> **If the tax year in question is neither 2026 nor 2027:** do not quietly reuse these figures and
 > do not invent replacements. Say so in the output, in the owner's own words:
 >
-> > "The bracket, wage base, and due dates I used are 2025 figures and you're asking
+> > "The bracket, wage base, and due dates I have are 2026 and 2027 figures and you're asking
 > > about <year>. Those change every year. Either give me the current numbers, or
 > > treat everything below as a rough shape and let your accountant put the real
 > > figures in."
@@ -33,7 +35,9 @@ SE tax base     = net profit × 92.35%
                   (the 7.65% reduction accounts for the employer-equivalent deduction)
 SE tax          = SE tax base × 15.3%
                   (12.4% Social Security + 2.9% Medicare)
-                  Note: Social Security only applies up to the wage base (USD 176,100 for 2025)
+                  Note: Social Security only applies up to the wage base (USD 184,500 for 2026, USD 192,300 for 2027)
+                  Sources, read 30 Dec 2026: https://www.irs.gov/pub/irs-pdf/f1040es.pdf (2026),
+                  https://www.ssa.gov/oact/cola/cbb.html (2027)
 Deductible half = SE tax ÷ 2   ← reduces taxable income
 ```
 
@@ -60,17 +64,21 @@ Deductible half: USD 11,304 ÷ 2      = USD 5,652
 
 Default assumption: **sole proprietor** unless the user specifies otherwise. Always state this.
 
-### Federal income tax brackets (2025 tax year, single filer)
+### Federal income tax brackets (single filer, taxable income)
 
-| Taxable income | Rate |
-|---------------|------|
-| USD 0 – USD 11,925 | 10% |
-| USD 11,926 – USD 48,475 | 12% |
-| USD 48,476 – USD 103,350 | 22% |
-| USD 103,351 – USD 197,300 | 24% |
-| USD 197,301 – USD 250,525 | 32% |
-| USD 250,526 – USD 626,350 | 35% |
-| Over USD 626,350 | 37% |
+| Rate | 2026: over, up to | 2027: over, up to |
+|------|-------------------|-------------------|
+| 10% | USD 0 – 12,400 | USD 0 – 12,800 |
+| 12% | USD 12,400 – 50,400 | USD 12,800 – 52,025 |
+| 22% | USD 50,400 – 105,700 | USD 52,025 – 109,125 |
+| 24% | USD 105,700 – 201,775 | USD 109,125 – 208,325 |
+| 32% | USD 201,775 – 256,225 | USD 208,325 – 264,550 |
+| 35% | USD 256,225 – 640,600 | USD 264,550 – 661,375 |
+| 37% | over USD 640,600 | over USD 661,375 |
+
+Sources, read 30 Dec 2026: 2026 from Form 1040-ES (2026), https://www.irs.gov/pub/irs-pdf/f1040es.pdf;
+2027 from Rev. Proc. 2026-35, https://www.irs.gov/pub/irs-drop/rp-26-35.pdf. Other filing statuses
+are in the same two documents.
 
 **For a rough estimate**, apply a single effective rate. Use 22% as the default for most SMB
 owners unless the user gives you more info. Note this assumption explicitly.
@@ -117,14 +125,18 @@ it "owner estimate, not projected from YTD."
 
 ---
 
-## Quarterly due dates (2025 tax year)
+## Quarterly due dates
 
-| Quarter | Period covered | Payment due |
-|---------|---------------|-------------|
-| Q1 | Jan 1 – Mar 31 | April 15, 2025 |
-| Q2 | Apr 1 – May 31 | June 16, 2025 |
-| Q3 | Jun 1 – Aug 31 | September 15, 2025 |
-| Q4 | Sep 1 – Dec 31 | January 15, 2026 |
+| Quarter | Period covered | 2026 tax year | 2027 tax year |
+|---------|----------------|---------------|---------------|
+| Q1 | Jan 1 – Mar 31 | April 15, 2026 | April 15, 2027 |
+| Q2 | Apr 1 – May 31 | June 15, 2026 | June 15, 2027 |
+| Q3 | Jun 1 – Aug 31 | September 15, 2026 | September 15, 2027 |
+| Q4 | Sep 1 – Dec 31 | January 15, 2027 | January 18, 2028 |
+
+2026 dates: Form 1040-ES (2026). 2027 dates: worked from the IRS's standing rule (the 15th of April,
+June, September and January, moved past weekends and holidays; Publication 505); Form 1040-ES (2027)
+was not out on 30 Dec 2026, so check it.
 
 Dates shift by a day or two each year around weekends and holidays. Confirm the
 current year's dates rather than carrying these forward.
@@ -139,7 +151,7 @@ payment accrues interest and penalty from its own due date, not from the next on
 
 Handle it in three parts:
 
-1. **Name what was missed.** "Q2 was due June 16 and I don't see a payment against
+1. **Name what was missed.** "Q2 was due June 15 and I don't see a payment against
    it." Amount and date, not a vague warning.
 2. **Show the catch-up separately from the going-forward number.** One line for what
    is late, one line for the next scheduled payment. Two decisions, two figures.

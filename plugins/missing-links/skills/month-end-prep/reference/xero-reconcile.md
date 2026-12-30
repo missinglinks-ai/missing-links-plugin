@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 120, 128-129, 137); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 120, 128-129, 137); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Xero — Reconciliation Reference
 
 Sibling of [quickbooks-reconcile.md](quickbooks-reconcile.md). Same close
@@ -118,6 +118,7 @@ QuickBooks expense with no attachment.
 
 ## Processor settlements: the payout is already a ledger line
 
+Xero customers commonly receive Square and other processor payouts through a
 bank feed. The payout is therefore already in the ledger as a bank line, and
 the reconciliation question is whether that line has been matched, not
 whether a ledger line exists.
@@ -125,6 +126,8 @@ whether a ledger line exists.
 Step 3 for a Xero ledger:
 
 1. Among the unreconciled bank transactions, find lines whose payee or
+   reference names a processor (Square, Shopify Payments or another).
+2. List them per processor as the action items: *"Square: 4 payouts,
    AUD 3,180, unreconciled."*
 3. Match reconciled processor lines to the processor's settlement report
    net-to-net as usual, for fee verification. Keep the settlement CSV path
@@ -132,6 +135,7 @@ Step 3 for a Xero ledger:
 
 A processor payout with no bank line at all (feed not set up, or a manual
 bank) falls back to the CSV match in
+`SKILL.md`: the processor's settlement report against the bank statement.
 
 ---
 

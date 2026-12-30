@@ -1,16 +1,17 @@
+<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 4, 11-13, 26-27, 33, 49, 72, 74, 81, 109, 162, 169-170, 176-177, 185); see NOTICES.md. -->
 # Canva Connect API Reference
 
 Base URL: `https://api.canva.com/rest/v1`  
-Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:content:write`, `asset:read`, `asset:write`, `brandtemplate:content:read` (Enterprise only).
+Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:content:write`, `asset:read`, `asset:write`, `brandtemplate:content:read` (Pro, Teams or Enterprise).
 
 ---
 
 ## Table of contents
 
 1. [Tier requirements](#tier-requirements)
-2. [Brand templates (Enterprise)](#brand-templates-enterprise)
-3. [Autofill (Enterprise)](#autofill-enterprise)
-4. [Design copy (Pro/Teams)](#design-copy-proteams)
+2. [Brand templates (Pro, Teams, Enterprise)](#brand-templates-pro-teams-enterprise)
+3. [Autofill (Pro, Teams, Enterprise)](#autofill-pro-teams-enterprise)
+4. [Design copy (Free)](#design-copy-free)
 5. [Asset upload](#asset-upload)
 6. [Export](#export)
 7. [Error codes](#error-codes)
@@ -23,14 +24,14 @@ Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:co
 |---------|------|-----|-------|------------|
 | Create designs | ✓ | ✓ | ✓ | ✓ |
 | List own designs | ✓ | ✓ | ✓ | ✓ |
-| Brand templates (read) | — | — | — | ✓ |
-| Autofill brand templates | — | — | — | ✓ |
+| Brand templates (read) | — | ✓ | ✓ | ✓ |
+| Autofill brand templates | — | ✓ | ✓ | ✓ |
 | Asset upload (brand kit) | — | — | — | ✓ |
 | Asset upload (user) | — | ✓ | ✓ | ✓ |
 
 ---
 
-## Brand templates (Enterprise)
+## Brand templates (Pro, Teams, Enterprise)
 
 **List brand templates:**
 ```
@@ -46,7 +47,9 @@ Filter by `title` contains the asset type keyword (e.g., "square post", "story",
 
 ---
 
-## Autofill (Enterprise)
+## Autofill (Pro, Teams, Enterprise)
+
+Plans as Canva's API reference gave them on 30 Dec 2026 (https://www.canva.dev/docs/connect/api-reference/autofills/create-design-autofill-job/).
 
 Populates a brand template's variable fields and creates a new design:
 
@@ -69,16 +72,16 @@ includes `result.design.id` — use this for export.
 
 ---
 
-## Design copy (Pro/Teams)
+## Design copy (Free)
 
-There is no direct "copy template" endpoint for Pro/Teams users. Workflow:
+There is no direct "copy template" endpoint for Free users. Workflow:
 
 1. `GET /designs?ownership=any&query={template name}` — list designs by name
 2. Show top 3 to user; get confirmation
 3. `POST /designs` with `asset_type` to create a blank design of the right
    dimensions, then describe what the user needs to update manually in Canva.
 
-Pro/Teams asset generation is semi-manual: Claude creates the design shell and
+Free-plan asset generation is semi-manual: Claude creates the design shell and
 populates what the API allows; the user applies brand-specific edits in Canva
 and returns the design ID for export.
 
@@ -106,7 +109,7 @@ Body: <raw file bytes>
 **Step 3 — Poll until ready:**
 `GET /asset-uploads/{job_id}` → wait for `status == "success"` → capture `asset.id`.
 
-Maximum file size: 100 MB. Supported types: `image/jpeg`, `image/png`, `image/webp`.
+Image files must be smaller than 50 MB. Supported types: `image/jpeg`, `image/png`, `image/webp`.
 
 ---
 
@@ -159,22 +162,24 @@ direct REST):
 
 ## Rate limits & generation budgeting
 
-**Hard limit:** 100 requests per minute per token.
+**Limits are per operation**, per user per minute (Canva API reference, read 30 Dec 2026):
+create export job 20, create design 20, create upload job 30, create autofill job 60, list
+designs or brand templates 100, read an autofill or export job 120, read an upload job 180.
 
 **Cost per design:** ~5 API calls — 1 `POST /autofills` + 1 `POST /exports`
 + ~3 polling rounds (`GET /autofills/{job_id}`, `GET /exports/{job_id}`).
 Polling cadence should be 3-5 seconds; faster polling burns quota without
 speeding up completion.
 
-**Safe ceiling:** ~15-20 designs per minute leaves comfortable headroom
-under the 100 req/min cap.
+**Safe ceiling:** ~15 designs per minute leaves headroom under the 20
+exports a minute, the tightest limit on this path.
 
 **Recommended pacing (used by Stage 3):**
 
 ```
 3 candidates per row × 1 row at a time × 30s gap between rows
-= 6 designs (~30 API calls) per 30 seconds
-= 12 designs / minute, about half the ceiling
+= 3 designs (~15 API calls) per 30 seconds
+= 6 designs / minute, well under the ceiling
 ```
 
 **Pre-flight budget formula:**
@@ -182,7 +187,7 @@ under the 100 req/min cap.
 ```
 total_designs = (Canva-bound rows) × (candidates per row, default 3)
 total_api_calls ≈ total_designs × 5
-generation_time ≈ (total_designs / 12) minutes
+generation_time ≈ (total_designs / 6) minutes
 ```
 
 **Back-off pattern for `RATE_LIMIT_EXCEEDED`:**

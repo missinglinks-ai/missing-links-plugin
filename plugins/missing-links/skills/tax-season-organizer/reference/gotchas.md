@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 64, 66, 69); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 64, 66, 69), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 47, 66, 68-71, 82-83); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Good / Bad Patterns
 
 Common failure modes and how to avoid them.
@@ -45,7 +45,7 @@ Total:         USD 10,628 + USD 15,331 = USD 25,959
 Many QuickBooks users never set this flag. Silently missing contractors is worse
 than over-flagging.
 
-**GOOD:** Pull ALL vendors with ≥ USD 600 in payments, then note which ones are
+**GOOD:** Pull ALL vendors, whatever the total, then apply the limit for each kind of payment (USD 2,100 for most 2027 payments, USD 2,000 for 2026, USD 600 for most through 2025; Step 3 of SKILL.md). Note which are
 1099-eligible per QuickBooks and which are flagged by category heuristics.
 Let the accountant make the final call.
 
@@ -62,11 +62,13 @@ These could be different people or the same person's sole-prop vs. LLC.
 
 ---
 
+## 1099-K overlap
 
+**BAD:** Instruct the user to file 1099-NECs for all contractors paid by card or by a third-party payment network.
 
-**GOOD:** Flag the overlap and defer to the accountant.
-> platforms. Your accountant should confirm whether you also need to issue a
-> 1099-NEC — double-reporting is an issue some accountants handle differently."
+**GOOD:** Take card and business app payments out, and show them apart.
+> "Paid by card or as goods-and-services app payments: these are for the processor to report on
+> Form 1099-K, so they are not on your 1099-NEC or 1099-MISC. Personal transfers and ordinary bank transfers stay in."
 
 ---
 
@@ -77,8 +79,8 @@ has "Inc." in the name.
 
 **GOOD:** Flag it for the accountant with a note.
 > "Smith Consulting Inc. — USD 4,500. Corporations are generally exempt from 1099-NEC
-> requirements, but confirm with your accountant (S-corps and some professional corps
-> are exceptions)."
+> requirements, but confirm with your accountant (payments for legal services are
+> reported even to a corporation)."
 
 ---
 

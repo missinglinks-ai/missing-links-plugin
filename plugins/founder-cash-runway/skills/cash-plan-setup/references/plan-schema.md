@@ -115,7 +115,7 @@ line id and one or more of:
 
 - `scale` (with optional `from` date): multiply the amount from that date
 - `likelihood`: replace an inflow's likelihood
-- `shift_days`: move a date, a start or a window
+- `shift_days`: move a date, a start or a window later, or earlier with a negative number
 - `remove: true`
 - or `add: {"section": "recurring" | "obligations" | "inflows", ...a full line}`
 
@@ -126,7 +126,7 @@ line id and one or more of:
 - `cut`: `target` line, `scale` (0 removes it), `from` date
 - `inflow` or `sell`: `amount` (net of costs) arriving on `date`, with optional `likelihood`;
   a `sell` lists in `stops` the income lines the asset pays, which end on that date
-- a `cut` may carry its own `notice_days` (else the line's); `notice_days`, `lead_days` and `shift_days` are whole days, at most 3650 (ten years)
+- a `cut` may carry its own `notice_days` (else the line's); `notice_days` and `lead_days` are whole days from 0 to 3650 (ten years), `shift_days` from -3650 to 3650
 - an `inflow` or `sell` counts only with `signed: true` (the JSON boolean, a signed document behind it);
   without it the ranking shows 0 days bought and the effect if signed as `days_bought_if_signed`
 - a `sell` or `inflow` may carry `lead_days`, the days from deciding to the money landing (a sale, a

@@ -73,82 +73,45 @@ ILLIQUID_WORDS = ("home", "flat", "house", "property", "apartment", "land", "mor
 LIQUID_WORDS = ("cash", "bank", "current", "saving", "deposit", "broker", "fund", "isa", "stock", "share", "card", "credit", "wallet")
 SOURCE_KINDS = ("grant", "outside", "founder", "revenue")
 Q = Decimal("0.0001")
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 
 
 class BadInput(Exception):
     pass
 
 
-def traced_by_year(funding):
-    """Take each pass-through row's traced money off the founder loans. A grant can only sit inside loans booked in its
-    own year or later (a loan booked before the grant cannot hold its money); oldest eligible loan first.
-    Returns (amount taken per year, what is left of each loan row as [year, amount])."""
-    spare = [[f["year"], f["amount"]] for f in funding if f["kind"] == "founder"]
-    taken = {}
+def placed(money, room):
+    """The most pass-through money that can sit in the founder loans, when `money` ({year: amount}, by the grant's year) may
+    only go into loans of its own year or later and each year's loans take at most `room` ({year: amount}). Putting it in
+    as early as it fits is never worse: what is not used stays free for every later year."""
+    free = total = Decimal(0)
+    for y in sorted(set(money) | set(room)):
+        free += money.get(y, 0)
+        take = min(free, room.get(y, 0))
+        free -= take
+        total += take
+    return total
+
+
+def founder_loans(funding):
+    """Founder money in the books by year: what each year's loans can hold."""
+    loans = {}
+    for f in funding:
+        if f["kind"] == "founder":
+            loans[f["year"]] = loans.get(f["year"], Decimal(0)) + max(f["amount"], Decimal(0))
+    return loans
+
+
+def refuse_unheld_traces(funding):
+    """A grant can only sit inside loans booked in its own year or later; a trace no such loan can hold is bad input."""
+    loans, traced = founder_loans(funding), {}
     for g in sorted((f for f in funding if f["via_founder"]), key=lambda f: f["year"]):
-        left = g["traced"]
-        for c in sorted((c for c in spare if c[0] >= g["year"]), key=lambda c: c[0]):
-            take = min(left, c[1])
-            c[1] -= take
-            left -= take
-            taken[c[0]] = taken.get(c[0], Decimal(0)) + take
-        if left > 0:
-            raise BadInput(f"a funding row dated {g['when']} traces {g['traced']} into founder loans, but only {g['traced'] - left} "
+        traced[g["year"]] = traced.get(g["year"], Decimal(0)) + g["traced"]
+        short = sum(traced.values()) - placed(traced, loans)
+        if short > 0:
+            raise BadInput(f"a funding row dated {g['when']} traces {g['traced']} into founder loans, but only {g['traced'] - short} "
                            f"sits in loans booked in {g['year']} or later; a loan booked before the grant cannot hold its money "
                            f"(trace less, or record the loan row that took it)")
-    return taken, spare
-
-
-def max_untraced_overlap(funding, spare, years=None, demand=None):
-    """Max flow of untraced pass-through money into the loan rows left in `spare`; a grant's money goes only into loans of
-    its own year or later, each grant gives at most its untraced amount, each loan row absorbs at most what is left of it.
-    `years` limits the loans counted (None: all). With `demand` ({year: amount}) the sink takes at most that much from
-    each year's loans together, so the flow equals sum(demand) exactly when ONE allocation explains every year at once;
-    without it the flow is the most that can sit in the loans overall."""
-    grants = [f["amount"] - f["traced"] for f in funding if f["via_founder"]]
-    gyears = [f["year"] for f in funding if f["via_founder"]]
-    loans = [c for c in spare if years is None or c[0] in years]
-    n, m = len(grants), len(loans)
-    cap = {}
-    for i in range(n):
-        cap[("s", i)] = grants[i]
-        for j in range(m):
-            if loans[j][0] >= gyears[i]:
-                cap[(i, ("l", j))] = grants[i]
-    if demand is None:
-        for j in range(m):
-            cap[(("l", j), "t")] = loans[j][1]
-    else:
-        for j in range(m):
-            cap[(("l", j), ("y", loans[j][0]))] = loans[j][1]
-        for y, d in demand.items():
-            cap[(("y", y), "t")] = d
-    adj = {}
-    for (u, v) in list(cap):
-        adj.setdefault(u, []).append(v)
-        adj.setdefault(v, []).append(u)
-        cap.setdefault((v, u), Decimal(0))
-    flow = Decimal(0)
-    while True:
-        prev = {"s": None}
-        queue = ["s"]
-        for u in queue:
-            for v in adj.get(u, []):
-                if v not in prev and cap[(u, v)] > 0:
-                    prev[v] = u
-                    queue.append(v)
-        if "t" not in prev:
-            return flow
-        path, v = [], "t"
-        while prev[v] is not None:
-            path.append((prev[v], v))
-            v = prev[v]
-        push = min(cap[e] for e in path)
-        for (u, v) in path:
-            cap[(u, v)] -= push
-            cap[(v, u)] += push
-        flow += push
 
 
 def flag(r, key, n):
@@ -541,31 +504,45 @@ def build(meta, rows, fx_table, birth_override=None, generated_at=None, inputs_s
     fund_years = sorted({f["year"] for f in funding} | set(cash_in))
     funding_check = []
     # money traced into founder loans is in two rows (the grant or outside row and the loan row) but arrived once: it is
-    # counted in the grant row's year, so it comes off the founder loans of that year or later. Untraced pass-through money
-    # may also sit inside the loans: the bank total is accepted if ANY allocation of it (to loans of the grant's year or
-    # later) explains it, so the lowest total a year can show is its funding less the most that can sit in that year's loans.
-    traced_off, spare = traced_by_year(funding)
-    traced_abs = sum(traced_off.values(), Decimal(0))  # what eligible loans actually absorbed (equals traced_in: an unabsorbable trace is refused)
-    untraced_max = {y: max_untraced_overlap(funding, spare, {y}) for y in fund_years}
-    untraced_all = max_untraced_overlap(funding, spare)
-    got_y = {y: sum((f["amount"] for f in funding if f["year"] == y), Decimal(0)) - traced_off.get(y, Decimal(0)) for y in fund_years}
-    # the bank total of every checked year must be explained AT THE SAME TIME by one allocation of the untraced money:
-    # year y needs got - cash (less the tolerance) of it inside that year's loans; one flow over all years decides.
-    need = {y: max(got_y[y] - cash_in[y] - tol, Decimal(0)) for y in fund_years if y in cash_in}
+    # counted in the grant row's year, so it comes off the founder loans of that year or later. No row says which loan year
+    # holds it, and the untraced pass-through money may also sit inside the loans, so the bank totals decide: they are
+    # accepted if ANY one allocation explains every checked year at once.
+    refuse_unheld_traces(funding)
+    loans = founder_loans(funding)
+    gross, passed, traced = {}, {}, {}
+    for f in funding:
+        y = f["year"]
+        gross[y] = gross.get(y, Decimal(0)) + f["amount"]
+        if f["via_founder"]:
+            passed[y] = passed.get(y, Decimal(0)) + f["amount"]
+            traced[y] = traced.get(y, Decimal(0)) + f["traced"]
+    # each year on its own: the most it can show (only the traced money that no other year can hold comes off) and the
+    # least (as much pass-through money as its loans can take comes off)
+    most = {y: gross.get(y, Decimal(0)) - (traced_in - placed(traced, {**loans, y: Decimal(0)})) for y in fund_years}
+    least = {y: gross.get(y, Decimal(0)) - placed(passed, {y: loans.get(y, Decimal(0))}) for y in fund_years}
+    fits = [y for y in fund_years if y in cash_in and least[y] - tol <= cash_in[y] <= most[y] + tol]
+    # then together, over the years that can be explained on their own (the others are named already):
+    # `need` is what each year's loans must at least hold, `room` the most they may hold
+    need = {y: gross.get(y, Decimal(0)) - cash_in[y] - tol for y in fits}
     need = {y: d for y, d in need.items() if d > 0}
-    alone = {y: max_untraced_overlap(funding, spare, demand={y: d}) >= d for y, d in need.items()}
-    joint_ok = max_untraced_overlap(funding, spare, demand=need) >= sum(need.values(), Decimal(0)) if need else True
+    room = dict(loans)
+    for y in fits:
+        room[y] = min(loans.get(y, Decimal(0)), gross.get(y, Decimal(0)) - cash_in[y] + tol)
+    met, held = placed(passed, need), placed(traced, room)
+    shared = set()
+    for y, d in need.items():  # a year is in the clash when its shortfall cannot be added whole on top of the others'
+        if met - placed(passed, {k: v for k, v in need.items() if k != y}) < d:
+            shared.add(y)
+    if held < traced_in:  # the traced money has nowhere to sit: the years whose bank total keeps it out
+        shared.update(y for y in fits if placed(traced, {**room, y: loans.get(y, Decimal(0))}) > held)
     for y in fund_years:
-        got = got_y[y]
-        low = got - untraced_max[y]
+        got, low = most[y], least[y]
         if y not in cash_in:
             funding_check.append({"year": y, "result": "open", "detail": "no bank total for this year; funding is unchecked"})
-            continue
-        shared = y in need and alone[y] and not joint_ok
-        if cash_in[y] > got + tol or cash_in[y] < low - tol or shared:
-            rng = "" if low == got else f" (at most that, and at least {low.quantize(Decimal('0.01'))} if the untraced pass-through money is also inside the loans)"
-            if shared:
-                rng += "; the untraced pass-through money cannot explain every year's shortfall at once, one amount cannot sit in two years' loans"
+        elif y not in fits or y in shared:
+            rng = "" if low == got else f" (at most that, and at least {low.quantize(Decimal('0.01'))} if the pass-through money is inside the loans)"
+            if y in shared:
+                rng += "; the pass-through money cannot explain these years' bank totals at once, one amount cannot sit in two years' loans"
             findings.append({"check": "FUNDING_NOT_EQUAL_CASH_IN", "year": y,
                              "detail": f"funding by source adds to {got.quantize(Decimal('0.01'))}{rng} but the bank received "
                                        f"{cash_in[y].quantize(Decimal('0.01'))} {cur}; a source is missing, counted twice, or put in the wrong year"})
@@ -777,10 +754,10 @@ def build(meta, rows, fx_table, birth_override=None, generated_at=None, inputs_s
         for f in funding:
             tot[f["kind"]] = tot.get(f["kind"], Decimal(0)) + f["amount"]
         out["funding_totals"] = {k: num(v, scale) for k, v in sorted(tot.items(), key=lambda kv: SOURCE_KINDS.index(kv[0]))}
-        out["funding_distinct_receipts"] = num(sum(tot.values(), Decimal(0)) - traced_abs, scale)  # money traced into the loans is counted once
-        low_total = sum(tot.values(), Decimal(0)) - traced_abs - untraced_all
-        if low_total != sum(tot.values(), Decimal(0)) - traced_abs:
-            out["funding_distinct_receipts_low"] = num(low_total, scale)  # if the untraced pass-through money is inside the loans too
+        out["funding_distinct_receipts"] = num(sum(tot.values(), Decimal(0)) - traced_in, scale)  # money traced into the loans is counted once
+        inside = placed(passed, loans)  # all that can sit in the loans, the traced money among it
+        if inside != traced_in:
+            out["funding_distinct_receipts_low"] = num(sum(tot.values(), Decimal(0)) - inside, scale)  # if the untraced pass-through money is inside the loans too
         thru = sum((f["amount"] for f in funding if f["via_founder"]), Decimal(0))
         traced = sum((f["traced"] for f in funding if f["via_founder"]), Decimal(0))
         if any(f["via_founder"] for f in funding):

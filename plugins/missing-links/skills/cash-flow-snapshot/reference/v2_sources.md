@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 80); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 80), and the line on MYOB is edited to take no opening balance from a processor and to keep its heading off an output without a net (lines 23), and lines on how far back MYOB reports are edited (upstream lines 15); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # More sources
 
 Additional data legs into the same forecast model. The logic is unchanged — these widen what it can see.
@@ -13,7 +13,7 @@ Ledgers are peers (`../../../shared/connector-neutrality.md`). Whichever is conn
 
 | Source | What it supplies |
 |---|---|
-| MYOB | **AR and AP legs only** — read-only, no bank or cash balances, and reporting reaches back three financial years |
+| MYOB | **AR and AP legs only** — read-only, no bank or cash balances, and reporting reaches back about three financial years |
 | NetSuite | AR, AP, fixed costs, and the cash balance, via reports and SuiteQL |
 | QuickBooks | AR aging, AP in two calls: the balance sheet's A/P line for the total, and `qbo_accounting_get_ap_aging_detail` with `due_before` set to the forecast horizon for the timing of what leaves (rows bucketed by due date, credits kept apart); the AP aging summary nets vendor credits and goes negative, so it is never the source, and an unconstrained detail call overflows (Trap 1). Plus recurring costs and the balance sheet |
 | Xero | Aged receivables, bills, bank account balances, and the organisation record (currency, financial year) |
@@ -21,7 +21,7 @@ Ledgers are peers (`../../../shared/connector-neutrality.md`). Whichever is conn
 
 **Two ledgers connected: read both, total from one.** Ask which is the source of record, say which in the output, and take every total (opening balance, AR, AP) from that one. Read the other only for detail it uniquely holds. Never sum the same figure across two ledgers.
 
-**MYOB is the one ledger that cannot give you the opening balance.** Pull AR aging, payables, sales totals, and standard payment terms from it, then ask the owner for the bank balance or take it from a processor. Heading the forecast "no opening balance — net change only" is the honest outcome when nobody can supply one.
+**MYOB is the one ledger that cannot give you the opening balance.** Pull AR aging, payables, sales totals, and standard payment terms from it, then ask the owner for the bank balance, or take it from Ramp where the owner banks there (below). What a processor still holds is no bank balance but an inflow, on the day of its payout (Step 2 of `SKILL.md`). Heading the forecast "no opening balance — net change only" is the honest outcome when nobody can supply one, but not over a forecast that gives no net (Step 6 of `SKILL.md`).
 
 From the ledger: AR aging with due dates, AP with due dates, recurring fixed costs, and the cash balance.
 
@@ -78,6 +78,7 @@ List anything unavailable too:
 ```
 Built from: QuickBooks (AR, AP, fixed costs), Shopify (payout timing), Ramp
 (uncoded card spend).
+Not available this run: Square — auth expired. Any Square revenue is missing
 from these inflows.
 ```
 

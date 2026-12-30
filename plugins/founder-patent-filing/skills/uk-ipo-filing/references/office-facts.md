@@ -64,7 +64,7 @@ Source: https://www.gov.uk/government/publications/one-ipo-patents-service-detai
 |------|-------|
 | A link request can be refused when the address for service is outside the allowed area. | inferred |
 | Patents Form 51 ("Change representation", listed on the forms page) is the form used to correct the representation and address for service; it was sent by email to the office's forms address. | inferred |
-| After the correction, a linking code came by post, valid for 21 days. | inferred |
+| In one filing we saw, after the correction a linking code came by post, said to be valid for 21 days. | inferred (one filing; not stated on the office pages we read) |
 | A PO box or virtual office is accepted as the address for service if post sent there is read. | inferred (re-read the address-for-service guidance) |
 | The online change of representation needs a linked account; an unlinked application is corrected by Form 51 sent by email. | inferred |
 | A Form 51 sent by email took about 10 working days to take effect. | inferred |

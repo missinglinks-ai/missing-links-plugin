@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 44); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 44), and with two of them connected each shows its own sales trend and the total shows none (lines 43-44); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Output Template
 
 This is the exact structure every pulse must follow. Do not reorder sections. Omit a section only if its connector returned no data — never leave an empty header.
@@ -41,7 +41,8 @@ Variables in `{{double braces}}` are placeholders — replace with computed valu
 
 ## 📈 Revenue & Sales — {{🟢|🟡|🔴}}
 
-- **7-day settlements**: {{CCY}} {{SETTLEMENTS}} ({{▲|▼|▬}} {{PCT}}% vs. prior 7 days)
+- **7-day settlements**: {{CCY}} {{SETTLEMENTS}} ({{▲|▼|▬}} {{PCT}}% vs. prior 7 days) {{omit the trend here if two or more processors are connected}}
+- **{{processor}}**: {{CCY}} {{PROCESSOR_TOTAL}} ({{▲|▼|▬}} {{PCT}}% vs. prior 7 days) {{one entry for each connected processor, Square included; omit if none}}
 
 **Unusual transactions**
 - {{amount}} — {{counterparty}} — {{status: failed/pending/large}}

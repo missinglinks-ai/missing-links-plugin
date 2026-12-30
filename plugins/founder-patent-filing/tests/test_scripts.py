@@ -372,6 +372,18 @@ class PackConfidence(unittest.TestCase):
         conf, ranked = pack_confidence.assess([paper, other], day, None, ["filed:uk"])
         self.assertEqual([g["id"] for g in ranked], ["uk-filing-receipt"])
 
+    def test_help_text_promises_no_rise_from_one_ask(self):
+        # Two open required items: settling the first leaves the level at low, so the help text
+        # must not say that the first ask would raise it.
+        import datetime
+        day = datetime.date(2027, 1, 1)
+        paper = {"id": "A", "kind": "pack", "grade": "confirmed", "basis": "document", "checked": "2027-01-01"}
+        items = [paper, {"id": "B", "kind": "pack", "grade": "open"}, {"id": "C", "kind": "pack", "grade": "open"}]
+        self.assertEqual(pack_confidence.assess(items, day)[0]["level"], "low")
+        items[1] = dict(paper, id="B")
+        self.assertEqual(pack_confidence.assess(items, day)[0]["level"], "low")
+        self.assertNotIn("would raise it", " ".join(pack_confidence.__doc__.split()))
+
     def test_level_and_asks_agree(self):
         # Invariant over several fixtures: below the top level the list is non-empty and its first ask
         # is never a sign-in check; an empty list means the top level.
@@ -438,7 +450,7 @@ class PackConfidence(unittest.TestCase):
 
     def test_shipped_register_template_parses(self):
         tmpl = ROOT / "skills" / "patent-filing" / "assets" / "register.json"
-        code, res = run(pack_confidence, [str(tmpl), "--as-of", "2026-12-20"])
+        code, res = run(pack_confidence, [str(tmpl), "--as-of", "2026-12-30"])
         self.assertEqual(code, 0)
         self.assertEqual(res["confidence"]["level"], "low")
 

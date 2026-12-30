@@ -1,6 +1,6 @@
 # Affairs in Order
 
-Release: plugin 0.1.10
+Release: plugin 0.2.1
 
 For the person left to untangle someone's affairs from bits and pieces: voice notes, one-page
 screenshots, photos of papers, old chats. It builds one docket you can hand to a lawyer or a
@@ -13,15 +13,21 @@ What you get:
 - the decisions and why, checked by a skeptic whose fixes are applied;
 - how sure the whole docket is (high, medium or low, by a stated rule), and a ranked list of the
   papers that would make it surer, asking you first for what you already hold;
+- for a family in several countries: who holds which paper, whose identity paper ends soon or shows an
+  old address or another name, the questions to ask the lawyer about signing from abroad, and a page relatives can read;
 - unsent draft requests to each helper for the rest;
 - a hearing log, a table of dates to check with your lawyer, and "last swept" and "next check by"
   on every dated version.
+- after the first build it keeps running: bring each answer from the lawyer, a relative or an office, and it goes to the
+  gap it was asked for; the gap closes or a smaller one is left, and you get the next short message for each person. They
+  answer where they already write to you and install nothing.
 
-Two skills: **matter-docket** (the first build) and **docket-update** (keeping it current).
+Two skills: **matter-docket** (the first build) and **docket-update** (keeping it running).
 
 ## Five minutes to a first answer
 
-1. In Claude, open Customize, then Plugins. Choose Add and Upload plugin, then select the ZIP.
+1. In Claude on the web or in the desktop app, open Customize, then Plugins. Add the marketplace
+   `missinglinks-ai/missing-links-plugin` and choose Affairs in Order.
    Start a fresh conversation after enabling it.
 2. Paste a few messages or upload two or three photos of papers. Leave out anything you may not
    share with Claude.
@@ -40,7 +46,7 @@ code execution, scripts fingerprint your files (IDs never renumber), read WhatsA
 and print a self-contained dated page that makes no network request. Print it to PDF with your
 browser. Optional helpers transcribe voice notes on your own computer, render PDF pages and print
 to PDF; each needs software you may not have, never installs anything and is never required: you
-can paste a transcript instead. The core scripts (the page builder, the evidence inventory, the chat reader, the hearing and ask log,
+can paste a transcript instead. The core scripts (the page builder, the evidence inventory, the chat reader, the people and papers table, the hearing and ask log, the page that shows where each gap stands,
 the payment ledger) use only the Python standard library, read and write files in your folder, fetch
 nothing, send nothing and schedule nothing. The optional helpers run only when you ask and need packages
 you install yourself: `transcribe_voice.py` needs faster-whisper and a speech model already on your
@@ -81,11 +87,12 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
 - **Needs no connector.** Nothing in the package calls a connector. During an update, Claude looks at a mail
   or drive connection only if you have already connected one yourself (`skills/docket-update/SKILL.md`, "in the
   working folder and any connected mail or drive first"); without one, it asks you for the papers.
-- **Local scripts, all in `skills/*/scripts/`.** Six are plain Python that uses only the standard library:
-  `build_docket.py`, `make_docket.py`, `inventory_dedupe.py`, `parse_chat_export.py`, `hearing_log.py` and
-  `payment_ledger.py`. They read the files in the folder you name (chat exports,
+- **Local scripts, all in `skills/*/scripts/`.** Eight commands are plain Python that uses only the standard library:
+  `build_docket.py`, `make_docket.py`, `inventory_dedupe.py`, `parse_chat_export.py`, `people_papers.py`, `hearing_log.py`,
+  `where_it_stands.py` and `payment_ledger.py` (`safe_files.py` is a helper of two of them). They read the files in the folder you name (chat exports,
   papers, the docket record, your CSV files) and write to your working folder: the docket page, `build-summary.json`,
-  the evidence register, the chat tables, the hearing and ask log, the ledger totals. None of them imports a
+  the evidence register, the chat tables, the hearing and ask log, the private page of where each gap stands, the ledger totals, and,
+  in the private folder you name, the people file and its page. None of them imports a
   network module (`urllib`, `http`, `requests` and `socket` appear in none of them), installs anything or schedules anything.
 - **Optional helpers, never required, each says so and exits when its package is absent:**
   `transcribe_voice.py` needs `faster-whisper` and a speech model already on your computer, and sets
@@ -93,7 +100,7 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
   `to_pdf.py` needs `playwright` and an installed browser, opens only the local file you give it and aborts every
   request that is not a `file:` address (line 48); `render_pages.py` needs `PyMuPDF` (`import fitz`, line 38).
 - **The docket page** has inline styles, no scripts, no fonts, no images fetched and no CDN or other link. Page
-  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 916).
+  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 954).
 - **Network:** no script fetches from or sends to any address. The processes the package can start are two: the
   local detection engine below (`subprocess.run`, `build_docket.py` line 331), and, only if you run the optional
   `to_pdf.py`, the browser that `playwright` launches (`to_pdf.py` line 46), which is limited to local `file:` addresses (line 48).
@@ -126,7 +133,7 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
   places only: in a paper's own words, where it counts like a real date does, and in the case of a hearing, when the
   row it stands in there has no plus sign and no figures but such numbers and perhaps clock times. It has to stand by
   itself: one of 40 codes in capitals that courts in England and Wales, India and Oklahoma, the DIFC Courts in Dubai,
-  the UK Supreme Court and the Privy Council put in front of their numbers (`_COURTS`, `build_docket.py` line 988),
+  the UK Supreme Court and the Privy Council put in front of their numbers (`_COURTS`, `build_docket.py` line 1026),
   then a year from 1900 to 2099 and a number of up to six figures, in either order, joined by dashes or slashes
   (CS-2033-044, CO/3941/2018). So a phone number that is written exactly like that prints there as well (WP-2033-0441).
   What is written in any other way goes by the point above. TEL-2033-0441, HC-MA-512-2031, cs-2033-044 and UKSC
@@ -138,8 +145,17 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
 
 ## Install
 
-Add the marketplace `missinglinks-ai/missing-links-plugin`, then run
+In the Claude app: Customize, Plugins, add the marketplace `missinglinks-ai/missing-links-plugin`, choose
+Affairs in Order. In Claude Code: `/plugin marketplace add missinglinks-ai/missing-links-plugin`, then
 `/plugin install founder-evidence-docket@missing-links`.
+
+## What changed in 0.2.1
+
+- 0.2.1: the docket keeps running. A gap has an id, an ask names the gap it is for, and an answer names the paper or message that carries it, what it left open, who has that and by when. `close-gap` closes a gap only with registered items somebody has read; a promise closes nothing, a paper the lawyer no longer needs is marked as such, and a closing or an ask recorded by mistake can be taken back. `where_it_stands.py` writes a private page: which gap waits for whom, what came in and is not read or not used yet, and one next message per person. Closed gaps leave the missing list and raise no grade.
+
+## What changed in 0.2.0
+
+- 0.2.0: for a family in several countries. `people_papers.py` keeps a private table, in a file apart from the docket record, of who holds which paper and says what to look at: a paper that ends soon, an old address, a name that differs between papers, a side still to come, a file nobody has opened. A paper is called "not found" only after a recorded search of every chat, mailbox and folder, from the first message on. Its rows are checked before they are saved: seven or more digits together are refused. Two templates: questions for the lawyer about signing from abroad, and a page relatives can read on a phone. The first skill now also opens for a family abroad and before anyone is told that a paper is missing. The install steps now match how plugins are added in the Claude app.
 
 ## What changed in 0.1.10
 

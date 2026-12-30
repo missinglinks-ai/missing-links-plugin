@@ -14,7 +14,7 @@ description: >
   duplicates and missing receipts," or "write the P&L narrative for this
   month."
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-105, 319-320) or edited to read without them (lines 5, 79), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-104, 319-320) or edited to read without them (lines 5, 79, 105), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177), and the line on a net payout is edited to take off refunds as well (lines 94), and the line that saves the workbook is edited to add a check of its stored results (lines 232); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Month End Prep
 
@@ -92,7 +92,7 @@ the CSV match below.
 **Compare net to net, or every line looks broken.** The ledger records the net bank
 deposit; the processor's report shows the gross sale. Match those directly and every
 row shows a discrepancy the exact size of the fee. Use the processor's **net payout**
-(gross minus fees) — see [reference/gotchas.md](reference/gotchas.md).
+(gross minus fees, refunds, chargebacks and amounts held back, plus amounts released) — see [reference/gotchas.md](reference/gotchas.md).
 
 Match each settlement deposit against the ledger's bank deposit line:
 - **Match** — amount and date agree within 2 days → mark as reconciled
@@ -101,6 +101,7 @@ Match each settlement deposit against the ledger's bank deposit line:
 - **Settlement exists, no ledger deposit** — flag as "missing in the ledger"
 - **Ledger deposit exists, no settlement** — flag as "deposit not in processor data"
 
+See [reference/v2_sources.md](reference/v2_sources.md) for Shopify settlements.
 
 ### Step 4 — Detect suspicious duplicates
 
@@ -227,7 +228,7 @@ Produce two files:
 - The P&L narrative from Step 7
 - Count of open action items, if any
 
-Save both to the Desktop (or a path the user specifies). Confirm the file locations.
+Save both to the Desktop (or a path the user specifies). A workbook written by code can hold formulas with no results and open blank in a phone preview: open and save it once in a spreadsheet program (LibreOffice can, without a screen), then check that every formula cell holds its result. Confirm the file locations.
 
 See [reference/close-packet-format.md](reference/close-packet-format.md) for column
 specs and PDF layout details.

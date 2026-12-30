@@ -270,6 +270,26 @@ class Card(unittest.TestCase):
             self.assertEqual(state("from unittest import TestCase\nif X:\n    from unittest import *\nclass T(TestCase):\n" + body), "PASS")  # TestCase itself is kept
             self.assertEqual(state("from unittest import TestCase\nclass TestCase(TestCase):\n" + body, "::TestCase::test_m"), "PASS")
 
+    def test_an_asyncio_case_is_a_test_case_too(self):
+        """unittest discover runs an IsolatedAsyncioTestCase, and the card check said its test was not found."""
+        body = "    async def test_m(self): pass\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            pkg = Path(tmp)
+            (pkg / "tests").mkdir()
+
+            def state(text):
+                (pkg / "tests" / "test_x.py").write_text(text, encoding="utf-8")
+                card = copy.deepcopy(CARD)
+                card["exceptions"][0]["test"] = "tests/test_x.py::T::test_m"
+                return states(card, pkg)["card-exception-tests-exist"]
+            for ok in ("import unittest\nclass T(unittest.IsolatedAsyncioTestCase):\n",
+                       "from unittest import IsolatedAsyncioTestCase as Base\nclass T(Base):\n",
+                       "from unittest import *\nclass T(IsolatedAsyncioTestCase):\n",
+                       "from unittest import IsolatedAsyncioTestCase\nif X:\n    from unittest import *\nclass T(IsolatedAsyncioTestCase):\n"):
+                self.assertEqual(state(ok + body), "PASS", ok)
+            for bad in ("class T(IsolatedAsyncioTestCase):\n", "from other import IsolatedAsyncioTestCase\nclass T(IsolatedAsyncioTestCase):\n"):
+                self.assertEqual(state(bad + body), "FAIL", bad)
+
     def test_named_exception_must_itself_be_a_test(self):
         with tempfile.TemporaryDirectory() as tmp:
             pkg = Path(tmp)

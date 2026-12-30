@@ -82,18 +82,40 @@ You will receive:
 | Declaration/Oath | Inventor attestation | USPTO form |
 | Fee Transmittal | Payment | USPTO form |
 
-### US route only: Fee Schedule (2024)
+### US route only: Fee Schedule (USPTO, effective 19 Jan 2025; read 30 Dec 2026)
 
-| Fee Type | Large | Small | Micro |
+| Fee Type (utility, filed electronically) | Large | Small | Micro |
 |----------|-------|-------|-------|
-| Basic Filing | $320 | $160 | $80 |
-| Search | $700 | $350 | $175 |
-| Examination | $800 | $400 | $200 |
-| **Base Total** | **$1,820** | **$910** | **$455** |
-| Each claim over 20 | $100 | $50 | $25 |
-| Each independent over 3 | $480 | $240 | $120 |
-| Non-DOCX surcharge | $400 | $200 | $100 |
-| Application size (>100 sheets) | $400/50 | $200/50 | $100/50 |
+| Basic filing | $350 | $70 | $70 |
+| Search | $770 | $308 | $154 |
+| Examination | $880 | $352 | $176 |
+| **Base Total** | **$2,000** | **$730** | **$400** |
+| Each claim over 20 | $200 | $80 | $40 |
+| Each independent over 3 | $600 | $240 | $120 |
+| Any multiple dependent claim | $925 | $370 | $185 |
+| Non-DOCX surcharge | $430 | $172 | $86 |
+| Application size, each 50 sheets over 100 | $450 | $180 | $90 |
+
+Small entities generally pay 60% less than large and micro entities 80% less, but take each
+figure from its own column: electronic basic filing is $70 for a small entity, not $140. A multiple
+dependent claim counts as as many claims as it names, and so does every claim that depends on it
+(37 CFR 1.75(c)). The size fee counts description, claims, abstract and drawings together, and a part
+of 50 counts as 50. Filed electronically, the office counts 75% of the
+pages as its own system renders them (37 CFR 1.52(f)(2)), so it starts at 134 rendered pages; on paper at
+sheet 101. The rendered count can differ from the count in your own file: near 134, take it from the PDF
+the filing system shows before you pay.
+
+**Read the current table before paying:** https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule
+
+**Worked example (same 2025 schedule):** 25 claims of which 4 independent, 3 sheets of drawings,
+DOCX, filed electronically, no multiple dependent claim, 100 sheets or fewer in all. Extra: 5 claims
+over 20 and 1 independent over 3.
+
+| Entity | Base | 5 claims over 20 | 1 independent over 3 | Total |
+|--------|------|------------------|----------------------|-------|
+| Large | $2,000 | $1,000 | $600 | **$3,600** |
+| Small | $730 | $400 | $240 | **$1,370** |
+| Micro | $400 | $200 | $120 | **$720** |
 
 ## Output Format
 
@@ -164,11 +186,11 @@ Return the COMPLETE filing package:
 
 ### Total Fees
 
-| Entity Type | Discount | Total Due |
-|-------------|----------|-----------|
-| Large Entity | 0% | $[X] |
-| Small Entity | 50% | $[X] |
-| Micro Entity | 75% | $[X] |
+| Entity Type | Total Due (from that entity's column) |
+|-------------|-----------|
+| Large Entity | $[X] |
+| Small Entity | $[X] |
+| Micro Entity | $[X] |
 
 **Your total (as [entity type]):** **$[X]**
 

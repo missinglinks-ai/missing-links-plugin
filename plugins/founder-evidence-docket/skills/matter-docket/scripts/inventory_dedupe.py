@@ -110,11 +110,12 @@ def main(argv=None):
         try:
             with open(a.register_json, encoding="utf-8") as fh:
                 register = json.load(fh)
-            assert isinstance(register, list) and all(
-                isinstance(r, dict) and isinstance(r.get("sha"), str) and isinstance(r.get("id"), str)
-                and re.fullmatch(r"[DVC]\d+", r["id"]) and isinstance(r.get("paths", []), list)
-                and all(isinstance(x, str) for x in r.get("paths", [])) for r in register)
-        except (OSError, ValueError, AssertionError) as exc:
+            if not (isinstance(register, list) and all(
+                    isinstance(r, dict) and isinstance(r.get("sha"), str) and isinstance(r.get("id"), str)
+                    and re.fullmatch(r"[DVC]\d+", r["id"]) and isinstance(r.get("paths", []), list)
+                    and all(isinstance(x, str) for x in r.get("paths", [])) for r in register)):
+                raise ValueError("a row lacks a sha, an id like D001 or a list of paths")   # not assert: -O drops it
+        except (OSError, ValueError) as exc:
             print(f"Register is not a JSON list of register rows: {a.register_json} ({exc})", file=sys.stderr)
             return 2
     try:

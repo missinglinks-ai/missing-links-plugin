@@ -1,11 +1,13 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 7, 9, 25, 27, 31, 33, 37, 39, 45); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 25-30) or edited to read without them (lines 7, 9, 31, 33, 37, 39), and lines are edited so that the check for recent payments covers 14 days in every source and the owner is asked who has paid before anything is drafted (lines 9, 41, 43, 45), and so that one invoice in two systems is matched with its customer and its currency, and a doubtful match waits for the owner (lines 33, 51); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Gotchas
 
 Known failure modes for invoice-chase.
 
 ---
 
+**Customer paid via check or bank transfer — not visible in a payment processor.**
 
+The cross-reference only catches payments that went through a connected processor or storefront, or that somebody has entered in the ledger. A customer who paid by check or ACH may still appear as overdue in AR. Note this in the summary: "Connected sources and the ledger only — check/ACH payments not entered yet are not verified." Let the owner confirm before drafting (step 2 of `SKILL.md`).
 
 ---
 
@@ -21,26 +23,27 @@ Never draft two separate reminders to the same customer in one batch. Consolidat
 
 ---
 
+**A payment processor and QuickBooks may both carry the same invoice.**
 
-
----
-
-
+If a customer appears in both QuickBooks AR and a processor's overdue invoices, it may be the same invoice in two systems. Match on the ledger's invoice number first; where one side carries none, match on customer + amount, in the same currency, + due date. When uncertain, ask the owner which one is open (step 2 of `SKILL.md`), and draft for neither until then.
 
 ---
 
+**A payment processor returns 429 rate limit errors.**
 
+A processor's connector can rate-limit when the requested date window is wide.
 
-*Fix:* Always query with `transaction_status: S` (settled only) and a **7-day window** ending today. This is the default in the workflow.
+*Fix:* Query a **14-day window** ending today, and no wider. This is the default in the workflow. A customer's shop orders and Airwallex's invoices are read without a window, to the last page, and so is a page of them that has to be asked for again (step 2 of `SKILL.md`).
 
-*Retry pattern:* If a 7-day query returns 429, retry immediately with a **3-day window**. A narrower window reduces the response payload and usually succeeds.
+*Retry pattern:* If a 14-day query returns 429, retry immediately with a **3-day window**. A narrower window reduces the response payload and usually succeeds.
 
+*Fallback:* Name the source and the days that stay unread in the question to the owner, and in the summary table: "not read — verify manually." Do not silently drop the caveat — the owner needs to know the cross-reference was cut short before approving any sends.
 
 ---
 
 **Airwallex invoice numbers match nothing in the ledger.**
 
-Airwallex numbers its invoices itself (`INV-XXXX-0002` style). Its numbers do not match a ledger invoice, while the ledger invoice number stored in each invoice's `metadata` does. Match on `metadata` first. When an invoice has no `metadata` (subscription-generated invoices often do not), resolve `billing_customer_id` with `retrieve_billing_customer` and match on customer plus amount plus due date. Never put Airwallex's own number in a reminder as the invoice number; the customer's copy carries the ledger number.
+Airwallex numbers its invoices itself (`INV-XXXX-0002` style). Its numbers do not match a ledger invoice, while the ledger invoice number stored in each invoice's `metadata` does. Match on `metadata` first. When either side lacks it (subscription-generated invoices often have no `metadata`), resolve `billing_customer_id` with `retrieve_billing_customer` and match on customer plus amount, in the same currency, plus due date. Never put Airwallex's own number in a reminder as the invoice number; the customer's copy carries the ledger number.
 
 ---
 

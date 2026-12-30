@@ -6,6 +6,10 @@ import unicodedata
 import unittest
 
 import test_page_hearing_ledger_rules as t
+from _paths import DU
+
+sys.path.insert(0, str(DU))
+import hearing_log  # noqa: E402
 
 PHONE = "555 010 " + "9876"
 SLASH = "555/010/" + "9876"
@@ -52,6 +56,17 @@ class PageContacts(t.Page):
             d["meta"]["as_of"] = bad
             page = self.check(d, gone)
             self.assertIn("downgraded", page)
+
+    def test_owed_text_naming_another_chat_app_is_withheld_and_refused(self):
+        for name in ("Slack", "Discord", "Skype", "LinkedIn", "Snapchat", "Threema", "Microsoft Teams", "MS Teams"):
+            text = f"send the copy on {name}"
+            d = t.base()
+            d["hearings"] = [self.hearing(owed=text)]
+            self.assertIn("names a channel", self.check(d, (text,)), name)
+            self.assertTrue(hearing_log.CHANNEL.search(text), name)
+        d = t.base()
+        d["hearings"] = [self.hearing(owed="both teams to file their papers")]
+        self.assertIn("both teams to file their papers", self.check(d, ()))
 
     def test_saved_confirmed_by_contact_is_withheld(self):
         for bad, gone in ((PHONE, ("9876",)), (MAIL, ("example.com",))):

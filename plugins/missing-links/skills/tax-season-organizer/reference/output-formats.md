@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 53, 62); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 53, 62), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 48-49, 52-54, 56-57, 59, 62-64, 67-68); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Output Formats
 
 The document structure for each of the two paths. Both open with the not-tax-advice line
@@ -46,22 +46,22 @@ Sections in this order:
 1. **Header** — H2 reading "1099 prep list" and the tax year. Subline: prepared date,
    "For review by your accountant," and "Not tax advice."
 
-2. **Summary** — Bullet counts: total contractors paid, number requiring a 1099-NEC (at or
-   above USD 600 for services), number missing a W-9 with the January 31 filing deadline
+2. **Summary** — Bullet counts: total payees paid, number needing a 1099-NEC and a 1099-MISC (at or
+   above the limit for that kind and year, such as USD 2,000 for 2026 services (USD 2,100 for 2027), or any backup withholding), number still to be confirmed, such as a corporation (counted apart), number without a tax number on file with the filing deadline
    noted, and number near-threshold flagged for review.
 
-3. **1099-NEC candidates table** — Columns: payee name, total paid, data sources, W-9
-   with a note that the platform may issue its own 1099-K.
+3. **1099-NEC and 1099-MISC candidates tables** — One per form. Columns: payee name, required or a candidate still to be confirmed (step 3 of `SKILL.md`), total to report (a range while an amount is in doubt, step 2), kind of payment, with an amount for each kind that has a box of its own on the form (rent, royalties, prizes and awards, an attorney's gross proceeds) and for backup withholding, data sources, W-9
+   status (tax number on file, no tax number on file, unknown), notes: an exemption to verify, sales tax or repaid travel expenses in the total, a payment for several things that nobody could divide yet, a likely duplicate (of a payee or of a payment), or "ask the owner" where a candidate waits for anything else. No note speaks of the kinds of payment that step 2 leaves out.
 
-4. **Missing W-9 action list** — Numbered list of contractors who need to provide a W-9
-   before filing, with amounts paid and a reminder to request the form.
+4. **Missing W-9 action list** — Numbered list of the flagged payees with no tax number on file (step 4 of `SKILL.md`), landlords and others as well as contractors, to ask for a W-9
+   before filing, with amounts paid and a reminder to request the form. Say that a form that is due is filed on time also without it, with the box for the number left blank where the payee gave none.
 
-5. **Near-threshold table** — Payees paid USD 400 to USD 599, flagged for accountant review,
+5. **Near-threshold table** — Payees near the limit for their kind of payment (step 3 of `SKILL.md`; none for royalties), flagged for accountant review,
    with a note to verify no additional payments were missed.
 
-   forms, and the accountant should confirm whether a 1099-NEC is also needed for
-   contractors paid exclusively through those platforms.
+6. **Card and app payments** — Amounts left out because they are for the processor to report on
+   Form 1099-K, even where a small payee gets none, by payee, so the accountant can check them and confirm that each was settled that way. Say, too, that a payment of which nobody knows how it was made is in the totals.
 
 7. **Next steps checklist** — Action items for the accountant: collect missing W-9s,
-   confirm unknowns, review near-threshold payees, verify corporation exemptions, confirm
-   1099-K overlap handling, and file by January 31.
+   confirm that a W-9 came in for each tax number on file, confirm unknowns, review near-threshold payees, verify the exemptions and any sales tax or repaid travel expenses in the totals, confirm
+   card and app payments left out, ask the owner about the four kinds of payment that step 2 of `SKILL.md` leaves out and, from the forms for 2026 on, about tips, with the occupation they came from, and overtime, which have boxes of their own, and file on time. For 2026 payments: 1099-NEC to payees and the IRS by February 1, 2027; 1099-MISC to payees by February 1, 2027 (February 16 if it reports box 8 or 10), to the IRS by March 1, 2027 on paper or March 31, 2027 if e-filed. For another year these are January 31, February 15, February 28 and March 31, or the next business day where one falls on a weekend or a legal holiday.

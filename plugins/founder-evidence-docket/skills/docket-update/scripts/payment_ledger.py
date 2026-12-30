@@ -10,7 +10,7 @@ LEDGER_CSV columns (header row required; see assets/payment-ledger.csv, a made-u
   source is the D/C/V id(s) of the paper or message that shows the row, ids only (D2 or D2, C4); any other
   text is refused. A row with more fields than the header is refused. With --docket, every id must also be
   registered in that docket record (a document, chat or voice note), else exit 3; without it the ids are not
-  checked and the output says so.
+  checked: check each one exists in the docket yourself (the output says so too).
 
 The tool adds up; it supplies no rate, no increase and no interest. A statutory increase is entered as its
 own `due` row, with the lawyer's written message as the source. Rows dated after --as-of are ignored.
@@ -142,7 +142,8 @@ def main(argv=None):
             print(f"  not cashed: {u['date']} {u['amount']} ({u['source']})")
         print(s["note"])
         if not s["ids_checked_against_docket"]:
-            print("Source ids were NOT checked against the docket: pass --docket DOCKET_JSON to check them.")
+            print("Source ids were NOT checked against the docket: check each one exists in the docket yourself, "
+                  "or pass --docket DOCKET_JSON.")
     return 0
 
 

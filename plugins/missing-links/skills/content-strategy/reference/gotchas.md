@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 94, 96, 104); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 94, 96, 104); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Gotchas
 
 ## Gotcha: Confusing correlation with causation
@@ -92,7 +92,9 @@ Skill: [now calls profit_loss_quickbooks_account successfully]
 
 ---
 
+## Gotcha: Payment processor rate-limiting on repeated calls
 
+If you call a processor's transaction list multiple times in rapid succession (e.g., looping through date ranges), the processor may rate-limit and return 429 errors.
 
 **Why it matters:** Without retry logic, the skill fails mid-analysis when it should gracefully degrade.
 
@@ -100,3 +102,4 @@ Skill: [now calls profit_loss_quickbooks_account successfully]
 Call list_transactions → 429 error → Skill crashes
 
 ### ✓ Good
+Call list_transactions → 429 error → Wait 30 seconds → Retry → If still blocked, offer fallback: "Your payment processor is temporarily rate-limited. Would you like to switch to QuickBooks/Square, or continue with partial data?"

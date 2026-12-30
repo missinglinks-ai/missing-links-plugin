@@ -1,6 +1,6 @@
 ---
 name: matter-docket
-description: "Required before you organise papers, chats, photos or voice notes into a record for a lawyer, a court case or a dispute. Load it for: build a case file from this folder, make an evidence register, my aunt died and all I have is voice notes and photos of the papers, untangle a relative's affairs, I'm the executor, put the house or property dispute in order and say what is missing, what papers prove the property passed to the heirs, translate these papers and say what each means, how the dates on papers are read (day first like 14/04/2033, or month first) when they are put in order - and corrections while it is built (which copy is the original, who said what). Gives every paper with original, translation and meaning, a dated chronology citing its evidence, the decisions, what is missing and who can get it (requests left as unsent drafts), in one dated page. For a docket that already exists, use docket-update."
+description: "Required before you answer a question or write a message about the papers of a relative, a person who died, an inherited house or land, a dispute, a court case or a family in different countries. Load it for: my aunt died and all I have is voice notes and photos of the papers, make an evidence register or a case file for the lawyer, I'm the executor, what papers prove the property passed to the heirs, who in the family has which paper, I can't find her birth certificate, ask my brother for the deed, each of us must sign a power of attorney from abroad, two papers spell a name differently, what do I send my brothers and sisters, translate these land papers, how the dates on papers are read (day first like 14/04/2033, or month first) - and corrections. Checks before anyone is told a paper is missing. Gives each paper with original, translation and meaning, a dated chronology with evidence, who holds what, what is missing and who can get it (unsent drafts). For a docket that already exists, use docket-update."
 ---
 
 # Matter docket: the first build
@@ -150,6 +150,39 @@ it: "no more X exists" names those sources and stays `inferred`.
   total paid, outstanding at an as-of date. Uncashed is listed, not counted as paid. A rise by law
   comes from the lawyer in writing.
 - **Law quoted by anyone** becomes a `law_claims` row: see `references/law-claims.md`.
+
+## A family in several countries (when others must agree, sign or hold papers)
+
+Use this when brothers, sisters or cousins live elsewhere, when someone must act for them, when the user asks
+who has which paper, or before anyone is told that a paper is missing.
+
+- **Who has what.** `python ${CLAUDE_PLUGIN_ROOT}/skills/matter-docket/scripts/people_papers.py
+  <work>/docket.json <private>/people.json` takes `add-person`, `add-paper`, `add-search`, `remove-paper` and `remove-person` (every
+  option: `--help`) once the record exists with its documents and chats. The rows go into `people.json`, never into the docket record: ask the user for a
+  folder that only they open, not one shared with the lawyer or relatives. `add-person --needs` lists the papers a
+  person must have. `--person` is whose paper it is, `--held-by` who has the original or promised to send it: that person is asked for it, so add them first, also a bank or a friend (a new paper in place of one that ended is asked of the person it belongs to). `--promised-on` is the day it was promised. There is no field for an address, only
+  `--address-is current`, `old` or `unknown`. Give a row again to
+  change it, `--clear still-to-come` to empty a field; do not edit these rows by hand. Seven or more digits
+  together are refused before anything is saved; of any identity number write only the last four. Mark somebody
+  who has died with `--died`. Give each passport or card its `--country`: a person can hold two passports, and both
+  are checked. When a newer one was opened, give the old row `--replaced-by <id of the new one>`. Then `page <private>/people-and-papers.md --today YYYY-MM-DD` says which paper ends soon, where
+  an address on it is old or a name differs, which side is still to come, and gives one short ask per person. The page
+  is private and goes only to the path given: in the reply, say what to look at and what to ask, never the whole
+  page; the shareable docket page stays as it is. Without code, say in the reply only what to look at and what
+  to ask each person, with no number.
+- **Open a paper before saying whose it is.** Three files with the same name can be three people's papers.
+- **Never say "missing" before looking everywhere.** Look in every chat, group, mailbox and folder, from the
+  first message on, then record it with one `add-search` for that paper, all places in it (given again, it replaces the first) and `--from-first-message`; add `--everywhere` only when no chat, mailbox or folder is
+  left. A search stays good for 14 days. Until it is whole, the row says "not looked for yet" or "looked for in part", and nobody is asked for the paper: in the
+  missing list and at the close it carries those words, and no request for it is drafted. A paper somebody promised is not searched for; after a week they are reminded. If a paper said to be
+  missing turns up, draft a short correction to everyone who was told.
+- **Signing from abroad is a list of questions, never an answer.** Fill `assets/signing-from-abroad.md` and give it
+  as one unsent message to the lawyer. Whether a power of attorney made online, at an embassy or at a consulate is
+  accepted, and by whom, comes only from the lawyer or the office. If the office's own page and the lawyer
+  differ, show both and ask.
+- **A page the family can read.** Relatives need the story, not a register: fill `assets/family-edition.md`, a
+  separate file for each kind of reader, and let the user decide what each one sees.
+- Nobody is watching the family's chat between two updates: say so when the user asks.
 
 ## A large folder (more than about 20 papers)
 

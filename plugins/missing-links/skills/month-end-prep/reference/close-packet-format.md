@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 47); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 47); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Close Packet Format Reference
 
 The close packet is two files: an xlsx workbook and a one-page PDF summary.
@@ -45,6 +45,7 @@ Columns:
 |---|---|
 | Date (Ledger) | Ledger deposit date |
 | Amount (Ledger) | Ledger deposit amount |
+| Processor | Shopify / Square / another connected processor |
 | Date (Processor) | Processor arrival date |
 | Amount (Processor) | Processor net payout |
 | Delta | Ledger amount minus processor amount |

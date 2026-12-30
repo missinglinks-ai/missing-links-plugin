@@ -16,7 +16,7 @@ description: >
   for a full quarter. One handoff: a finished, approved campaign brief goes
   to canva-creator; this skill owns the standing operation.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135), and lines on Canva plans, limits and image size are edited (upstream lines 50, 61-62, 77, 147); see NOTICES.md. -->
 
 # Social Content Engine
 
@@ -48,7 +48,7 @@ Never restate a price, a discount, or an inventory count the connector did not r
 
 ## Step 4 — Set the generation budget before generating
 
-Canva allows 100 requests a minute, and each design costs roughly five calls once autofill, export, and polling are counted. Without a budget the owner hits quota halfway through with four usable posts and no clear recovery.
+Canva limits each operation per minute (exports: 20 per user), and each design costs roughly five calls once autofill, export, and polling are counted. Without a budget the owner hits quota halfway through with four usable posts and no clear recovery.
 
 Surface the budget and get a yes before any generation starts:
 
@@ -59,8 +59,8 @@ Generation budget for this batch:
   Total designs:       24
   API calls (approx):  ~120
 
-Canva's limit is 100 requests a minute. This runs about 2-3 minutes,
-comfortably inside it. Proceed?
+Canva's limits are per step (exports: 20 a minute). This runs about
+4 minutes, comfortably inside them. Proceed?
 ```
 
 Above 30 total designs, recommend single-candidate mode up front. Lock whichever value the owner picks for the whole session.
@@ -75,7 +75,7 @@ When the template has more slots than the brief has photos, stop and ask whether
 
 ## Step 6 — Generate one calendar row at a time
 
-Fire the candidates within a row in parallel, then pause 30 seconds before the next row. That caps the burst at roughly 12 designs a minute, about half the ceiling. Do not parallelize rows — the sequential gap is the quota protection.
+Fire the candidates within a row in parallel, then pause 30 seconds before the next row. That caps the burst at roughly 6 designs a minute, well under Canva's 20 exports a minute. Do not parallelize rows — the sequential gap is the quota protection.
 
 Poll job status every 3 to 5 seconds. Faster polling burns quota without finishing sooner.
 
@@ -145,7 +145,7 @@ One line on what is drafted and staged, then the single most relevant next step 
 - **Do not retry past the second quota error.** Stop and ask.
 - **Do not present a design you have not looked at.**
 - **Do not regenerate a whole row when one candidate fails.**
-- **Do not auto-pick a template for a Pro or Teams account.** They have no brand-template API; confirm the choice.
+- **Do not auto-pick a template, on any plan.** Confirm the choice. With no brand template with data fields that fits (the Free plan has none), use the owner's own designs (Design copy in `reference/canva-api.md`).
 - **Do not invent a price, a discount, or a product claim.**
 
 ## Reference files

@@ -51,7 +51,11 @@ What the skills ask Claude itself to do:
 - Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
 - Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
 
-Release: plugin 0.2.8
+Release: plugin 0.2.9
+
+## What changed in 0.2.9
+
+- 0.2.9: the US filing fees are those in force since 19 January 2025, read from the USPTO's own list on 30 December 2026: the earlier table was from 2024. Most small entity fees are 40 per cent and most micro entity fees 20 per cent of the full fee, where it said half and a quarter; basic filing sent electronically is USD 70 for both, so take each figure from its own column. A note on the UK's least drawing margins is corrected; drawings already made keep to them, so there is nothing to draw again. The 21 days of the UK linking code are now marked as seen in one filing only. If you worked out a US fee with an earlier version, work it out again
 
 ## What changed in 0.2.8
 

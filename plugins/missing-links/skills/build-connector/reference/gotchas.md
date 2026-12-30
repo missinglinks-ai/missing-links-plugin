@@ -1,3 +1,4 @@
+<!-- Changed by Missing Links: lines on the ServiceTrade plan with API access are edited (upstream lines 130-131); see NOTICES.md. -->
 # Gotchas
 
 Failure modes. Several of these are security issues, and the owner will not be thinking about any of them.
@@ -127,7 +128,8 @@ Read the docs, build the connector, discover at test time that the token endpoin
 ### Good
 
 ```
-One thing before I build: ServiceTrade puts API access on Pro and above.
+One thing before I build: ServiceTrade lists API access under its Premium
+plan, not Select (its pricing page, 30 Dec 2026), so confirm it with them.
 Which plan are you on?
 ```
 

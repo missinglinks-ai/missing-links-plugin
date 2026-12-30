@@ -82,6 +82,14 @@ class Inventory(unittest.TestCase):
         self.reg.write_text("{not json", encoding="utf-8")
         self.assertEqual(run(str(self.ev), str(self.reg)).returncode, 2)
 
+    def test_a_bad_register_is_refused_also_with_python_O(self):
+        for bad in ("{}", '[{"sha": "x", "id": "X9"}]', '[{"sha": "x", "id": "D1", "paths": 5}]'):
+            self.reg.write_text(bad, encoding="utf-8")
+            r = subprocess.run([sys.executable, "-O", SCRIPT, str(self.ev), str(self.reg)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2, bad + r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertEqual(self.reg.read_text(encoding="utf-8"), bad)
+
 
 if __name__ == "__main__":
     unittest.main()

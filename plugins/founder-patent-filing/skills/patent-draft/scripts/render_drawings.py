@@ -69,8 +69,8 @@ def find_browser(explicit=None):
 
 
 # Blank page margins in mm (top, right, bottom, left). They meet the UK drawing minimum
-# (Patents Rules 2007 Schedule 2: 25 top, 15 right, 10 bottom, 25 left) and the 20 mm general
-# minimum. Usable area 165 x 252 mm. The sheet number ("1/3") is centred at the top INSIDE the
+# (Patents Rules 2007 Schedule 2 paragraph 11: at least 20 top and left, 15 right, 10 bottom)
+# and the 20 mm general minimum. Usable area 165 x 252 mm. The sheet number ("1/3") is centred at the top INSIDE the
 # usable area, never in the margin.
 MARGIN_MM = (25, 20, 20, 25)
 SHEET_NO_MM = 8

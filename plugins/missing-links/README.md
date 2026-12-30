@@ -43,7 +43,7 @@ Nothing. Missing Links is free for good, and nothing of yours is locked. The Atl
   - **Missing Links** (`https://mcp.missinglinks.ai/mcp`): your own Library. Claude searches it before asking you about yourself. Each person signs in to their own space.
   - **Exa Decisions** (optional): typed probabilities from web evidence, used as one source among others. It needs an Exa sign-in.
   - **Helpers** (optional, each with its own sign-in): **Notion** for notes and plans, **Asana** to turn a decided call into a dated task, **HubSpot** for the people and deals behind a decision. Claude's own Microsoft 365 connector helps too; it is in Claude's settings, not in this plugin. Gmail, Google Calendar and Google Drive are carried for the onboarding (below), and Claude's settings have them too. Claude offers a helper only when an open missing link needs it, and connects nothing without your yes.
-  - **Business tools, for the onboarding** (optional, each with its own sign-in, connected one at a time only when you name that tool): the set Anthropic's Small Business plugin carries, without its two payment services: Airwallex, Apollo.io, Atlassian, Canva, Clay, DocuSign, Emergent, Expensify, Gmail, Google Calendar, Google Drive, Gusto, HubSpot, Intuit Mailchimp, Intuit QuickBooks, monday.com, MYOB, Notion, Ramp, RingCentral team chat, Shopify, Slack, Square, TikTok, Trello, Wix, Xero, Zapier, Zoho Books, Zoho CRM, Zoho Desk, Zoho Projects and Zoom. None is needed: the onboarding works with whatever you connect, or nothing. The QuickBooks connector in this list is Intuit's older one, and it stops working in January 2027.
+  - **Business tools, for the onboarding** (optional, each with its own sign-in, connected one at a time only when you name that tool): the set Anthropic's Small Business plugin carries, without its two payment services: Airwallex, Apollo.io, Atlassian, Canva, Clay, DocuSign, Emergent, Expensify, Gmail, Google Calendar, Google Drive, Gusto, HubSpot, Intuit Mailchimp, Intuit QuickBooks, monday.com, MYOB, Notion, Ramp, RingCentral team chat, Shopify, Slack, Square, TikTok, Trello, Wix, Xero, Zapier, Zoho Books, Zoho CRM, Zoho Desk, Zoho Projects and Zoom. None is needed: the onboarding works with whatever you connect, or nothing. The QuickBooks connector in this list is Intuit's older one, due to stop working in January 2027.
 - **Skills**:
   - **missing-links**: the method, the record format and the cards (boot pack r5), the setup in as few taps as possible, reports drafted in chat and delivered by the rule in `report.md`, and plain-word odds.
   - **kdd-bisociation**: finds links between two areas nobody has connected, and tests each one.
@@ -131,6 +131,26 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.8 (31 Dec 2026)
+
+- Payment reminders: before it drafts anything, Claude shows the overdue invoices with the payments it found beside them, and asks you once which are already paid.
+- The cash forecast starts from today's balance and counts each bill once. When it does not know your bills, your fixed costs or the sales still to come, it says what is missing and gives no net figure.
+- US 1099 forms: a form that is due is filed on time also without a W-9, with the number left blank. The packet for your accountant names the kinds of payment that are left out.
+- Whole steps and table rows that had been lost from the skills taken from Small Business are back.
+- The other plugins of this marketplace carry repairs too: this year's US patent fees in Patent Filing 0.2.9, charts that can be read on a phone in Life Arc 0.1.9, a refused plan that is no longer overwritten in Cash Runway 0.1.9, and small repairs in Plugin Creator 0.1.7. The case file, Affairs in Order 0.2.1, is part of this release. Each plugin's own README says what changed in it.
+
+## What changed in 0.3.7 (30 Dec 2026)
+
+- The tax figures are those of 2026, with the 2027 ones beside them: brackets, wage base and due dates for estimated tax. The earlier version still had 2025.
+- Canva: designs can be filled in from a template on the Pro and Teams plans too, not on Enterprise only. When you have no template that can be filled in, one of your own designs is offered instead, and you confirm it first. The upload limit is 50 MB.
+- ServiceTrade needs its Premium plan before Claude can reach it.
+- The year-end 1099 list knows the limit for payments made in 2027: USD 2,100.
+
+## What changed in 0.3.6 (30 Dec 2026)
+
+- The year-end 1099 list now takes the federal limit from the year the payment was made: USD 600 through 2025, USD 2,000 for 2026, inflation-adjusted from 2027. States may have their own limit.
+- The list also leaves out card and business app payments (the processor reports them), keeps rent, royalties, law firms and backup withholding in view, and gives the 2027 due dates.
+
 ## What changed in 0.3.5 (28 Dec 2026)
 
 - This version carries no change to Missing Links itself. It exists so that the updated Cash Runway and Patent Filing reach people who already installed them.
@@ -138,7 +158,7 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 ## What changed in 0.3.4 (28 Dec 2026)
 
 - Setup now opens with what Missing Links is for and one made-up sample board, so you see what a card looks like before you tap anything. Showing it keeps nothing, and it is left out if you already keep a Missing Links record.
-- When you name QuickBooks, the onboarding now says first that the older QuickBooks connector stops working in January 2027. Whether to connect it for the time that is left stays your choice.
+- When you name QuickBooks, the onboarding now says first that the older QuickBooks connector is due to stop working in January 2027. Until then, whether to connect it stays your choice.
 
 ## What changed in 0.3.3 (25 Dec 2026)
 
@@ -271,4 +291,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.5, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.8, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

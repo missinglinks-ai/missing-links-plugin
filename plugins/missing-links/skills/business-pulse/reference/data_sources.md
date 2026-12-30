@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 55, 59-65, 67, 166-167); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 64) or edited to read without them (lines 55, 59-61, 63, 65, 67, 166-167), and the row that counted Square a second time is removed (upstream lines 62), and the sales trend is that of the settlements (lines 60); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Data Sources
 
 Exact mapping from each pulse section to the MCP tool that produces it. **Dispatch all calls in a single parallel batch** — do not pull serially.
@@ -53,10 +53,17 @@ Every call takes `organization_id` from `list_organizations`.
 
 Zoho Desk is a separate connector and a separate organisation ID; it feeds the support section below, not this one.
 
+## Revenue & Sales (payment processors)
 
 | Metric | Tool | Notes |
 |---|---|---|
+| 7-day settlement total | Each connected processor's transactions, Square included | Sum completed settlements in window |
+| Sales trend | Each connected processor's 7-day settlement total | This 7 days vs. prior 7 days; compute delta |
+| Failed / pending transactions | Each connected processor's transactions | Flag any > 200 (business currency; `thresholds.md`) |
+| Paid invoices | A processor that sends invoices (if connected) | Paid invoices in window |
+| Disputes | A processor that lists disputes (if connected) | Any dispute opened in window goes to the watch list, named |
 
+Use whichever payment connectors are available. If two are connected, report the settlements combined and per source, and the sales trend per source only: the pulse takes its revenue trend from one source (`SKILL.md`, step 2).
 
 ## Pipeline (HubSpot)
 
@@ -155,6 +162,8 @@ Run these alongside the metric pulls — don't wait for metrics to finish first.
 | Stalled deals | HubSpot | Open deal, no activity 7+ days |
 | Slipped deals | HubSpot | Open deal, closedate in past |
 | Urgent mail threads | Gmail or Microsoft 365 | `is:important` or escalation keywords |
+| Failed payments | Any connected payment processor | Failed or pending > 200 (business currency) |
+| New dispute | Any connected payment processor | Any dispute opened in window — always a watch-list item |
 | Stale unsigned envelope | DocuSign | Sent envelope unsigned > 3 days |
 | Missing receipts piling up | Expensify | 5+ expenses without receipts in window |
 

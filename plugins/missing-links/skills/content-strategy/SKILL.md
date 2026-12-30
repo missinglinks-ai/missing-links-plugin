@@ -7,7 +7,7 @@ description: >
   output only — no calendars or assets. Use when the user asks what to post,
   wants a content plan, asks what's selling, or what to promote this month.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 66, 72, 119) or edited to read without them (lines 4, 17, 40, 58), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 147); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 4, 17, 40, 58, 66, 72, 119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 147); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Content Strategy
 
@@ -15,7 +15,7 @@ description: >
 
 When an SMB owner asks "what should I post this month?" or "what's my content plan?", this skill:
 
-1. **Pulls sales data** from QuickBooks (transaction history, product/service revenue by date)
+1. **Pulls sales data** from QuickBooks or a payment processor (transaction history, product/service revenue by date)
 2. **Identifies patterns** — top-selling products, slow movers, seasonal trends
 3. **Layers in context** — seasonality (user-provided or industry benchmarks), past performance
 4. **Produces a 30-day brief** — ranked recommendations of what to push, what to hold, what offers to consider
@@ -56,7 +56,7 @@ When triggered, ask the user:
 
 ### Step 3: Pull and analyze sales data
 
-Fetch data from the authenticated connector (QuickBooks or Square, user's choice):
+Fetch data from the authenticated connector (QuickBooks, Square, or another payment processor, user's choice):
 
 - **Date range:** Last 90 days (or full history if <90 days available)
 - **Extract:** Product/service name, date sold, revenue, quantity
@@ -64,11 +64,13 @@ Fetch data from the authenticated connector (QuickBooks or Square, user's choice
 **Connector-specific notes:**
 
 - **QuickBooks:** Fetch invoice line items via `profit_loss_quickbooks_account` (pre-flight sets industry context). Read the rows or `monthlyBreakdown`; the response's `totalExpenses` reports 0 against real rows, so never read the summary fields
+- **Another payment processor:** Fetch merchant transactions with their item names. Totals only cannot rank products: then use one of the other two, or an export or a pasted list as below. *Rate-limiting:* If you hit rate limits, pause 30 seconds and retry once. If still blocked, gracefully offer: "Your payment processor is rate-limited. Would you like to switch to QuickBooks or Square instead, or I can continue with historical data I already pulled?"
 - **Square:** Requires location ID first. Call `make_api_request(service="locations", method="list")` to discover available locations, then fetch orders for each location.
 
 **No connectors at all?** This still runs, and it is a supported path — not a degraded one. Ask the owner to export their sales history and upload it. Name the export by the label they will actually see in the app:
 
 - **QuickBooks** — Reports, then the "Sales by Product/Service Detail" report, set to the last 90 days, exported to Excel or CSV
+- **Another payment processor** — its export of completed transactions with the item names, set to the last 90 days, as CSV. An export of totals only cannot rank products: ask for one of the other two, or for a pasted list
 - **Square** — Reports, then Item Sales, set to the last 90 days, exported as CSV
 
 Any one of those carries product name, date, revenue, and usually quantity, which is everything Step 3 needs. A pasted list of what sold and roughly when also works — say plainly that the read is rougher, and run it.
@@ -115,6 +117,7 @@ Iterate if needed; once approved, return the final brief as structured JSON (rea
 Read `reference/v2_sources.md` for the mapping:
 
 - **Shopify** — per-SKU velocity, variant performance, and product images that flow straight into asset generation downstream
+- **A payment processor** — subscription and recurring revenue, where relevant
 
 ### Direct invocation
 

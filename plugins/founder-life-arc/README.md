@@ -19,9 +19,13 @@ In Claude Code, add the marketplace `missinglinks-ai/missing-links-plugin`, then
 
 Later, ask "What am I worth now, and how sure?" for the current figure from your dated readings, "Draw my company's arc" for the company, and "How do I get to my number by 2040?" for the way forward.
 
-## What changed in 0.1.8
+## What changed in 0.1.9
 
-Release: plugin 0.1.8
+Release: plugin 0.1.9
+
+- 0.1.9: grant money you can trace may now sit in any of your loans of that year or a later one, so your bank totals are no longer called wrong when a later loan explains them. When they really do not add up, the finding names only the years concerned
+
+## What changed in 0.1.8
 
 - 0.1.8: the way-forward page is now drawn when the history has a year with no total. Before, a plan to a goal over such a history stopped with an error. Years with no total stay out of the plan chart, as they do on the rest of the page. The product link in the manifest now leads to missinglinks.ai, since the plugin's own page is not up yet.
 
@@ -35,7 +39,8 @@ Earlier release: 0.1.7
 
 Earlier release: 0.1.6
 
-- Funding check: the funding check takes money traced into the founder loans off the loan rows (the grant's own year or a later one) and counts it once in the grant row's year; a grant counts only against loans booked in its own year or later; where only part of a grant is traced, a bank total between `funding_distinct_receipts_low` and `funding_distinct_receipts` is accepted if any allocation of the untraced overlap to eligible loans explains it. The pay-only balance rule agrees with the `open` grade; rent is no longer in the list of items removed from living costs; a cross-reference in the funding reference is fixed. The example mortgage line in the life-arc SKILL.md changed in 0.1.5 (amount 150000, a new reading date and source); that change is declared here.
+- Funding check: the funding check takes money traced into the founder loans off the loan rows (the grant's own year or a later one) and counts it once in the grant row's year; a grant counts only against loans booked in its own year or later; where only part of a grant is traced, each year's bank total is accepted if any allocation of the untraced overlap to eligible loans explains it. The pay-only balance rule agrees with the `open` grade; rent is no longer in the list of items removed from living costs; a cross-reference in the funding reference is fixed. The example mortgage line in the life-arc SKILL.md changed in 0.1.5 (amount 150000, a new reading date and source); that change is declared here.
+- Untraced pass-through money: the untraced pass-through money must explain all years bank totals with one allocation (not year by year), and a trace no eligible loan can hold is refused, so the receipts total always equals the annual figures.
 
 ## What changed in 0.1.5
 
@@ -45,7 +50,6 @@ Earlier release: 0.1.5
 - When grant or outside money passed through the founder, the company-arc funding reference now names the `via_founder` mark and the `founder_money_view` it produces, and, when the books support only a range for the founder's own money, shows the range and says so.
 - The phases section now also asks, for each phase, for its dates, what triggered the pivot and the money in during it by source.
 - Founder-money view fixes: the founder-money view reports the books figure, the amount that passed through the founder and the amount traced into the loans (`traced_into_founder_loans`, which must be in range, or the build refuses with a message), and shows the lowest and highest the founder's own money could be given those records; yes/no fields on rows (`via_founder`, `refundable`, `one_off`, `own_transfer`, `company_payment`) accept only the JSON values true or false and refuse everything else (strings such as yes/no, 1/0, blank, null); the story follows the dated records; a comparison with other companies is made only when asked; repaid loan principal is taken off liquid cash; selling versus holding no longer counts principal twice; a fund marked with a proxy is graded `inferred` with basis `estimate`.
-- Untraced pass-through money: the untraced pass-through money must explain all years bank totals with one allocation (not year by year), and a trace no eligible loan can hold is refused, so the receipts total always equals the annual figures.
 
 ## What changed in 0.1.3
 
@@ -74,7 +78,7 @@ Claude and any model provider you use process what you give them under their own
 
 Checked against the code in `skills/life-arc/scripts/` and the SKILL.md files of this release.
 
-- Runs: four local Python scripts, `register.py`, `series_build.py`, `arc_forward.py` and `arc_render.py`. They import only the Python standard library (argparse, hashlib, html, json, math, re, sys, datetime, decimal, pathlib) and need Python 3.10 or later. They start no other program and use no network library.
+- Runs: four local Python scripts, `register.py`, `series_build.py`, `arc_forward.py` and `arc_render.py`. They import only each other and the Python standard library (argparse, bisect, calendar, contextlib, hashlib, html, importlib, json, math, re, sys, unicodedata, datetime, decimal, fractions, pathlib) and need Python 3.10 or later. They start no other program and use no network library.
 - Reads: the files in the working folder you name (`meta.json`, `rows.jsonl`, `fx.json`, and the series, forward-plan and tokens files you pass on the command line), the plugin's own `assets/` files, and, only when you pass `--document`, the bytes of that one file to compute its SHA-256 (its name and hash are stored; the file is not copied).
 - Writes: only into the working folder or to the output path you give: the three register files, the series JSON, and one HTML page. `register.py` creates the working folder if it does not exist. Nothing else is written.
 - Network: none. No script imports urllib, http, socket, requests or subprocess, and none fetches anything. The generated page carries its CSS and JavaScript inline, loads no web font, image, script or stylesheet from elsewhere, and the render step refuses a tokens file containing `@import`, `url(`, `http:` or `https:`. The page makes no network request when opened.

@@ -71,8 +71,13 @@ You will receive:
 |-------------|------------|
 | ≤3 independent claims | Base fee |
 | ≤20 total claims | Base fee |
-| >3 independent claims | +$480 per excess (large entity) |
-| >20 total claims | +$100 per excess (large entity) |
+| >3 independent claims | +$600 per excess (large entity) |
+| >20 total claims | +$200 per excess (large entity) |
+
+USPTO schedule effective 19 Jan 2025, read 30 Dec 2026. Small entities pay $240 and $80, micro
+$120 and $40. The base fee holds only without a multiple dependent claim: one or more of them adds
+$925 (small $370, micro $185), and each counts as as many claims as it names, as does every claim
+that depends on it (37 CFR 1.75(c)). Read the current table before paying: https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule
 
 **Recommendation:** Target 3 independent + 17 dependent = 20 total claims
 

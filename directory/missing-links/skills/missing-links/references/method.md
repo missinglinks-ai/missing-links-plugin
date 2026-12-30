@@ -31,6 +31,8 @@ The six kinds are this method's own list. No study shows that naming the kind he
 
 ## 3. The decision card
 
+First see whether `SKILL.md` asks for a review of this card. If it does, the review is step 1, before every other step; asking another person, which section 2 puts first, comes right after it. When it says the card is a draft, put the word DRAFT in the card's first line, and leave out the Odds line and the Forecast line.
+
 Write the card as plain text in the chat, in this shape, so the person can copy it and paste it back on the check date:
 
 ```

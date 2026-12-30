@@ -21,7 +21,9 @@ Every answer ends with how sure it is and the documents that would sharpen it, m
 - **`mine_run.py mine`** reads the one transcript file you name and writes `mine.json` and `mine.md` into the
   `--out` folder you name, with owner-only permissions (files 600; a folder it creates gets 700). It never writes
   through a symlink, never changes an existing folder's permissions (it refuses one open to group or others), never
-  overwrites an earlier report unless you pass `--force`, and puts the earlier pair back if a write fails. On Windows it
+  overwrites an earlier report unless you pass `--force`. With `--force`, if a write fails it tries to put the earlier
+  pair back and names any report it could not restore; a run stopped part way can leave one new and one old report, with
+  the earlier copies beside them as `.bak` files. On Windows it
   skips the permission checks (Windows has no such modes) and says so. Use a folder outside the plugin and outside any
   repository: the reports hold your own words.
 - **`odi_eval.py`** reads the job card, the plugin folder's test files and, if you pass one, a ratings file, and prints
@@ -60,3 +62,4 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 - 0.1.4: card check edge cases: class bases are judged left to right with each base's walrus applied before the next, a bare annotation with a subscript or attribute target is walked, a conditional `from unittest import *` keeps only TestCase when it already meant TestCase, a walrus anywhere in a generator expression counts as a rebinding, `(Alias := TestCase)` as a base is seen through; the rollback test names the full backup files.
 - 0.1.5: the licence changed from a single-user licence to the Functional Source License 1.1 (FSL-1.1-ALv2), with the `LICENSE` file replaced; the manifest's `license` field was changed and `repository` and `keywords` were added, and its homepage now names the public repository; the README has a new "What it runs, reads and sends" section written from the scripts, and an Install section; internal issue and pull request numbers were removed from these notes; the hygiene test leaves the one approved copyright line of `LICENSE` out of the private-name check, with tests for that. No script behaviour changed.
 - 0.1.6: the preflight reads a skill's `name` and `description` the way YAML reads them, and refuses an alias or a value that is not text; a bad rating is named with its line in the ratings file, and a card with a field of the wrong type is named by that field; a rule given in passing, such as "never overwrite one", is now caught by the miner's correction cues; a character the screen cannot show is printed as its escape.
+- 0.1.7: a report that was written well no longer ends as failed when an older copy cannot be removed; you get a warning that names the file. Asynchronous tests count as tests when a card is checked.

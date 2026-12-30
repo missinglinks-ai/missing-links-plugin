@@ -1,7 +1,8 @@
-# Worked Example: Retail Boutique Brief → Campaign
+<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 1, 4, 41); see NOTICES.md. -->
+# Worked Example: Retail Boutique Brief → Campaign (fictional example)
 
 **Business:** Bloom & Thread — women's clothing boutique, Charleston SC  
-**Canva tier:** Teams (no Enterprise)  
+**Canva tier:** Free (no brand-template autofill)  
 **HubSpot tier:** Marketing Hub Professional  
 **Brief source:** content-strategy skill output (approved by owner)
 
@@ -38,7 +39,7 @@ Voice: Warm, conversational, light humor. No corporate copy.
 
 ---
 
-## Stage 2: Canva asset generation (Pro/Teams path)
+## Stage 2: Canva asset generation (Free path)
 
 **Template selection exchange:**
 

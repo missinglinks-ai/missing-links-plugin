@@ -36,11 +36,13 @@ The rule (stated, never by feel):
           first in the ranked list. Status is always reported; the claim only applies the cap.
   3. Weight by grade (shown, not used for the level): confirmed 1, inferred 0.5, open 0.
   4. Ranking of gaps (every item not effectively confirmed): required before optional, then higher
-     impact first, then open before inferred, then id. The first gap is the input that moves
-     the answer most. Scoring and the ranked list share one definition: the same items count as
-     evidence, and a filing_receipt item of an office whose filing is not claimed is neither
-     scored nor asked for. So a level below high always comes with a non-empty list whose first
-     entry would raise it, and an empty list means the level is the top one reachable.
+     impact first, then open before inferred, then id. Two things override that order: a confirmed
+     item that only lacks a basis or date comes after every open or inferred one, and with no dated
+     evidence a sign-in check comes after the other open or inferred items. The first gap is the one
+     to settle first; settling it alone may not change the level. Scoring and the ranked list share
+     one definition: the same items count as evidence, and a filing_receipt item of an office whose
+     filing is not claimed is neither scored nor asked for. So a level below high always comes with a
+     non-empty list, and an empty list means the level is the top one reachable.
 
   --as-of DATE      the date to judge freshness on (default: today, UTC). Use it for repeatable runs.
   --before FILE     an earlier output of this script; adds a "moved" block (level before and

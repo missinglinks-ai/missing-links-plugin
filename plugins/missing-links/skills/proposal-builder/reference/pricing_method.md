@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 16); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 16); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Pricing Method
 
 Price from what this owner has actually charged. Not from a general estimate, not from an industry average, and never from a plausible-sounding number.
@@ -14,6 +14,7 @@ The owner can sanity-check a price in ten seconds if they can see what it was ba
 Pull past invoices and proposals for similar work:
 
 - The connected ledger's invoices with line detail (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books) — what was actually billed, which is what makes them comparable
+- A payments connector's charge history by customer (Square or another connected processor) when no ledger is connected — totals only, so the line arithmetic has to come from the owner
 - Past proposals in Drive or M365
 - An uploaded price list or rate card
 - Anything the owner pastes in

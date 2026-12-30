@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 51-52), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 92-93) or edited to read without them (lines 91); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 51-52), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 92-93) or edited to read without them (lines 91), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 63, 69-71); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Currency, country, and financial year — plugin-wide rule
 
 Scope: **every skill that emits an amount, a date in prose, or a period
@@ -61,15 +61,17 @@ record or ask.
 ## Thresholds
 
 Skills carry rounding and attention thresholds ("flag a difference over
-0.50," "expenses over 25 with no receipt," "vendors paid 600 or more").
+0.50," "expenses over 25 with no receipt," "vendors paid the 1099 limit or more").
 
 - **Write thresholds as numbers in the stored currency,** not as USD figures.
   `0.50`, `25`, and `200` are the plugin's rounding and attention cut-offs in
   whatever the business invoices in. They are judgment lines, not legal ones,
   and they do not need converting.
-- **A legal threshold names its law.** The 1099-NEC 600 line is US federal
-  law. A skill that uses it says so, and applies it only when `Country` is US.
-  There is no generic "contractor threshold"; the number belongs to a regime.
+- **A legal threshold names its law and year.** The 1099-NEC line is US federal
+  law: USD 600 for payments made through 2025, USD 2,000 for 2026, USD 2,100 for
+  2027, indexed after that; a state may differ. A skill that uses it says so, and applies it only
+  when `Country` is US. There is no generic "contractor threshold"; the number
+  belongs to a regime. The skill works in US dollars then, whatever the stored currency, also for what counts as near that limit: that is USD 200, and not the `200` above.
 
 ---
 

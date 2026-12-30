@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 63-64, 66); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 63-64, 66); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # QuickBooks — Reconciliation Reference
 
 ## Reports to pull
@@ -61,7 +61,10 @@ are splits of one transaction.
 "bank feed" or similar. Manual entries often lack a memo. Neither is a signal of a
 problem on its own, but it helps explain why a transaction might lack a receipt.
 
+**Processor transactions already in QB** — if the user has a payment processor syncing to QuickBooks
+by itself, its transactions will already appear in the register. Don't double-count
 them during reconciliation (Step 3). Check whether the QB deposit lines have
+the processor's name in the account or memo before matching.
 
 **Retainer / deposit transactions** — a customer deposit is not revenue until the
 work is delivered. If the user is on cash-basis accounting this distinction matters

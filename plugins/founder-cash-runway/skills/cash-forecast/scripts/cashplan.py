@@ -11,7 +11,7 @@ The plan file format is documented in skills/cash-plan-setup/references/plan-sch
 """
 from __future__ import annotations
 
-import argparse, copy, hashlib, json, random, re, sys  # noqa: E401
+import argparse, copy, errno, hashlib, json, os, random, re, sys  # noqa: E401
 import datetime as dt
 import unicodedata
 from decimal import Decimal, InvalidOperation
@@ -27,7 +27,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -63,7 +63,7 @@ def day_count(raw, where: str, negative_ok: bool = False) -> int:
         raise BadInput(f"{where}: must be a whole number of days")
     if num < 0 and not negative_ok:
         raise BadInput(f"{where}: must not be negative")
-    if abs(num) > MAX_DAYS:
+    if not -MAX_DAYS <= num <= MAX_DAYS:  # compared, not abs(): Decimal arithmetic overflows on "1e1000000"
         raise BadInput(f"{where}: must be at most {MAX_DAYS} days (ten years)")
     return int(num)
 
@@ -132,9 +132,9 @@ def rate_note_ok(note, as_of) -> bool:
         return False
     # words are runs of letters or digits; punctuation only ever separates them, never joins them
     words = re.findall(r"[^\W_]+", rest.lower())
-    real = [w for w in words if w not in NO_SOURCE_WORDS]
-    # digits alone never name a source: only the letters of the real words count
-    return sum(sum(c.isalpha() for c in w) for w in real) >= MIN_SOURCE_CHARS
+    # digits never name a source and never disguise a placeholder ("source00"): only a word's letters are judged
+    letters = ["".join(c for c in w if c.isalpha()) for w in words]
+    return sum(len(w) for w in letters if w not in NO_SOURCE_WORDS) >= MIN_SOURCE_CHARS
 
 
 def add_months(d: dt.date, n: int) -> dt.date:
@@ -181,9 +181,13 @@ def sha256_files(paths) -> str:
     return h.hexdigest()
 
 
-def read_json(path) -> dict:
+def read_json(path, held=None) -> dict:
+    """`held` takes a second handle on the file. Until that is closed, no other file can get this one's number on the disk."""
     try:
-        doc = json.loads(Path(path).read_bytes(), parse_float=Decimal)
+        with Path(path).open("rb") as fh:
+            if held is not None:
+                held.append(os.dup(fh.fileno()))
+            doc = json.loads(fh.read(), parse_float=Decimal)
     except (OSError, ValueError) as exc:
         raise BadInput(f"{path}: cannot read JSON: {exc}") from None
     if not isinstance(doc, dict):
@@ -934,6 +938,46 @@ def new_run_id(command, sha, args):
     return "cp-" + hashlib.sha256(f"{command}|{sha}|{now}|{fields}".encode()).hexdigest()[:12], now
 
 
+def is_plan(here, held, plan):
+    """The file that was read, whatever has become of it since, or the one at the plan's path by now."""
+    if os.path.samestat(here, os.fstat(held)):
+        return True
+    try:
+        return os.path.samestat(here, os.stat(plan))
+    except (FileNotFoundError, NotADirectoryError):
+        return False  # no plan stands there any more; one that can't be looked at may be this file, and nothing is written then
+
+
+def leads_to(out, held, plan):
+    """Is --out the plan? The plan's own path is, whatever stands there by now. Any other path or link is, if the file that it leads to is."""
+    if str(out) == str(plan):  # letter by letter: Windows takes PLAN.json and plan.json for one path, also in a folder where they are two files
+        return True
+    try:
+        here = os.stat(out)
+    except OSError:  # nothing is there yet, or can be seen: whatever is wrong shows when it is written
+        return False
+    return is_plan(here, held, plan)
+
+
+def save_refusal(text, out, held, plan):
+    """The report on a refused plan goes where --out says, but never over that plan. Where --out leads is asked now and not before: a link may have been turned."""
+    out.parent.mkdir(parents=True, exist_ok=True)  # first, as for every report: new/../plan.json is the plan once new/ is there
+    if leads_to(out, held, plan):
+        return
+    try:  # as for every report, but for what empties the file on the way
+        fh = open(out, "w", encoding="utf-8", opener=lambda name, how: os.open(name, how & ~os.O_TRUNC, 0o666))
+    except OSError as e:  # a link may lead to the plan only since that look, and the plan be one that can only be read; no other error is looked at again
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS) and leads_to(out, held, plan):
+            return
+        raise
+    with fh:
+        here = os.fstat(fh.fileno())
+        if not is_plan(here, held, plan):  # a file that was made just now in the place of a plan that is gone stays empty: a newer plan may be on its way into it
+            if here.st_size:  # a device can't be emptied, and need not be
+                fh.truncate(0)
+            fh.write(text)
+
+
 def emit(command, args, inputs, findings, result, code=0):
     sha = sha256_files(inputs)
     run_id, now = getattr(args, "_run_id", None) or new_run_id(command, sha, args)
@@ -941,7 +985,9 @@ def emit(command, args, inputs, findings, result, code=0):
            "inputs_sha256": sha, "generated_at": now, "today": args.today,
            "findings": findings, "result": result}
     text = json.dumps(doc, indent=1, default=str)
-    if getattr(args, "out", None):
+    if getattr(args, "out", None) and result is None:
+        save_refusal(text, Path(args.out), args._held[0], Path(args.plan))  # both as read_json takes a path: a slash at the end is dropped
+    elif getattr(args, "out", None):
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text, encoding="utf-8")
     print(text)
@@ -1029,10 +1075,10 @@ def main(argv=None) -> int:
             return 2
     inputs = [args.plan] + [getattr(args, k) for k in ("previous", "baseline", "csv", "actuals", "register")
                             if getattr(args, k, None) and Path(getattr(args, k)).exists()]
-    findings = []
+    findings, args._held = [], []
     try:
         today = day(args.today, "--today")
-        plan = Plan(read_json(args.plan), today)
+        plan = Plan(read_json(args.plan, args._held), today)
         plan.path = args.plan
         findings = check(plan)
         cmd = args.command
@@ -1043,6 +1089,7 @@ def main(argv=None) -> int:
         scope = ACCOUNT_REFUSALS if cmd in ("position", "actuals", "variance", "status", "record") else None
         if refusals(findings, scope):
             raise Refused(findings)
+        os.close(args._held.pop())  # only a refused plan is held until the report on it is written
         if cmd == "position":
             result = conf.attach(plan, cmd_position(plan, findings))
         elif cmd == "sharpen":
@@ -1081,6 +1128,9 @@ def main(argv=None) -> int:
     except (BadInput, KeyError, ValueError, TypeError, AttributeError, OSError, OverflowError) as exc:
         print(json.dumps({"engine": "cashplan", "error": f"bad input: {exc}"}), file=sys.stderr)
         return 2
+    finally:
+        for held in args._held:
+            os.close(held)
 
 
 if __name__ == "__main__":

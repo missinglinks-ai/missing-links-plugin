@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 68-69, 72); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 69) or edited to read without them (lines 68), and the rule for a sale in two sources is edited so that a sale only one of them has still counts (lines 72), and lines on how far back MYOB reports are edited (upstream lines 122); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Data Sources
 
 Metric-to-connector mapping. Pull everything in one parallel batch; never serially.
@@ -66,8 +66,10 @@ Drop rows whose metadata type marks them as a total before you rank, sum, or com
 
 | Source | What it's good for |
 |---|---|
+| Another connected processor | Settlements, fees, refunds, disputes, transaction detail, subscription revenue |
 | Square | In-person sales, per-location splits, tips |
 
+**Double-count risk.** A Shopify order settled through a payment processor appears in both, and counts once. Pick one system as the revenue source per report, state the choice in the summary, and use the other only for fees, timing and the sales the first one does not have, such as those taken at a till.
 
 ---
 
@@ -117,7 +119,7 @@ The ledger for MYOB shops. **Read-only.** Same P&L and receivables shape as Quic
 
 - **No bank or cash balances.** MYOB gives the AR and AP legs, never cash on hand. A cash-position metric sourced from MYOB is not available — say so rather than substituting AR.
 - **No customer contact detail.** Names and balances only.
-- **Three financial years.** Reporting covers the current and prior two financial years. A four-year comparison is not available; say so instead of returning a short series that looks complete.
+- **About three financial years.** Reporting covers about the current and prior two financial years (not stated on a MYOB page; check the first date returned). A four-year comparison may not be available; say so instead of returning a short series that looks complete.
 - Any period reference — "last quarter", "FYTD" — means the *business financial year* unless the owner says calendar. Resolve the financial-year dates once and reuse them across the run.
 
 ---

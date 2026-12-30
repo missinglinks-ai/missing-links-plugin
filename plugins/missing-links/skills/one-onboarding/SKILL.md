@@ -19,7 +19,7 @@ If `smb-onboard` is missing, steps 2 to 4 cannot run: say so, run step 1, then s
 
 Two things differ from Small Business as Anthropic ships it. Its connectors and skills carry this plugin's prefix, `missing-links:`, where its text says `small-business:`. And it has no connector for two payment services, whose lines are left out (`NOTICES.md` says why): if the person names a payment tool that has no connector here, take Small Business's own path for an unlisted tool, `build-connector`, and never suggest another tool instead.
 
-The QuickBooks connector that Small Business lists, `intuit-quickbooks`, is Intuit's older one and stops working in January 2027. When the person names QuickBooks or has this connector connected, say so in one line before anything is connected. Whether to connect it for the time that is left stays their choice.
+The QuickBooks connector that Small Business lists, `intuit-quickbooks`, is Intuit's older one, due to stop working in January 2027; the newer one comes with the Intuit QuickBooks plugin (United States only, read 30 Dec 2026). When the person names QuickBooks or has this connector connected, say so in one line before anything is connected. Up to January 2027, whether to connect the older one for the time left stays their choice; after that month, offer the plugin instead, or outside the United States offer to work from files they export from QuickBooks.
 
 ## 1. Detect what is present (ask nothing)
 

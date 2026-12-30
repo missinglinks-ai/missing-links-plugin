@@ -1,4 +1,5 @@
-# Worked example — Okonkwo Mechanical, July
+<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 1, 63-64); see NOTICES.md. -->
+# Worked example — Okonkwo Mechanical, July (fictional example)
 
 Ray Okonkwo runs Okonkwo Mechanical, an HVAC company with four techs. Canva
 Pro is connected. No Shopify (he is a service business, not retail). HubSpot
@@ -60,8 +61,8 @@ Generation budget for this batch:
   Total designs:       18
   API calls (approx):  ~90
 
-Canva's limit is 100 requests a minute. Running one row at a time with a
-30-second gap, this takes about 2 minutes. Proceed?
+Canva's limits are per step (exports: 20 a minute). Running one row at a time
+with a 30-second gap, this takes about 3 minutes. Proceed?
 ```
 
 Ray says yes at the default. Locked at 3 for the session.

@@ -1,3 +1,4 @@
+<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 53, 75, 317, 319); see NOTICES.md. -->
 # Gotchas
 
 Common failure modes for the canva-creator skill.
@@ -50,7 +51,7 @@ help you write the copy here."
 
 ## Gotcha: Generating without a budget plan
 
-**Why it matters:** Canva caps API usage at 100 requests/minute per token,
+**Why it matters:** Canva limits each API operation per minute (exports: 20 per user),
 and each design costs ~5 calls (autofill + export + polling). A 10-row
 campaign with 4 candidates per row generates 40 designs and ~200 API
 calls — and the math gets worse with parallelism. Without a pre-flight
@@ -72,7 +73,7 @@ Pre-flight: "8 Canva rows × 3 candidates = 24 designs, ~120 API calls.
 Proceed at default 3 candidates per row?"
 
 Stage 3: row 1's 3 candidates fire in parallel → 30s pause → row 2 →
-30s pause → row 3 → … finishes at ~12 designs/minute, well under the
+30s pause → row 3 → … finishes at ~6 designs/minute, well under the
 quota.
 
 If quota does hit anyway: stop, surface progress, ask the owner
@@ -314,9 +315,9 @@ once all complete, export each → verify visually → then present.
 
 ---
 
-## Gotcha: Auto-selecting a brand template for Pro/Teams users
+## Gotcha: Auto-selecting a template design for Free users
 
-**Why it matters:** Pro/Teams users have no brand-template API access. If
+**Why it matters:** Free users have no brand-template API access. If
 Claude guesses a template by name and generates with the wrong one, the owner
 gets designs in the wrong colors/fonts and has to redo the work in Canva
 manually.

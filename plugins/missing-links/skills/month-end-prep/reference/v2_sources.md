@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 118-119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 80); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 118-119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 80); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # More sources
 
 More systems reconciled. Same close sequence, same packet.
@@ -116,6 +116,8 @@ The close packet gets forwarded to accountants and lenders. It has to say what i
 
 ```
 Reconciled: Xero (ledger: bills, invoices, and bank transactions), Shopify
+(settlements), Ramp (cards).
+Not available: Square — auth expired Jul 24. Square activity is not included
 in this close.
 ```
 

@@ -14,7 +14,7 @@ description: >
   no brief — "I need to post more," "what should we post" — use
   social-content-engine instead; it owns the standing calendar.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 402) or edited to read without them (lines 401, 403-404); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 402) or edited to read without them (lines 401, 403-404), and lines on Canva plans, limits and image size are edited (upstream lines 53-55, 85-86, 133, 135, 194, 213-214, 219, 221, 426); see NOTICES.md. -->
 
 # Canva Creator
 
@@ -51,9 +51,9 @@ Before Stage 1, confirm:
    have one from the content-strategy skill, or would you like to write
    one now?"
 
-2. **Canva tier.** Pro/Teams require manual template selection from the
-   user's library (no autofill API). Enterprise can autofill from brand
-   templates.
+2. **Canva tier.** Pro, Teams and Enterprise can autofill from brand
+   templates. Free requires manual template selection from the user's
+   library (no autofill API).
 
 3. **HubSpot tier.** Social staging requires Marketing Hub Professional.
    Starter or Free → skip Stage 5 and export a CSV instead
@@ -83,8 +83,8 @@ Before Stage 1, confirm:
      Total designs:       24
      API calls (approx):  ~120  (autofill + export + polling)
 
-   Canva limit: 100 requests/minute. This will take ~2-3 minutes of
-   generation, well within your tier limits. Proceed?
+   Canva limits each step (exports: 20 a minute). This will take about
+   4 minutes of generation, well within that. Proceed?
    ```
 
    If the projected total designs exceeds 30, recommend single-candidate
@@ -131,9 +131,9 @@ a manifest of what the template needs and what's already available.
    have 1-2 image slots; carousels and product grids can have 5+. List
    them individually (`Header_Image`, `Product1_Image`, `Product2_Image`,
    …) — never roll them up as "product images."
-   - Enterprise: read field names from `dataset[].label` on the brand
+   - Pro, Teams, Enterprise: read field names from `dataset[].label` on the brand
      template (`GET /v1/brand-templates/{id}`).
-   - Pro/Teams: count every distinct image rectangle in the template.
+   - Free: count every distinct image rectangle in the template.
 
 2. **Inventory available assets.** Text content from the brief (product
    names, offer copy, taglines, pricing), product image URLs read from the
@@ -192,7 +192,7 @@ Generate designs **one calendar row at a time**, with 3 candidates per row
 generate candidates → verify → export → visually check → retry failures
 → present → wait for owner pick → next row. Pause 30 seconds between
 rows. This caps the burst at 3 generations + 3 exports per ~30s — well
-under Canva's 100 req/min rate limit. Do not parallelize multiple rows;
+under Canva's limit of 20 exports a minute. Do not parallelize multiple rows;
 one row at a time is the protection that keeps the owner from hitting
 quota mid-campaign.
 
@@ -211,15 +211,18 @@ render on their own, don't re-embed.
 
 1. **Resolve template.** (Once per session — same template across rows
    unless the calendar mixes asset types.)
-   - Enterprise: `GET /v1/brand-templates` filtered by asset type.
-   - Pro/Teams: `GET /v1/designs?ownership=any&query={template name}`,
+   - Pro, Teams, Enterprise: `GET /v1/brand-templates?dataset=non_empty`
+     filtered by asset type, surface top 3 to the owner, confirm one. If there
+     is no brand template with data fields that suits, follow the Free lines
+     for this campaign, here and in Stage 2.
+   - Free: `GET /v1/designs?ownership=any&query={template name}`,
      surface top 3 to the owner, confirm one before generating.
 
 2. **Generate the row's candidates in parallel.** Fire the row's 3
    candidates simultaneously (or N from pre-flight).
-   - Enterprise: `POST /v1/autofills` per candidate with the template ID
+   - Pro, Teams, Enterprise: `POST /v1/autofills` per candidate with the template ID
      and field values. Poll all jobs concurrently.
-   - Pro/Teams: `POST /v1/designs` to create copies. Describe the text and
+   - Free: `POST /v1/designs` to create copies. Describe the text and
      image edits the owner applies in Canva; collect design IDs back.
 
 3. **Verify job status.** For each candidate, confirm
@@ -423,7 +426,7 @@ the owner declined this session.
 - **Never embed `design.canva.ai` URLs in messages.** They expire.
 - **Never regenerate the whole row when one candidate fails.**
   Per-candidate retry only.
-- **Never auto-select a template for Pro/Teams users.** Always confirm.
+- **Never auto-select a template, on any plan.** Always confirm.
 - **Never skip slot-by-slot inventory.** Multi-slot templates render
   placeholder landscapes when any slot is empty.
 - **Never skip Checkpoint 1.** Generating before the calendar is approved

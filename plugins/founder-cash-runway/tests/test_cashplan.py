@@ -1,14 +1,18 @@
 """Tests for the cashplan engine. Run: python -m unittest discover -s tests"""
 import contextlib
 import copy
+import errno
 import io
 import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True  # keep the package free of __pycache__ (test_hygiene)
 ROOT = Path(__file__).resolve().parents[1]
@@ -398,6 +402,282 @@ class BadInputExits(unittest.TestCase):
                        "--register", str(d / "reg" / "register.jsonl")])
         self.assertEqual(code, 0)
         self.assertTrue((d / "plan.json").exists() and (d / "reg" / "register.jsonl").exists())
+
+    def test_a_refusal_is_never_written_over_the_plan(self):
+        """`record` is told to write the plan back to the same file; a refused one once put its report there instead.
+        Every other file that `--out` names gets the report, one that already stands there included."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))  # the same account twice
+        p, older = self.f.write("twice.json", bad), self.f.write("older.json", {"report": "an older one, and longer" * 200})
+        folder, plan, links, tried = Path(p).parent, Path(p).read_bytes(), [], []
+        for make in (os.link, os.symlink):  # other names of the same file; left out where the disk or the system refuses to make one
+            name = str(folder / (make.__name__ + ".json"))
+            with contextlib.suppress(OSError):
+                make(p, name)
+                links.append(name)
+        (folder / "later").mkdir()
+        ahead, to = [], "later/report.json"
+        with contextlib.suppress(OSError):
+            for n in range(99):  # links to links to a report that is not there yet, as many as the system follows: 40 on Linux
+                (folder / f"link-{n}.json").symlink_to(to)
+                (folder / f"link-{n}.json").write_text("", encoding="utf-8")
+                to = f"link-{n}.json"
+                ahead = [str(folder / to)]
+        for argv in (["record", "--account", "current", "--balance", "9000", "--as-of", TODAY, "--source", "made-up statement",
+                      "--register", p + ".reg"], ["baseline"], ["simulate"]):
+            (folder / "later" / "report.json").unlink(missing_ok=True)
+            reports = [older, older + "/", *ahead, str(folder / argv[0] / "new" / "twice.json")]  # one that stands there, also with a slash behind it, and for each command a new one with the plan's name in a folder of its own
+            detours = [str(folder / way / "twice.json") for way in (f"../{folder.name}", f"new-{argv[0]}/..", f"new-{argv[0]}/deeper/../..")]
+            names = [p, p + "/", *links, *detours]  # the plan: itself, its other names, three detours, two through a folder that is not there
+
+            def opened(name, mode="r", **more):
+                if set(mode) & set("wax+") and os.fspath(name) in names:  # whatever could write
+                    tried.append(name)
+                    raise PermissionError(f"{name} may only be read")
+                return open(name, mode, **more)
+            for out in [*names, os.devnull, *reports]:  # and a device, which can't be emptied
+                with self.subTest(argv[0], out=out), mock.patch.object(cashplan, "open", opened, create=True), \
+                        mock.patch.object(cashplan, "new_run_id", wraps=cashplan.new_run_id) as numbered:
+                    Path(p).write_bytes(plan)
+                    code, said = run([argv[0], "--plan", p + "/" * (out in reports), "--today", TODAY, "--out", out, *argv[1:]])  # for the reports, the plan with a slash behind it
+                    self.assertEqual((code, said["findings"][0]["code"], said["inputs_sha256"]), (3, "DUPLICATE_ID", cashplan.sha256_files([p])))
+                    self.assertEqual(numbered.call_args.args[2].out, out)  # the run's number is made from what was asked
+                    self.assertEqual((Path(p).read_bytes(), tried), (plan, []))  # and nothing tried to open it for writing
+                    if out in reports:
+                        self.assertEqual((json.loads(Path(out).read_text(encoding="utf-8")), os.stat(out.rstrip("/")).st_mode), (said, os.stat(older).st_mode))  # a new one may be read by whoever may read any new file
+
+    def test_two_refusals_at_once_do_not_write_one_behind_the_other(self):
+        """Both had emptied the file before either wrote, and the one report stood whole behind the other. Each writes from the top, as every report does."""
+        p, report, emptied = self.f.write("plan.json", tiny_plan()), self.f.write("older.json", "an older report"), threading.Barrier(2, timeout=30)
+
+        def opened(name, mode="r", **more):
+            fh = open(name, mode, **more)
+            if os.fspath(name) == report:
+                fh.write = lambda text, write=fh.write: (emptied.wait(), write(text))
+            return fh
+        with mock.patch.object(cashplan, "open", opened, create=True), ThreadPoolExecutor(2) as both, open(p, "rb") as held:
+            list(both.map(lambda text: cashplan.save_refusal(text, Path(report), held.fileno(), p), ("one", "three")))
+        self.assertIn(Path(report).read_text(encoding="utf-8"), ("three", "oneee"))  # the later one on top; the end of a longer one stays, as with every report
+
+    def test_a_link_that_turns_to_the_plan_meanwhile(self):
+        """`--out` is a link to a report. It leads to the plan by the time that the report is written."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p, older = self.f.write("twice.json", bad), self.f.write("older.json", "an older report")
+        plan, link = Path(p).read_bytes(), Path(p).with_name("link.json")
+
+        def turned(name, mode="r", **more):  # after the look at `--out`, and before the file is opened
+            if name == link and mode == "w":
+                link.unlink()
+                make(p, link)
+                if emptied:
+                    Path(p).write_bytes(b"")
+                if read_only:
+                    raise OSError(read_only, os.strerror(read_only))
+            return open(name, mode, **more)
+        for make, read_only, emptied in ((os.link, 0, False), (os.symlink, 0, False), *((make, why, False) for make in (os.link, os.symlink) for why in (errno.EACCES, errno.EPERM, errno.EROFS)),  # and to a plan that may only be read
+                                         (os.link, 0, True), (os.symlink, 0, True)):  # and to one that somebody has just emptied, to write a newer one into it
+            with self.subTest(make.__name__, read_only=read_only, emptied=emptied):
+                Path(p).write_bytes(plan)
+                try:
+                    link.unlink(missing_ok=True)
+                    make(older, link)
+                except OSError as e:
+                    self.skipTest(f"no such links here: {e}")
+                with mock.patch.object(cashplan, "open", turned, create=True):
+                    code, said = run(["baseline", "--plan", p, "--today", TODAY, "--out", str(link)])
+                self.assertEqual((code, said["findings"][0]["code"]), (3, "DUPLICATE_ID"))
+                self.assertTrue(link.samefile(p))
+                self.assertEqual((Path(p).read_bytes(), Path(older).read_text(encoding="utf-8")), (b"" if emptied else plan, "an older report"))
+
+    def test_a_plan_whose_place_another_file_takes_meanwhile(self):
+        """When the report is written, another file stands at the plan's path, or none, and somebody has worked on the first plan, under its second name.
+        `--out` is that name, the path, a link that leads there, a second name of the newer one, or the path in capitals on a disk that takes them for small letters.
+        What it leads to by then counts, and not what it led to before: two links are turned meanwhile, one to the plan and one from the plan to an older report, and
+        one way goes through a folder that is not there yet. Where no plan stands there any more, nothing is made at the plan's own path, and nothing is written there
+        under any other name: the file that is made to see where such a name leads stays empty."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p = self.f.write("twice.json", bad)
+        folder, plan, check = Path(p).parent, Path(p).read_bytes(), cashplan.check
+        second, third, report, older, capitals, chain, turning, away = (folder / name for name in ("second.json", "third.json", "report.json", "older.json", "TWICE.json", "chain.json", "turning.json", "away.json"))
+        detour = folder / "new" / ".." / "twice.json"
+        try:
+            (folder / "link.json").symlink_to("twice.json")
+            chain.symlink_to("link.json")  # a link to a link to the plan
+        except OSError as e:
+            self.skipTest(f"no such links here: {e}")
+
+        def read_only(name, mode="r", **more):
+            if name == second and mode == "w":
+                raise PermissionError(f"{name} may only be read")
+            return open(name, mode, **more)
+
+        def moved(name, mode="r", **more):  # the new report is moved into the plan's place, and somebody writes a newer plan into it
+            fh = open(name, mode, **more)
+            if name == report and mode == "w":
+                report.replace(p)
+                Path(p).write_bytes(b"a newer plan")
+            return fh
+
+        def alike(name, *how, stat=os.stat, **more):  # for the disk, TWICE.json is twice.json
+            other = {p: capitals, str(capitals): p}.get(str(name))
+            return stat(other if other and not os.path.lexists(name) and os.path.lexists(other) else name, *how, **more)
+        for newer, slash in ((b"a newer plan", ""), (b"a newer plan", "/"), (b"", ""), (None, "")):  # the plan is named with a slash behind it too, and is empty where somebody is about to write it
+            def replaced(read):  # after the plan is read, and before the report is written
+                try:
+                    Path(p).unlink()
+                except OSError as e:
+                    self.skipTest(f"an open file can't be taken away here: {e}")
+                second.write_bytes(plan + b"\n")
+                for link, target in ((turning, p if newer is None else second), (away, older)):
+                    link.unlink()
+                    link.symlink_to(target)
+                if newer is not None:
+                    Path(p).write_bytes(newer)
+                    os.link(p, third)
+                return check(read)
+            for out, opened in ((second, open), (second, read_only), (p, open), (p + "/", open), (detour, open), (turning, open), (chain, open), (capitals, open), (away, open), (report, open), (report, moved),
+                                *([] if newer is None else [(third, open)])):
+                with self.subTest(newer=newer, slash=slash, out=out, opened=opened):
+                    for f in (Path(p), second, third, report, turning, away, capitals):
+                        f.unlink(missing_ok=True)
+                    with contextlib.suppress(FileNotFoundError):
+                        (folder / "new").rmdir()
+                    Path(p).write_bytes(plan)
+                    older.write_text("an older report", encoding="utf-8")
+                    turning.symlink_to(older)
+                    away.symlink_to(p)
+                    try:
+                        os.link(p, second)
+                    except OSError as e:
+                        self.skipTest(f"no such links here: {e}")
+                    with mock.patch.object(cashplan, "check", replaced), mock.patch.object(cashplan, "open", opened, create=True), mock.patch.object(os, "stat", alike):
+                        code, said = run(["baseline", "--plan", p + slash, "--today", TODAY, "--out", str(out)])
+                    self.assertEqual((code, said["findings"][0]["code"], second.read_bytes()), (3, "DUPLICATE_ID", plan + b"\n"))
+                    if out in (away, report) and opened == open:
+                        self.assertEqual(json.loads(out.read_text(encoding="utf-8")), said)
+                    else:
+                        there = b"" if newer is None and out in (detour, turning, chain, capitals) else b"a newer plan" if opened == moved else newer
+                        at = capitals if newer is None and out == capitals else Path(p)
+                        self.assertEqual((older.read_text(encoding="utf-8"), at.read_bytes() if at.exists() else None, capitals.name in os.listdir(folder)), ("an older report", there, at == capitals))
+
+    def test_a_report_with_the_name_of_the_plan_in_capitals(self):
+        """For Windows two paths are one if only capitals and small letters differ. In some of its folders they are two files all the same."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p, report = self.f.write("twice.json", bad), self.f.write("TWICE.json", "an older report")
+        if os.path.samefile(p, report):
+            self.skipTest("one file on this disk")
+        with mock.patch.object(type(Path(p)), "__eq__", lambda one, other: str(one).lower() == str(other).lower()):
+            code, said = run(["baseline", "--plan", p, "--today", TODAY, "--out", report])
+        self.assertEqual((code, json.loads(Path(report).read_text(encoding="utf-8")), Path(p).read_text(encoding="utf-8")), (3, said, json.dumps(bad)))
+
+    def test_a_newer_plan_that_cannot_be_looked_at(self):
+        """A newer plan stands at the path by the time that the report is written, and `--out` is a second name of it. Where its folder is closed by then,
+        nobody can tell that it is the plan: nothing is written, and the error is told. Where the way to it is gone, it is a plan no more."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p, second, check = Path(self.f.dir.name) / "twice.json", Path(self.f.dir.name) / "second.json", cashplan.check
+
+        def replaced(plan):
+            try:
+                os.replace(second, p)
+                os.link(p, second)
+            except OSError as e:
+                self.skipTest(f"an open file can't be replaced here, or has one name only: {e}")
+            return check(plan)
+        for why, end in ((PermissionError(13, "Permission denied"), self.assertRaises(PermissionError)), (NotADirectoryError(20, "Not a directory"), contextlib.nullcontext())):
+            closed = []
+
+            def look(name, *how, stat=os.stat, **more):
+                if closed and str(name) == str(p):
+                    raise why
+                return stat(name, *how, **more)
+
+            def saved(*how, save=cashplan.save_refusal):
+                closed.append(True)
+                save(*how)
+            with self.subTest(why=why):
+                second.unlink(missing_ok=True)
+                self.f.write(p.name, bad)
+                self.f.write(second.name, "a newer plan")
+                with mock.patch.object(cashplan, "check", replaced), mock.patch.object(cashplan, "save_refusal", saved), mock.patch.object(os, "stat", look), \
+                        contextlib.redirect_stdout(io.StringIO()) as said, end:
+                    self.assertEqual(cashplan.main(["baseline", "--plan", str(p), "--today", TODAY, "--out", str(second)]), 3)
+                self.assertEqual((second.read_text(encoding="utf-8"), said.getvalue()), ("a newer plan", "") if isinstance(why, PermissionError) else (said.getvalue().rstrip("\n"), said.getvalue()))
+
+    def test_a_report_with_the_number_of_a_plan_that_is_gone(self):
+        """Many a disk gives the number of a deleted file to the next new one, but not while the file is open. The plan is taken away after it is read, and a
+        report of the same size and time is made anew then: it is not the plan, and gets the list. The plan is held until that is written, and no longer. One
+        that is taken is not held while the command runs."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p, check, held = Path(self.f.write("twice.json", bad)), cashplan.check, []
+        report, read = p.with_name("report.json"), p.stat()
+
+        def gone(plan):
+            try:
+                p.unlink()
+            except OSError as e:
+                self.skipTest(f"an open file can't be taken away here: {e}")
+            report.write_bytes(b"r" * read.st_size)
+            os.utime(report, ns=(read.st_atime_ns, read.st_mtime_ns))
+            return check(plan)
+
+        def saved(text, out, handle, plan, save=cashplan.save_refusal):
+            held.append(handle)
+            self.assertTrue(os.path.samestat(os.fstat(handle), read))
+            save(text, out, handle, plan)
+        with mock.patch.object(cashplan, "check", gone), mock.patch.object(cashplan, "save_refusal", saved):
+            code, said = run(["baseline", "--plan", str(p), "--today", TODAY, "--out", str(report)])
+        self.assertEqual((code, json.loads(report.read_text(encoding="utf-8")), len(held)), (3, said, 1))
+        self.assertRaises(OSError, os.fstat, held[0])
+
+        def taken(plan, *how):
+            self.assertRaises(OSError, os.fstat, held[1])
+            return {"taken": True}
+        with mock.patch.object(os, "dup", lambda handle, dup=os.dup: held.append(dup(handle)) or held[-1]), mock.patch("burn.cmd_baseline", taken):
+            code, said = run(["baseline", "--plan", self.f.write("plan.json", tiny_plan()), "--today", TODAY, "--out", str(report)])
+        self.assertEqual((code, said["result"], len(held)), (0, {"taken": True}, 2))
+
+    def test_a_refusal_that_cannot_be_saved_is_an_error(self):
+        """As for every report: the error of the file is told and nothing is printed, also where `--out` leads to the plan by then."""
+        bad = tiny_plan()
+        bad["accounts"].append(dict(bad["accounts"][0]))
+        p = self.f.write("twice.json", bad)
+        plan, link, older = Path(p).read_bytes(), Path(p).with_name("link.json"), self.f.write("older.json", "an older report")
+        through, missing = Path(older) / ".." / "twice.json", Path(older).with_name("missing") / ".." / "twice.json"  # a file is no folder; Windows reads both as the plan's own path
+
+        def no_more_files(name, mode="r", **more):  # that is told, also where the link is turned to the plan right then
+            if name == link and mode == "w":
+                link.unlink()
+                link.symlink_to(p)
+                raise OSError(errno.EMFILE, "Too many open files")
+            return open(name, mode, **more)
+
+        def full(name, mode="r", **more):
+            fh = open(name, mode, **more)
+            if name == link and mode == "w":
+                def write(text):
+                    link.unlink()
+                    link.symlink_to(p)
+                    raise OSError(28, "No space left on device")
+                fh.write = write
+            return fh
+        for out, target, opened in ((Path(p).parent, None, open), *([] if through.exists() else [(through, None, open), (link, through, open), (link, missing, open)]),
+                                    (link, link, open), (link, older, no_more_files), (link, older, full)):  # a folder, a way through a file, links through that file and through a missing folder, a link in a ring, a file that can't be opened, a full disk
+            with self.subTest(out=out, target=target), mock.patch.object(cashplan, "open", opened, create=True):
+                if target:
+                    try:
+                        link.unlink(missing_ok=True)
+                        link.symlink_to(target)
+                    except OSError as e:
+                        self.skipTest(f"no such links here: {e}")
+                with contextlib.redirect_stdout(io.StringIO()) as said, self.assertRaises(OSError):
+                    cashplan.main(["baseline", "--plan", p, "--today", TODAY, "--out", str(out)])
+                self.assertEqual((said.getvalue(), Path(p).read_bytes()), ("", plan))
+        self.assertTrue(link.samefile(p))
 
 
 class SourcesInOrder(unittest.TestCase):

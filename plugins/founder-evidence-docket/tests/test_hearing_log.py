@@ -55,6 +55,31 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.run_(*base, "--given-by", "lawyer", "--period-source", "D001 and C9").returncode, 3)
         self.assertEqual(json.loads(self.rec.read_text(encoding="utf-8"))["counsel_dates"], [])
 
+    def test_a_folder_that_climbs_out_is_refused_by_every_command(self):
+        d = json.loads(self.rec.read_text(encoding="utf-8"))
+        d.setdefault("meta", {})["evidence_dir"] = ".."
+        self.rec.write_text(json.dumps(d), encoding="utf-8")
+        before = self.rec.read_bytes()
+        for cmd in (["add-evidence", "--kind", "chat", "--title", "t", "--received-from", "r"],
+                    ["add-ask", "--ask", "q", "--to", "w", "--channel", "c", "--sent-on", "2033-04-01",
+                     "--follow-up-by", "2033-04-05"],
+                    ["answer-ask", "--row", "1", "--answered-on", "2033-04-02", "--answer", "a"],
+                    ["add-date", "--what", "w", "--event", "e", "--event-date", "2033-04-01"],
+                    ["confirm-date", "--row", "1", "--confirmed-by", "D001"],
+                    ["mark-swept", "--swept", "2033-04-01", "--next-check-by", "2033-04-05"]):
+            r = self.run_(*cmd)
+            self.assertEqual(r.returncode, 3, cmd[0])
+            self.assertIn("meta.evidence_dir", r.stderr)
+        self.assertEqual(self.rec.read_bytes(), before)
+
+    def test_a_number_or_address_as_the_channel_of_an_ask_is_refused(self):
+        before = self.rec.read_bytes()
+        for channel in ("555 010 " + "9876", "keeper" + "@example.com"):
+            r = self.run_("add-ask", "--ask", "q", "--to", "w", "--channel", channel, "--sent-on", "2033-04-01",
+                          "--follow-up-by", "2033-04-05")
+            self.assertEqual(r.returncode, 3, channel)
+        self.assertEqual(self.rec.read_bytes(), before)
+
     def test_add_evidence_continues_the_numbers(self):
         r = self.run_("add-evidence", "--kind", "chat", "--title", "lawyer's mobile chat",
                       "--received-from", "lawyer, WhatsApp mobile", "--number-last4", "5126", "--read-on", "2033-04-20")

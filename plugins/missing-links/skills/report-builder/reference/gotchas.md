@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 32, 37, 46); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 32, 37, 46); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Gotchas
 
 Failure modes that produce a report that looks right and is quietly wrong. Those are the dangerous ones — owners forward these reports to banks, boards, and accountants.
@@ -30,10 +30,12 @@ Same data, honest comparison, opposite conclusion.
 
 ## Gotcha: the same sale counted twice
 
+**Why it matters:** A Shopify order settled through a payment processor and recorded in QuickBooks exists in three systems. Summing across connected sources inflates revenue, sometimes by double.
 
 ### Bad
 
 ```
+Pull revenue from QuickBooks + Shopify + Square, sum all three.
 Report shows USD 129,000. Actual revenue was USD 43,000.
 ```
 
@@ -42,6 +44,7 @@ Report shows USD 129,000. Actual revenue was USD 43,000.
 ```
 Pick one system as the revenue source. Say which:
 
+Revenue — USD 43,000 (source: QuickBooks; Shopify and Square used for
           fulfillment and fee detail only)
 ```
 

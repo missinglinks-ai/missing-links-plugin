@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 23); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 23); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # More sources
 
 More signal behind the brief. The brief itself is unchanged in shape.
@@ -21,6 +21,7 @@ The best source for anything the brief says about specific products.
 ---
 
 
+## A payment processor
 
 Subscription and recurring revenue, where the business has any. Useful for spotting a product whose one-time sales are flat but whose recurring base is growing, which changes what to promote and how.
 

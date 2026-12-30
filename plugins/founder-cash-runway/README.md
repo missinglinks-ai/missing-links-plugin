@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.8
+Release: plugin 0.1.9
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -88,6 +88,10 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.9
+
+- 0.1.9: when a plan is refused and the place named for the report is that same plan, the list of problems is shown and the plan file stays as it was. Before, the report was written over it. A placeholder with digits stuck to it ("source00") still counts as a missing source, and an impossible number of days is refused with a plain message
 
 ## What changed in 0.1.8
 

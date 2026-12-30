@@ -55,7 +55,7 @@ You will receive:
 
 | Requirement | Standard |
 |-------------|----------|
-| File format | DOCX (avoid $400 surcharge) |
+| File format | DOCX (avoid the non-DOCX surcharge: $430 large, $172 small, $86 micro) |
 | Margins | Top: 2cm, Bottom: 2cm, Left: 2.5cm, Right: 2cm |
 | Font | Times New Roman, Arial, or Courier (11pt+) |
 | Line spacing | 1.5 or double |
@@ -69,7 +69,7 @@ You will receive:
 | Format | Single sentence each |
 | Numbering | Arabic numerals (1, 2, 3...) |
 | Base fee | 3 independent, 20 total |
-| Excess fees | +$480/independent, +$100/claim over 20 |
+| Excess fees (large entity, USPTO 2025 schedule) | +$600/independent over 3, +$200/claim over 20, +$925 once for any multiple dependent claim |
 
 ### Abstract Requirements
 
@@ -173,9 +173,14 @@ Return the COMPLETE compliance report:
 
 | Category | Count | Threshold | Excess | Fee |
 |----------|-------|-----------|--------|-----|
-| Total claims | [N] | 20 | [N-20] | $[N×100] |
-| Independent | [N] | 3 | [N-3] | $[N×480] |
-| **Excess fees** | | | | **$[total]** |
+| Total claims | [N] | 20 | [N-20, or 0] | $[excess × rate] |
+| Independent | [N] | 3 | [N-3, or 0] | $[excess × rate] |
+| Multiple dependent claim | [yes or no] | none | | $[one fee for the application, or 0] |
+| **Claim fees** | | | | **$[total]** |
+
+Rates (large / small / micro, USPTO 2025 schedule, read 30 Dec 2026): each claim over 20
+$200 / $80 / $40; each independent over 3 $600 / $240 / $120; any multiple dependent claim
+$925 / $370 / $185, once.
 
 **Format Compliance:**
 
@@ -195,7 +200,7 @@ Return the COMPLETE compliance report:
 | Requirement | Status | Current | Required |
 |-------------|--------|---------|----------|
 | File format | [✅/❌] | [Format] | DOCX |
-| DOCX surcharge | | | $400 if not DOCX |
+| DOCX surcharge | | | $430 / $172 / $86 if not DOCX |
 
 ### Specification Format
 
@@ -239,36 +244,45 @@ Return the COMPLETE compliance report:
 
 ## US route only: 8. Fee Calculation
 
-### Base Fees (Large Entity - 2024)
+### Base Fees (USPTO schedule effective 19 Jan 2025, read 30 Dec 2026; filed electronically)
 
-| Fee Type | Amount |
-|----------|--------|
-| Basic filing fee | $320 |
-| Search fee | $700 |
-| Examination fee | $800 |
-| **Subtotal** | **$1,820** |
+| Fee Type | Large | Small | Micro |
+|----------|-------|-------|-------|
+| Basic filing fee | $350 | $70 | $70 |
+| Search fee | $770 | $308 | $154 |
+| Examination fee | $880 | $352 | $176 |
+| **Subtotal** | **$2,000** | **$730** | **$400** |
 
 ### Excess Claim Fees
 
-| Category | Calculation | Amount |
-|----------|-------------|--------|
-| Claims over 20 | [N-20] × $100 | $[X] |
-| Independent over 3 | [N-3] × $480 | $[X] |
-| **Subtotal** | | **$[X]** |
+| Category | Large | Small | Micro | Amount |
+|----------|-------|-------|-------|--------|
+| Claims over 20 | [N-20] × $200 | [N-20] × $80 | [N-20] × $40 | $[X] |
+| Independent over 3 | [N-3] × $600 | [N-3] × $240 | [N-3] × $120 | $[X] |
+| Any multiple dependent claim | $925 | $370 | $185 | $[X] |
+| **Subtotal** | | | | **$[X]** |
 
 ### Size Fee (if applicable)
 
-| Category | Criteria | Fee |
-|----------|----------|-----|
-| Application size fee | >100 sheets | $400 per 50 sheets |
+| Category | Criteria | Large | Small | Micro |
+|----------|----------|-------|-------|-------|
+| Application size fee | each 50 sheets over 100 | $450 | $180 | $90 |
+
+Count claims as the office does: a multiple dependent claim is as many claims as it names, and so is every
+claim that depends on it (37 CFR 1.75(c)). An excess below zero is zero. For the size fee, the office
+counts 75% of the pages as its own system renders an electronic filing (37 CFR 1.52(f)(2)), and a part of 50
+counts as 50: it starts at 134 rendered pages, on paper at sheet 101. Say which count was used: pages in the
+person's own file can differ, so near 134 the PDF shown by the filing system decides.
 
 ### Total Fees
 
-| Category | Amount |
+| Category | Amount (from that entity's column, not a percentage of the large total) |
 |----------|--------|
 | Large Entity | $[total] |
-| Small Entity (50% discount) | $[total/2] |
-| Micro Entity (75% discount) | $[total/4] |
+| Small Entity | $[total] |
+| Micro Entity | $[total] |
+
+Read the current table before paying: https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule
 
 ---
 
@@ -384,5 +398,5 @@ Your check MUST:
 
 - Formality issues delay examination - catch them before filing
 - Fee calculation must be accurate for client budgeting
-- DOCX format required to avoid $400 surcharge
+- DOCX format required to avoid the non-DOCX surcharge ($430 large entity, 2025 schedule)
 - Return COMPLETE report - do NOT say "I will write"

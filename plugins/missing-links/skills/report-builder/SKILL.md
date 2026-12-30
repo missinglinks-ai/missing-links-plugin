@@ -14,7 +14,7 @@ description: >
   a KPI dashboard." Reach for it even when the owner names the metrics without
   using the word report.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 65, 80); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 65), and the rule for a sale in two sources is edited so that a sale only one of them has still counts (lines 80), and lines on how far back MYOB reports are edited (upstream lines 63); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Report Builder
 
@@ -61,7 +61,7 @@ Dispatch every source call in a single parallel batch. See `reference/data_sourc
 
 Sources, tried simultaneously:
 
-- **The ledger** — MYOB, NetSuite, QuickBooks, Xero, or Zoho Books, whichever is connected; peers per `../../shared/connector-neutrality.md`. P&L lines, revenue, expenses, AR aging, AP, class and location splits. MYOB is P&L, AR, and payables only, three financial years back. If two ledgers are connected, ask which is the source of record and take totals from that one
+- **The ledger** — MYOB, NetSuite, QuickBooks, Xero, or Zoho Books, whichever is connected; peers per `../../shared/connector-neutrality.md`. P&L lines, revenue, expenses, AR aging, AP, class and location splits. MYOB is P&L, AR, and payables only, about three financial years back (check the first date it returns). If two ledgers are connected, ask which is the source of record and take totals from that one
 - **HubSpot** — deals, stages, owners, close dates, pipeline value
 - **Square** — settlements, fees, refunds, transaction detail
 - **Shopify** — orders, SKU-level revenue, fulfillment status
@@ -78,7 +78,7 @@ Compute every metric named in the spec. Then check the results before showing th
 The checks that catch real errors:
 
 - **Period boundaries.** A partial current month compared against a full prior month always looks like a collapse. Either compare like-for-like or label the partial period explicitly.
-- **Double-counting.** If both sources are connected, pick one as the revenue source and note which.
+- **Double-counting.** A Shopify order and its settlement at a payment processor are one sale. If both sources are connected, pick one as the revenue source and note which, and add from the other only the sales the first one does not have.
 - **Empty groups.** A location with no sales this period should appear with a zero, not vanish. A disappearing row reads as a data problem.
 - **Totals that don't tie.** If the grouped rows don't sum to the total, say so rather than publishing a number you can't defend.
 

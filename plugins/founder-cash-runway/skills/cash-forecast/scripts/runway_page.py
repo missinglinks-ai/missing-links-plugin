@@ -80,7 +80,7 @@ def added(cases) -> list:
 class Page:
     def __init__(self, plan, sim, findings):
         self.plan, self.sim, self.findings = plan, sim, findings
-        self.end = f"{plan.end:%B %Y}"
+        self.end = day(plan.end)  # the day, not the month: a bill later that month is not in the count
         self.rows = {str(r["id"]): r for r in plan.accounts + plan.recurring + plan.obligations + plan.inflows + added(plan.scenarios[:1])}
         self.lines = {i: str(r.get("name", i)) for i, r in self.rows.items()}
         self.steps = list(self.walk())
@@ -202,15 +202,17 @@ class Page:
         if out:
             out = ('<p class="key" style="--k:var(--ink2)"><span><i></i>nine runs in ten are still fine</span>'
                    '<span><i class="may"></i>up to even odds of being short</span></p>' + out
-                   + f'<div class="ends"><span>{self.plan.today:%B %Y}</span><span>{self.end}</span></div>')
+                   + f'<div class="ends"><span>{self.plan.today:%B %Y}</span><span>{self.plan.end:%B %Y}</span></div>')
         if fine:
-            out += f"<p>{look.esc(' and '.join(fine))}: in every case at least nine runs in ten are still fine in {self.end}.</p>"
+            out += f"<p>{look.esc(' and '.join(fine))}: in every case at least nine runs in ten are still fine on {self.end}.</p>"
         return f'<section class="run"><h2>How long it lasts</h2>{out}</section>' if out else ""
 
     def levers(self) -> list:
         rows = []
         for v in self.sim["levers_ranked"]:
-            buys = (f"nothing: {self.pot(v['pot'])} does not run short" if v["days_bought"] is None
+            after = v["first_short_after"]  # a move can also be what makes a pot run short, such as a sale that ends an income
+            buys = (f"nothing: {self.pot(v['pot'])} " + ("does not run short" if after == "never" else f"runs short in {month(after)} because of it")
+                    if v["days_bought"] is None
                     else f"lasts past {self.end}" if v["beyond_horizon"] else f"{v['days_bought']} days")
             if v["signed"] is False:
                 buys = "0 days until signed" + (f"; {v['days_bought_if_signed']} once it is" if v["days_bought_if_signed"] else "")
@@ -218,8 +220,12 @@ class Page:
             by = "too late: it needed deciding by " + day(v["decide_by"]) if v["too_late"] else day(min(days)) if days else ""
             moved = v["other_pots_moved"].items()  # "never" sorts after every month
             more = [f"{self.pot(q)} then lasts {'past ' + self.end if b == 'never' else 'to ' + month(b)}" for q, (a, b) in moved if a < b]
-            buys = "; ".join(more if more and v["days_bought"] is None else [buys, *more])
+            buys = "; ".join(more if more and v["days_bought"] is None and after == "never" else [buys, *more])
             costs = [f"{self.pot(q)} then runs short in {month(b)}" for q, (a, b) in moved if b < a]
+            move = next((m for m in self.plan.levers if str(m.get("id")) == str(v["lever"])), {})
+            line, left = self.rows.get(str(move.get("target")), {}), Decimal(str(move.get("scale", 0)))
+            if line.get("to_pot") is not None and left < 1:  # what one pot no longer sends, the other one no longer gets
+                costs.insert(0, f"{self.pot(line['to_pot'])} gets " + (f"{round(100 * (1 - left))}% less" if left else "nothing more") + f" from {self.lines[str(line['id'])]}")
             costs += [f"ends {self.lines.get(str(x), 'a line that is not in the plan')}" for x in v["income_lost_lines"]]
             rows.append([v["name"], buys, by, "; ".join(costs) or "nothing in another pot"])
         return rows

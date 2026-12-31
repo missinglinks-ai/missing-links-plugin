@@ -79,7 +79,7 @@ class RunwayPage(unittest.TestCase):
                 self.assertEqual("act by " in says, bool(early), says)
                 self.assertTrue(says.startswith(f"act by {early}, " if early else "lasts past "), says)
                 self.assertEqual("short around " in says, bool(even), says)
-                self.assertTrue(says.endswith(f"short around {even}" if even else "lasts past " + runway_page.month(f"{sim_end(sim)}")), says)
+                self.assertTrue(says.endswith(f"short around {even}" if even else "lasts past 15 " + runway_page.month(f"{sim_end(sim)}")), says)
         self.assertIn(sim["confidence"]["reason"], text)
         self.assertIn(sim["sharpen"][0]["name"] + ": inferred, give or take 8%", text)
         self.assertRegex(text, r"Figures from engine run cp-[0-9a-f]{12} \(seed \d+, 200 runs\)")  # the page can be traced to its run
@@ -105,10 +105,10 @@ class RunwayPage(unittest.TestCase):
         plan = tiny_plan()
         plan["accounts"][0]["balance"] = "1000000"
         code, _, answer, html = self.page(plan)
-        self.assertEqual((code, answer), (0, "home lasts past January 2028 in at least nine runs out of ten."))
-        self.assertIn("home: in every case at least nine runs in ten are still fine in January 2028.", html)
+        self.assertEqual((code, answer), (0, "home lasts past 15 January 2028 in at least nine runs out of ten."))
+        self.assertIn("home: in every case at least nine runs in ten are still fine on 15 January 2028.", html)
         plan["pots"].append({"id": "shop", "floor": "0"})
-        self.assertEqual(self.page(plan)[2], "Each pot lasts past January 2028 in at least nine runs out of ten.")  # each: not all of them together
+        self.assertEqual(self.page(plan)[2], "Each pot lasts past 15 January 2028 in at least nine runs out of ten.")  # each: not all of them together
 
     def test_words_from_the_plan_stay_words(self):
         plan = tiny_plan()
@@ -314,6 +314,19 @@ class RunwayPage(unittest.TestCase):
         plan["recurring"] += [dict(plan["recurring"][0], id="help", name="Help for the shop", amount="200", day=2, to_pot="shop"),
                               dict(plan["recurring"][0], id="stall", pot="shop", amount="200", day=3)]
         self.assertIn("Smaller stallnothing: shop does not run short", table("Smaller stall", target="stall", pot="shop"))
+        self.assertRegex(table("Less help", target="help", pot="home"), r"Less help.*shop gets 50% less from Help for the shop")  # also when shop never runs short
+        self.assertRegex(table("No more help", target="help", scale="0", pot="home"), r"No more help.*shop gets nothing more from Help for the shop")
+        self.assertNotIn("gets", table("More help", target="help", scale="1.5", pot="home"))
+        kept = json.dumps(plan)
+        plan["accounts"][1]["balance"] = "14000"
+        plan["recurring"][-1].update(id="share", name="Share for home", amount="1000", to_pot="home")
+        self.assertRegex(table("Bigger share", target="share", scale="2.5", pot="shop"), r"nothing: shop runs short in \w+ 2027 because of it; home then lasts to")  # what it does for home does not hide it
+        plan = json.loads(kept)
+        plan["recurring"] = [dict(r, id="fees", name="Fees", direction="in") if r["id"] == "help" else r for r in plan["recurring"]]
+        plan["recurring"][-2].update(pot="shop"), plan["recurring"][-2].pop("to_pot"), plan["accounts"][1].update(balance="1000")
+        sale = table("Sell the van", type="sell", pot="shop", amount="10", signed=True, date="2027-02-01", stops=["fees"])
+        self.assertRegex(sale, r"Sell the vannothing: shop runs short in \w+ 2027 because of it.*ends Fees")  # the sale ends the income that paid the stall
+        plan = json.loads(kept)
         plan["accounts"][1]["balance"] = "100"
         self.assertIn("shop then runs short in February 2027", table("No more help", target="help", scale="0", pot="home"))
 

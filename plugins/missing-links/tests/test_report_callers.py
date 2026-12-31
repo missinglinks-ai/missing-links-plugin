@@ -1,27 +1,18 @@
 #!/usr/bin/env python3
-"""Every line that runs the report checker handles its four exit codes, in the full edition.
+"""Every line that runs the report checker handles its four exit codes, and no card writes into a reports folder.
 
   python3 plugins/missing-links/tests/test_report_callers.py
 Exit 3 is NEEDS A LOOK: the word checks found nothing, but something could not be
-checked, so the words are written only after the person says yes to them. A caller
-that treats 3 as 0 would write words nobody looked at. Each caller also says what happens
+checked, so the words leave the chat only after the person says yes to them. A caller
+that treats 3 as 0 would send words nobody looked at. Each caller also says what happens
 when the check cannot be run, and each file a card names with its folder (references/...,
-scripts/...) is in the plugin. The Directory edition is chat-only: it runs no checker,
-carries no card and names no reports folder.
-Every card file says one delivery rule: with the reports folder the chat writes the
-four kinds of file into to-missing-links, each after the person's yes and its own reader
-check of to-missing-links and the folder that holds it; without it the person sends the
-approved words, and no card offers a second way to send a written report. The reports
-folder has one reader, is offered at setup and so is not retired.
-An answer on a Receipt card is written only on the tap of its own button, the "It works" answer
-on the tap of "It works" and the "Still broken" answer on the tap of "Send this answer", said in
-the write sentence itself with the card having shown those exact words; no tap, press, click,
-choice or selection of "Still broken" writes anything, read over the whole sentence; and before
-each answer is written the chat lists to-missing-links again and compares the answers for the
-report with those the card was built from: unchanged, it writes; only answers of the tapped
-verdict arrived, it writes nothing and says the answer is recorded; anything else, the card comes
-back for a fresh tap. The three card files say this flow in the same words, and each of six
-planted defects turns the matching check red.
+scripts/...) is in the plugin. The Directory edition is
+chat-only: it runs no checker, carries no card and names no reports folder.
+A report goes to Missing Links support by one delivery rule, stated in the three card
+files. The "Missing Links · reports" folder of earlier versions is retired: no card
+writes into its lanes or reads receipts from them, no card offers answers on a Receipt
+card, and declared.json retires the folder with a note that keeps the person's files.
+Each planted defect turns the matching check red.
 """
 import json
 import re
@@ -46,9 +37,9 @@ PHRASES = (
     "exit 2: stop and report the fault",
     "exit 3: show the person the exact words and go on only after they say yes to that text",
 )
-THREE_AS_ZERO = re.compile(r"exit 3[:,]?\s*(?:then\s+)?(?:write|go on)\b|exits? (?:0 or 3|3 or 0)\b|"
+THREE_AS_ZERO = re.compile(r"exit 3[:,]?\s*(?:then\s+)?(?:write|send|go on)\b|exits? (?:0 or 3|3 or 0)\b|"
                            r"exit 3[^.;]*\bpass", re.IGNORECASE)
-ZERO_AS_WRITE = re.compile(r"exit 0: write\b", re.IGNORECASE)
+ZERO_AS_WRITE = re.compile(r"exit 0: (?:write|send)\b", re.IGNORECASE)
 WHOLE_RUN = (
     "--own",
     "standard input",
@@ -57,7 +48,11 @@ WHOLE_RUN = (
 )
 # a name goes from one blank to the next, so what touches it belongs to it, such as ../ or C: before the folder. A blank within backticks, quote marks or < >, or behind a backslash, ends no name. The first group is a command that stands in no quote marks: from python3 to the end of its line, or to a link. The third is what a link points to
 QUOTED = r"""`[^`]*`|(?<!\w)"[^"\n]*"|(?<!\w)'[^'\n]*'(?!\w)|<[^<>\n]*>"""; WITHIN, GAP = r"(?:(?!\\?\n[ \t]*\n)(?:\\[\s\S]|[^%s\\]))*", r"[ \t]*(?:\n[ \t]*)?"; TITLE = rf"""(?:(?=\s){GAP}(?:"{WITHIN % '"'}"|'{WITHIN % "'"}'|\({WITHIN % '()'}\)))?"""; NAME, WORD = re.compile(rf"[\[(|*]*python3 ((?:(?!(?:(?<![^\s(|*])\[[^\[\]\n]*)?\]\().)*)|({QUOTED})|\]\({GAP}((?:<[^<>\n]*>|(?![`\"'<])(?:[^()\s]|\([^()\s]*\))+)(?={TITLE}{GAP}\))|(?![\s`\"'<])(?:[^()\n]|\([^()\n]*\))+?(?={GAP}\))){TITLE}{GAP}\)|((?:\\ |(?!\]\(|{QUOTED})[^ \t\n])+)"), re.compile(rf"(?:{QUOTED}|\\ |[^ \t\n])+")
-AUTHOR_READER = re.compile(r"shared with (?:the plugin's )?author\b")
+# The lanes of the retired reports folder, and the words of its Receipt-card answers. No card names them.
+LANES = ("to-missing-links", "from-missing-links")
+RECEIPT_WORDS = ("receipt card", "\"it works\"", "\"still broken\"", "\"send this answer\"", ".receipt.json",
+                 ".built.json", ".follow-up.md", "offered once at setup")
+# Words of the old rule, which left delivery to the person or wrote into the folder.
 DROPPED_RULES = (
     "leave delivery to the person",
     "delivered by the person",
@@ -65,72 +60,21 @@ DROPPED_RULES = (
     "the person saves it into",
     "for them to save into",
     "to save or send",
+    "a write to the person's \"missing links · reports\" folder",
+    "a yes to a folder write",
 )
-# A write sentence names to-missing-links, or says the chat writes, files or saves, or something is written,
-# filed or saved, a report, a follow-up, a requirement or an answer, or, about an answer or a verdict, that it
-# writes it, sends it, puts it or stores it; the later kinds must name the folder too, and the tests say so.
-# The whole sentence up to its full stop is one unit: no check splits it at a colon or a semicolon.
-WRITTEN_THING = r"(?:report|follow-up|requirement|answer)s?\b"
-CHAT_WRITE = re.compile(r"\b(?:write|writes|written|writing|filed|files|saved)\b.*\bin(?:to)? to-missing-links\b|"
-                        r"\bto-missing-links\b.*\b(?:write|writes|written|filed|files|saved)\b|requirement-yyyymmdd|"
-                        r"\b(?:the|each) (?:[\w\"'’-]+ )?" + WRITTEN_THING +
-                        r".*?(?<!nothing )\bis (?:written|filed|saved)\b|"
-                        r"(?<!never )\b(?:writes|files|saves) (?:(?:the|a|an|each|its|their) )?(?:[\w\"'’-]+ )?" +
-                        WRITTEN_THING)
-FOLDER = "to-missing-links"
-READER_CHECK = ("before writing, the chat checks that to-missing-links itself and the reports folder that holds it "
-                "are still shared only with missing links support (missinglinks.ai/support); if anyone else can "
-                "read either, or the check cannot be made, it stops, shows the person who can read them, and "
-                "writes nothing.")
-# The yes of a report, a follow-up or a requirement, in the write sentence itself.
-FRESH_YES = re.compile(r"\bfresh yes\b")
-# A write sentence that writes the person's answer on a Receipt card.
-ANSWER_WRITE = re.compile(r"\banswers?\b|\bverdict\b|\.accepted-|\.still-failing-|"
-                          r"\"(?:it works|still broken|send this answer)\"")
-ANSWER_VERB = re.compile(r"\b(?:writes|sends|send|puts) it\b|\bstores\b")
-# The yes of an answer, both in the write sentence itself: the tap of its own button, after the card showed the words.
-# Each button's tap names its own answer after it, and no other: the "It works" answer for "It works", the
-# "Still broken" answer for "Send this answer".
-BUTTONS = ((re.compile(r"\btap of \"it works\""), re.compile(r"\.accepted-|\"it works\" answer")),
-           (re.compile(r"\btap of \"send this answer\""), re.compile(r"\.still-failing-|\"still broken\" answer")))
-SHOWN_FIRST = "after the card has shown those exact words"
-# Within the next two sentences after each answer write: the chat looks at to-missing-links again on the tap and
-# compares what it finds with what the card was built from.
-SAME_VERDICT = ("if every answer the card was not built from has the same verdict as the tap and that is now the "
-                "verdict that counts, it writes nothing, tells the person the answer is already recorded, and asks for "
-                "no further tap; ")
-ANYTHING_ELSE = ("if anything else changed (any answer file for this report that the card was not built from, whatever "
-                 "its timestamp, or the file name shown is taken), it writes nothing, shows the card again built from "
-                 "what is there now, and waits for a fresh tap.")
-FRESH_LOOK = ("on an answer's tap, before writing, the chat lists to-missing-links again and compares the answers for "
-              "this report with the ones the card was built from: if nothing changed and the file name shown is free, "
-              "it writes; " + SAME_VERDICT + ANYTHING_ELSE)
-# The two-tap flow and what the card shows before any tap, in the same words in every card.
-ANSWER_YES = ("for an answer, the yes is the person's tap of \"it works\" for the \"it works\" answer or their tap of "
-              "\"send this answer\" for the \"still broken\" answer, after the card has shown those exact words")
-IT_WORKS_SHOWN = ("every time and before any tap, the card shows the \"it works\" answer in full, its file name and "
-                  "its full text, and its one reader")
-TWO_TAPS = ("the first tap of \"still broken\" writes nothing and only asks the person what happened; once their "
-            "words have passed the word check, the card shows the \"still broken\" answer in full, its file name and "
-            "its full text, and its one reader, and waits for the person's tap of \"send this answer\".")
-OLD_CARD_WORDS = ("the exact answer each button would send", "on their tap of that button",
-                  "for an answer, the tap is the yes", "the answer is filed on the person's tap",
-                  "newer than those the card was built from", "tap of \"it works\" or \"send this answer\"")
-# A sentence that pairs a tap, press, click, choice or selection of "Still broken" with a write, once the words that
-# say nothing is written and the button names themselves are taken out.
-STILL_BROKEN_TAP = re.compile(r"\b(?:tap(?:s|ped|ping)?|press(?:es|ed|ing)?|click(?:s|ed|ing)?|choos(?:e|es|ing)|chose|"
-                              r"select(?:s|ed|ing)?)\b(?:\s+[a-z'’]+){0,3}\s+\"still broken\"|"
-                              r"\"still broken\" (?:tap|button)\b")
-WRITE_WORD = re.compile(r"\b(?:write|writes|written|writing|filed|files|saved|saves|send|sends|sent|puts it|stores?|"
-                        r"stored)\b")
-NOTHING_WRITTEN = re.compile(r"\bwrites nothing\b|\bnothing is (?:ever )?(?:written|filed|saved|sent)\b|\bsends nothing\b|"
-                             r"\"(?:it works|still broken|send this answer)\"")
-EARLIER_FOLDER = ("a folder made by an earlier version may still be shared with whoever passed the page or plugin on: "
-                  "the chat then offers to stop that sharing, which is the person's step, and until only missing "
-                  "links support can read the folder the chat hands the approved words to the person and writes "
-                  "nothing into it.")
-SECOND_DELIVERY = ("so they can send it themselves if they wish", "also show the person each report as text")
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[.!?][\"”])\s+")
+# Said once in every card: the folder of earlier versions is no longer used and its files stay the person's.
+OLD_FOLDER = ("a \"missing links · reports\" folder made by an earlier version is no longer used: nothing is written into "
+              "it, and the files in it stay the person's. whoever it, a lane in it or a single file in it was shared with, "
+              "such as the person who passed the plugin on, may still read what is there until each of those shares stops; "
+              "the reconcile skill offers to stop each one, on its own yes.")
+# The only other sentence that may name a reports folder: that none is needed.
+NO_FOLDER_NEEDED = "no reports folder, permissions change or receipt polling is needed to report something."
+# Once those two are taken out, no words may point the chat at a folder for reports.
+FOLDER_WORDS = ("reports folder", "missing links · reports", "shared folder", "the old folder", "into the folder",
+                "the folder for reports", "in the folder for", "to the folder", "reports/", "send_report", "my_space")
+RETIRED_NAME = "Missing Links · reports folder"
+RETIRED_STEP = "Missing Links morning check, receipts step"
 
 
 def normal(line):
@@ -154,113 +98,6 @@ def text_lines(text):
             yield number, normal(line)
 
 
-def prose_sentences(path):
-    """Each sentence of the prose lines, in order, with the number of its line."""
-    return text_sentences(path.read_text(encoding="utf-8"))
-
-
-def text_sentences(text):
-    """Each sentence of a text's prose lines, in order, with the number of its line."""
-    return [(number, sentence) for number, line in text_lines(text)
-            for sentence in SENTENCE_END.split(line) if sentence]
-
-
-def writes(sentence):
-    """Whether a sentence writes a file into to-missing-links."""
-    return bool(CHAT_WRITE.search(sentence) or (ANSWER_VERB.search(sentence) and ANSWER_WRITE.search(sentence)))
-
-
-def write_sentences(sentences):
-    """The index of each sentence that writes a file into to-missing-links, the reader check and the fresh look
-    themselves left out."""
-    return [index for index, (_, sentence) in enumerate(sentences)
-            if writes(sentence) and READER_CHECK not in sentence and FRESH_LOOK not in sentence]
-
-
-def reader_defects(sentences):
-    """Each write that does not name to-missing-links or has no reader check of its own in it or right after it."""
-    found = write_sentences(sentences)
-    if not found:
-        return ["no sentence writes into to-missing-links"]
-    defects, used = [], set()
-    for index in found:
-        number, sentence = sentences[index]
-        if FOLDER not in sentence:
-            defects.append(f"{number}: a write that does not name to-missing-links: {sentence}")
-        check = next((at for at in (index, index + 1) if at < len(sentences) and at not in used
-                      and READER_CHECK in sentences[at][1]), None)
-        if check is None:
-            defects.append(f"{number}: no reader check of its own for: {sentence}")
-        else:
-            used.add(check)
-    return defects
-
-
-def button_defect(sentence):
-    """Why an answer write does not tie each button to its own answer, or None. Each tap of a named button opens a
-    stretch up to the next tap (the first also takes in what comes before it); each stretch names its own button's
-    answer and no other answer."""
-    taps = sorted((match.start(), number) for number, (tap, _) in enumerate(BUTTONS) for match in tap.finditer(sentence))
-    if not taps:
-        return "an answer write without the tap of a named button in it"
-    for at, (start, number) in enumerate(taps):
-        stretch = sentence[0 if at == 0 else start:taps[at + 1][0] if at + 1 < len(taps) else len(sentence)]
-        for other, (_, answer) in enumerate(BUTTONS):
-            if (other == number) != bool(answer.search(stretch)):
-                return "an answer write whose button is not tied to its own answer"
-    return None
-
-
-def yes_defects(sentences):
-    """Each write without its yes in the sentence itself: a fresh yes, or for an answer the tap of its own button
-    after the card has shown the words."""
-    found = write_sentences(sentences)
-    if not found:
-        return ["no sentence writes into to-missing-links"]
-    defects = []
-    for index in found:
-        number, sentence = sentences[index]
-        if ANSWER_WRITE.search(sentence):
-            defect = button_defect(sentence)
-            if defect:
-                defects.append(f"{number}: {defect}: {sentence}")
-            if SHOWN_FIRST not in sentence:
-                defects.append(f"{number}: an answer write without the card showing the words first: {sentence}")
-        elif not FRESH_YES.search(sentence):
-            defects.append(f"{number}: a write without its fresh yes in it: {sentence}")
-    return defects
-
-
-def first_tap_defects(sentences):
-    """Each whole sentence that pairs a tap of "Still broken" with a write."""
-    return [f"{number}: a write on the tap of \"Still broken\": {sentence}" for number, sentence in sentences
-            if STILL_BROKEN_TAP.search(sentence) and WRITE_WORD.search(NOTHING_WRITTEN.sub("", sentence))]
-
-
-def fresh_look_defects(sentences):
-    """Each answer write without a fresh look of its own in the next two sentences."""
-    answers = [index for index in write_sentences(sentences) if ANSWER_WRITE.search(sentences[index][1])]
-    if not answers:
-        return ["no sentence writes an answer"]
-    defects, used = [], set()
-    for index in answers:
-        number, sentence = sentences[index]
-        look = next((at for at in (index + 1, index + 2) if at < len(sentences) and at not in used
-                     and FRESH_LOOK in sentences[at][1]), None)
-        if look is None:
-            defects.append(f"{number}: no fresh look of its own after: {sentence}")
-        else:
-            used.add(look)
-    return defects
-
-
-def card_word_defects(text):
-    """The shared answer words a card lacks, and the old ones it still has."""
-    text = normal(text)
-    return ([f"missing: {words}" for words in (ANSWER_YES, IT_WORKS_SHOWN, TWO_TAPS, FRESH_LOOK) if words not in text] +
-            [f"old words: {words}" for words in OLD_CARD_WORDS if words in text])
-
-
 def caller_lines(tree):
     """Each prose line of a tree's Markdown that runs or names the checker, with where it is."""
     for path in sorted(tree.rglob("*.md")):
@@ -278,8 +115,31 @@ def pointers(text):
     return [name for some in names for name in some if re.search(r"(?i:references|scripts)[/\\]", name)]
 
 
+def caller_defects(line):
+    """Why a line that runs the checker mishandles an exit code, or is not runnable in either edition."""
+    defects = [f"lacks {phrase!r}" for phrase in PHRASES + WHOLE_RUN if phrase not in line]
+    if THREE_AS_ZERO.search(line):
+        defects.append("treats exit 3 as exit 0")
+    if ZERO_AS_WRITE.search(line):
+        defects.append("writes or sends on exit 0 without going on through the rule")
+    return defects
+
+
+def folder_defects(text):
+    """Each lane, Receipt-card word or old rule a card still carries, and the old-folder line if it lacks it."""
+    text = normal(text)
+    defects = [f"names the lane {lane}" for lane in LANES if lane in text]
+    defects += [f"carries the Receipt-card words {words}" for words in RECEIPT_WORDS if words in text]
+    defects += [f"carries the old rule {words!r}" for words in DROPPED_RULES if words in text]
+    if text.count(OLD_FOLDER) != 1:
+        defects.append(f"says the folder of earlier versions is no longer used {text.count(OLD_FOLDER)} times, not once")
+    rest = text.replace(OLD_FOLDER, "").replace(NO_FOLDER_NEEDED, "")
+    defects += [f"still points at a folder: {words}" for words in FOLDER_WORDS if words in rest]
+    return defects
+
+
 class CheckerCallers(unittest.TestCase):
-    def test_no_caller_treats_needs_a_look_as_write(self):
+    def test_every_card_runs_the_checker(self):
         for tree in TREES:
             lines = list(caller_lines(tree))
             for rel in CARDS:
@@ -287,19 +147,13 @@ class CheckerCallers(unittest.TestCase):
                 with self.subTest(file=card):
                     self.assertTrue(any(where.startswith(f"{card}:") for where, _ in lines),
                                     f"no line in {card} runs the checker")
-            for where, line in lines:
-                with self.subTest(line=where):
-                    for phrase in PHRASES:
-                        self.assertIn(phrase, line)
-                    self.assertIsNone(THREE_AS_ZERO.search(line))
-                    self.assertIsNone(ZERO_AS_WRITE.search(line))
 
-    def test_every_caller_says_how_to_run_it_and_what_happens_without_it(self):
+    def test_every_caller_handles_four_exits_in_either_edition(self):
         for tree in TREES:
             for where, line in caller_lines(tree):
                 with self.subTest(line=where):
-                    for words in WHOLE_RUN:
-                        self.assertIn(words, line)
+                    self.assertEqual(caller_defects(line), [])
+
 
     def test_every_file_a_card_points_to_is_in_the_plugin(self):
         """A card that names a file nobody ships sends Claude looking for it just when a person reports a fault. Only a name with its folder is looked up: most bare ones are the person's own files."""
@@ -313,104 +167,105 @@ class CheckerCallers(unittest.TestCase):
                     with self.subTest(file=card, names=name):
                         self.assertIn(name, {f.relative_to(tree / "missing-links").as_posix() for f in (tree / "missing-links").rglob("*") if f.is_file()})  # one of its own files, so not one of this computer, nor one above it
 
-    def test_one_delivery_rule_in_every_card(self):
+
+class OneRoute(unittest.TestCase):
+    def test_no_card_writes_into_a_reports_folder(self):
         for tree in TREES:
             for rel in CARDS:
                 with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{rel}"):
+                    self.assertEqual(folder_defects((tree / rel).read_text(encoding="utf-8")), [])
+
+    def test_morning_check_reads_no_receipts(self):
+        for tree in TREES:
+            for rel in (R5, START_HERE):
+                with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{rel}"):
                     text = normal((tree / rel).read_text(encoding="utf-8"))
-                    self.assertIn(READER_CHECK, text)
-                    self.assertIn(EARLIER_FOLDER, text)
-                    for words in DROPPED_RULES:
-                        self.assertNotIn(words, text)
+                    start, end = text.find("12. checks on a schedule"), text.find("13. reports and requests")
+                    self.assertTrue(0 <= start < end, "no section 12 before section 13")
+                    schedules = text[start:end]
+                    self.assertIn("morning-check", schedules)
+                    for lane in LANES:
+                        self.assertNotIn(lane, schedules)
+                    self.assertNotIn("receipt", schedules)
             with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{R5}"):
-                r5 = (tree / R5).read_text(encoding="utf-8").splitlines()
-                morning = [normal(line) for line in r5 if "morning-check" in line]
-                self.assertTrue(morning, "no morning-check line")
-                for line in morning:
-                    self.assertNotIn("from-missing-links", line)
-                self.assertIn("reports they send to support are read", normal("\n".join(r5)))
+                self.assertIn("reports they send to support are read", normal((tree / R5).read_text(encoding="utf-8")))
 
-    def test_folder_has_one_reader_wherever_named(self):
-        for tree in TREES:
-            for rel in CARDS:
-                for number, line in prose_lines(tree / rel):
-                    with self.subTest(line=f"{tree.relative_to(ROOT).as_posix()}/{rel}:{number}"):
-                        self.assertIsNone(AUTHOR_READER.search(line))
-
-    def cards(self):
-        """Each card file of the full edition, with its name."""
-        for tree in TREES:
-            for rel in CARDS:
-                yield f"{tree.relative_to(ROOT).as_posix()}/{rel}", tree / rel
-
-    def test_every_chat_write_checks_the_reader(self):
-        for card, path in self.cards():
-            with self.subTest(file=card):
-                self.assertEqual(reader_defects(prose_sentences(path)), [])
-
-    def test_every_chat_write_has_its_yes(self):
-        for card, path in self.cards():
-            with self.subTest(file=card):
-                self.assertEqual(yes_defects(prose_sentences(path)), [])
-
-    def test_first_still_broken_tap_writes_nothing(self):
-        for card, path in self.cards():
-            with self.subTest(file=card):
-                self.assertEqual(first_tap_defects(prose_sentences(path)), [])
-
-    def test_every_answer_write_takes_a_fresh_look(self):
-        for card, path in self.cards():
-            with self.subTest(file=card):
-                self.assertEqual(fresh_look_defects(prose_sentences(path)), [])
-
-    def test_cards_agree_on_the_two_taps(self):
-        for card, path in self.cards():
-            with self.subTest(file=card):
-                self.assertEqual(card_word_defects(path.read_text(encoding="utf-8")), [])
-
-    def test_each_planted_case_goes_red(self):
-        path = TREES[0] / INSTALLED_CARDS[0]
-        good = path.read_text(encoding="utf-8")
-        verdict_end = "\n- **The naming step.**"
-        send_tap = 'tap of "Send this answer", after the card has shown those exact words, the chat writes into'
-        planted = {
-            "a send on the first tap, behind a colon": (first_tap_defects, good.replace(
-                verdict_end, ' On the first tap of "Still broken": send it immediately.' + verdict_end, 1)),
-            "a still-broken write on the tap of It works": (yes_defects, good.replace(
-                send_tap, send_tap.replace('"Send this answer"', '"It works"'), 1)),
-            "the same-verdict branch deleted": (card_word_defects, good.replace(SAME_VERDICT, "")),
-            "anything else reduced to a newer answer": (card_word_defects, good.replace(
-                ANYTHING_ELSE[:ANYTHING_ELSE.index(", it writes nothing")], "if it holds a newer answer")),
-            "a press of Still broken that writes": (first_tap_defects, good.replace(
-                verdict_end, ' Pressing "Still broken" writes it into `to-missing-links`.' + verdict_end, 1)),
-            "a writes-it sentence with no folder": (reader_defects, good.replace(verdict_end, ' On the person\'s tap of '
-                '"It works", after the card has shown those exact words, the chat writes it.' + verdict_end, 1)),
-        }
-        for name, (defects, text) in planted.items():
-            with self.subTest(case=name):
-                self.assertNotEqual(text, good)
-                clean = defects(good) if defects is card_word_defects else defects(text_sentences(good))
-                found = defects(text) if defects is card_word_defects else defects(text_sentences(text))
-                self.assertEqual(clean, [])
-                self.assertNotEqual(found, [])
-
-    def test_no_second_delivery_offer(self):
-        for tree in TREES:
-            for rel in CARDS:
-                with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{rel}"):
-                    text = normal((tree / rel).read_text(encoding="utf-8"))
-                    for words in SECOND_DELIVERY:
-                        self.assertNotIn(words, text)
-
-    def test_offered_folder_is_not_retired(self):
+    def test_the_old_folder_is_retired_and_its_files_kept(self):
         for tree in TREES:
             with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{RECONCILE_DECLARED}"):
                 declared = json.loads((tree / RECONCILE_DECLARED).read_text(encoding="utf-8"))
-                for item in declared["retired"]:
-                    self.assertNotIn("reports folder", item["name"])
-                self.assertNotIn("retires the shared reports folder", declared["retired_note"])
-            with self.subTest(file=f"{tree.relative_to(ROOT).as_posix()}/{R5}"):
-                self.assertIn("missing links · reports", normal((tree / R5).read_text(encoding="utf-8")))
+                items = [item for item in declared["retired"] if item["name"] == RETIRED_NAME]
+                self.assertEqual(len(items), 1)
+                item = items[0]
+                for key in ("was", "why", "since", "probe", "note"):
+                    self.assertTrue(item.get(key), key)
+                self.assertIn("Never delete the files in it", item["note"])
+                self.assertIn("each on its own yes", item["note"])
+                self.assertIn("a single file in it", item["note"])
+                self.assertIn("Claude never decides that nobody else can read them", item["note"])
+                self.assertIn("reports_retired: true", item["note"])
+                self.assertIn("never search the person's storage by name", item["probe"])
+                for state in ("STILL THERE when manifest.json has a `reports` value",
+                              "GONE only when manifest.json has `reports_retired` set to true", "Otherwise UNKNOWN"):
+                    self.assertIn(state, item["probe"])
+                # A record's version never stands for an answer: a fresh setup after a reinstall can sit beside an old folder.
+                self.assertIsNone(re.search(r"\bor later\b|\b0\.\d+\.\d+\b", item["probe"]))
+                self.assertNotIn("connector", item["why"].split("(")[1].split(")")[0])
+                self.assertEqual(item["since"], "0.3.11")
+                steps = [step for step in declared["retired"] if step["name"] == RETIRED_STEP]
+                self.assertEqual(len(steps), 1)
+                self.assertIn("UNKNOWN", steps[0]["probe"])
+                self.assertIn("\"morning-check\"", steps[0]["probe"])  # the name the pack gives the task
+                self.assertIn("keep everything else the person put in that task", steps[0]["note"])
+                self.assertNotIn("reports folder is offered", declared["retired_note"])
+
+    def test_no_answer_naming_step_is_shipped(self):
+        """The step that named answers on a Receipt card went with the reports folder: no file of it ships, and no
+        shipped skill file names it (declared.json keeps its dated history)."""
+        for tree in TREES:
+            for rel in ("missing-links/references/answer-name.md", "missing-links/scripts/answer_name.py"):
+                with self.subTest(file=rel):
+                    self.assertFalse((tree / rel).exists())
+            for path in sorted(tree.rglob("*")):
+                if path.is_file() and path.suffix in (".md", ".json", ".py") and path.name != "declared.json":
+                    with self.subTest(file=path.relative_to(ROOT).as_posix()):
+                        self.assertNotIn("answer_name", path.read_text(encoding="utf-8"))
+                        self.assertNotIn("answer-name", path.read_text(encoding="utf-8"))
+
+    def test_each_planted_case_goes_red(self):
+        good = (TREES[0] / INSTALLED_CARDS[0]).read_text(encoding="utf-8")
+        good_caller = next(line for _, line in text_lines(good) if CALLER.search(line))
+        planted_cards = {
+            "a write into a lane": good + "\nThe chat writes the report into `to-missing-links`.\n",
+            "receipts read back": good + "\nRead `from-missing-links` and show any new receipt.\n",
+            "a Receipt-card answer": good + '\nOn the tap of "It works", the answer is written.\n',
+            "the old folder route": good + '\nElse a write to the person\'s "Missing Links · reports" folder.\n',
+            "the old-folder line deleted": good.replace(
+                'A "Missing Links · reports" folder made by an earlier version is no longer used', "A folder"),
+            "the old line kept, a folder write added in other words": good + "\nAlso save the report into the reports folder.\n",
+            "the forwarder's access left out": good.replace("may still read what is there until each of those shares stops",
+                                                            "can no longer read it"),
+            "the notice said twice": good + "\n" + good[good.index('A "Missing Links · reports" folder'):good.index("each one, on its own yes.") + len("each one, on its own yes.")] + "\n",
+            "a folder for reports in other words": good + "\nKeep a copy in the folder for reports.\n",
+            "a reports/ path": good + "\nSave a copy under `reports/`.\n",
+            "the connector route back": good + "\nFirst try the connector's send_report.\n",
+        }
+        self.assertEqual(folder_defects(good), [])
+        for name, text in planted_cards.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(text, good)
+                self.assertNotEqual(folder_defects(text), [])
+        planted_callers = {
+            "exit 3 treated as 0, every phrase kept": good_caller + " exit 3: go on.",
+            "exit 0 sends, every phrase kept": good_caller + " exit 0: send.",
+            "3 and 0 joined, every phrase kept": good_caller + " exits 0 or 3 go on.",
+            "nothing said when the check cannot run": good_caller.replace(WHOLE_RUN[3], ""),
+        }
+        self.assertEqual(caller_defects(good_caller), [])
+        for name, line in planted_callers.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(line, good_caller)
+                self.assertNotEqual(caller_defects(line), [])
 
 
 class DirectoryEdition(unittest.TestCase):
@@ -426,7 +281,8 @@ class DirectoryEdition(unittest.TestCase):
                 for number, line in enumerate(map(normal, lines), 1):
                     with self.subTest(line=f"{rel}:{number}"):
                         self.assertIsNone(CALLER.search(line))
-                        self.assertNotIn(FOLDER, line)
+                        for lane in LANES:
+                            self.assertNotIn(lane, line)
                         self.assertNotIn("reports folder", line)
 
 

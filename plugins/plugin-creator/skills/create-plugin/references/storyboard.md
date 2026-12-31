@@ -19,7 +19,7 @@ Keep the storyboard and its pages in the job's private folder: one that only thi
 
 `python "${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/scripts/look.py" "<private folder>/storyboard.json" --agreed`
 
-- **Title**: the done-when, as that person's outcome. **Chain**: the steps of the workflow in order, two to seven, each with its state. Draw one of them as missing: the one the rest depends on (none, once every step is there). With more than seven steps, draw the seven the done-when leans on; the table under it holds them all.
+- **Title**: the done-when, as that person's outcome. **Chain**: the steps of the workflow in order, two to seven, each with its state. Draw one of them as the missing link: of the steps marked MISSING, the one the rest depends on (none, once no step is missing). With more than seven steps, draw the seven the done-when leans on; the table under it holds them all.
 - **Sections**: what already exists, the split, open questions with their recommended answers, slices with how each could pass falsely. **Sure** and **real**: how sure you are, and what would prove it.
 - One file, no script, nothing fetched. The script puts the page beside the storyboard, so in the same private folder, as a new file each time (`storyboard-1.html`, `storyboard-2.html`), and prints only its number. `--agreed` says that they were told and said yes, and without it nothing is drawn. On Windows it makes none: go through the storyboard in words there. After a change offer to draw it again, and never change a page by hand. A storyboard with a fault in it gives no page, only the words on what is wrong. `--tokens` draws it in the person's own colours.
 

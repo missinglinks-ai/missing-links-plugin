@@ -2,7 +2,7 @@
  "what": "Missing Links · start here, release r5, projected by project_start.py. Never edit: change the release and project again.",
  "source": {
   "start_here_index_sha256": "4af30103459ced0abaecc42f25dcca317fb9be82ba1cdc3ad169639022c6464b",
-  "boot_pack_sha256": "08f0f77c38b172a75831ea83167bab4d69ab8f867845db515a202ae867bbfc3a"
+  "boot_pack_sha256": "ce3361740b187d97ff5a8c24e7a9829e34a00b49cd1b88ca04b2438475d4fb17"
  },
  "screens": [
   {
@@ -109,7 +109,7 @@
    "band_class": "k-fyi",
    "buttons": [],
    "own_words_boxes": [],
-   "text": "FYI\nBefore you start\nWhat stays yours.\n✓ Your record sits in your own storage.\n✓ Your notes are read where they are. Never edited, never moved.\n✓ Nothing is sent, shared, bought or connected without your yes.\n✓ One thing can come back to us: an incident report, when something here breaks. Only if you say yes at setup. You can read every one, and nothing from your record goes in.\n✓ Stop any time. Delete the folder, the page and the skill.\nThis page stores nothing. Your taps and words leave it only inside the message you send to your own Claude."
+   "text": "FYI\nBefore you start\nWhat stays yours.\n✓ Your record sits in your own storage.\n✓ Your notes are read where they are. Never edited, never moved.\n✓ Nothing is sent, shared, bought or connected without your yes.\n✓ One thing can come back to us: a report, when something here breaks. Only if you say yes to its exact words, each time. Nothing from your record goes in.\n✓ Stop any time. Delete the folder, the page and the skill.\nThis page stores nothing. Your taps and words leave it only inside the message you send to your own Claude."
   },
   {
    "id": "offer",
@@ -117,7 +117,7 @@
    "band_class": "k-opp",
    "buttons": [],
    "own_words_boxes": [],
-   "text": "OPPORTUNITY\nSo nothing is a surprise\nWhat it costs, and what is coming.\nThe link\nNothing today. Nothing of yours is ever locked.\nWhile this page is open:\nevery new release reaches you through this page, your morning check keeps your setup in step, and your incident reports are read.\nIf it cannot be opened:\nnothing of yours is deleted or locked. Updates stop, so your setup slowly drifts from the current one.\nComing soon\nThe Atlas app\nAtlas is your own record, working for you. Planned as an app inside Claude: cards that open in your chat, Lens (your record as a map, with its missing links), and ready-made areas such as Money and Health.\nNot ready yet. No date and no price. Nothing is promised until it has run.\nYour Claude mentions these once, when you meet something they are meant to fix. Say \"don't mention it\" and it stops."
+   "text": "OPPORTUNITY\nSo nothing is a surprise\nWhat it costs, and what is coming.\nThe link\nNothing today. Nothing of yours is ever locked.\nWhile this page is open:\nevery new release reaches you through this page, your morning check keeps your setup in step, and your incident reports are read.\nIf it cannot be opened:\nnothing of yours is deleted or locked. Updates stop, so your setup slowly drifts from the current one.\nComing soon\nAtlas inside Claude\nAtlas is your own record, working for you. The Atlas app for your computer exists today, a separate product with a price of its own. Planned inside Claude: cards that open in your chat, Lens (your record as a map, with its missing links), and ready-made areas such as Money and Health.\nNot ready yet. No date and no price. Nothing is promised until it has run.\nYour Claude mentions these once, when you meet something they are meant to fix. Say \"don't mention it\" and it stops."
   },
   {
    "id": "backs",

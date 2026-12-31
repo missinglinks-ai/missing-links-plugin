@@ -25,7 +25,7 @@ Where this works: the Claude desktop app (Connect writes its settings), Claude C
 
 - Read only what the person pointed to. Nothing is sent, shared or bought without their yes.
 - The Library and its licence are the person's own. Never sign it in to someone else's account.
-- If a wave fails, stop that wave, name what was not done, and file an incident report if reports are on (`report.md`).
+- If a wave fails, stop that wave, name what was not done, and offer a report (`report.md`).
 
 ## Not decided yet (say so, never guess)
 

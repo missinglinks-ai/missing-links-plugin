@@ -162,9 +162,9 @@ Handle it in three parts:
 Take the catch-up out before you divide, or it is asked for twice. With USD 40,000 for the year and
 nothing paid, asked in May: USD 10,000 is late, and USD 30,000 ÷ 3 = USD 10,000 is the June payment.
 
-The remaining-quarters division counts the installments of that tax year whose due date is still ahead: after
-the September one there is one left, the one in January. If none are left,
-say the balance is due with the return and note the filing deadline.
+The remaining-quarters division counts the installments of that tax year whose due date is today or still ahead:
+after the September one there is one left, the one in January, and on its own due date it is due that day. Only when
+none is left, say the balance is due with the return and note the filing deadline.
 
 ---
 

@@ -29,7 +29,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.11"
+VERSION = "0.1.12"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101

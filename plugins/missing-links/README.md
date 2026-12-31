@@ -66,7 +66,7 @@ Nothing today. Nothing of yours is ever locked. The Atlas desktop app described 
 - **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), the radar (daily) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
 - **Commands**: in Claude Code, `/missing-links:setup` runs the setup and `/missing-links:onboarding` runs the onboarding for your business. In the Claude app, say "Set up Missing Links" or "Set me up".
 - **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.
-- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 56 listing tests.
+- **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the listing tests.
 
 **Atlas on your computer.** Missing Links works without it. Atlas is a separate, paid product with its own licence; what it costs and which computers it runs on is on https://missinglinks.ai/atlas. If you ask for it, setup walks you through it (`skills/missing-links/references/atlas-setup.md`): install the Atlas desktop app, enter its licence, press Connect so Atlas adds its own connector to Claude, then Claude places the method's skills and fills your Library in waves, after your yes. This needs the Claude desktop app, Claude Code or Cowork on that computer. The connector entry itself isn't in this plugin, because Atlas writes it for your computer when you press Connect; for a person who set it up, the plugin checks that it is there and stops the jobs that read that Library if it isn't.
 
@@ -137,6 +137,20 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A page looks plain.** The two typefaces come from Google Fonts. Where they cannot load, the page uses your device's own and everything else works.
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
+
+## What changed in 0.3.12 (31 Dec 2026)
+
+- Cash Runway 0.1.12: when a move is itself what makes an account run short, such as a sale that ends an income, the page names the month. It said before that the account does not run short. A move that sends less to another pot, such as half the owner's pay, says what that pot no longer gets. It said "nothing in another pot" before, unless that pot ran short sooner. Where cash lasts to the end of the count, the page names the day the count stops, not only the month.
+- US estimated tax: a payment that is due today counts as still to pay. It was left out before.
+- Atlas: the onboarding and the start page said that the Atlas app is not ready and has no price. The app for your computer exists, as a separate product with a price of its own; what is still to come is Atlas inside Claude, and the texts now say which is which.
+- Plugin Creator 0.1.10: the storyboard guide and the skill agree on which step is drawn as the missing link.
+- The start page and the setup check say what 0.3.11 changed: no folder is made for reports, and each report needs its own yes, as `report.md` says. The plugin's own last files for that folder are gone; a folder you made stays yours, and reconcile helps you stop its shares.
+
+## What changed in 0.3.11 (31 Dec 2026)
+
+- After the word check and your yes to the exact words, the route and the subject, a report goes to Missing Links support by email, by the first route in `report.md` that applies: your own mail if Claude can send from it, otherwise an email link you open and send.
+- The "Missing Links · reports" folder is retired, with its receipts, the "It works" and "Still broken" answers and follow-up files. If you made one, reconcile offers to stop each share on it, on its lanes and on single files in it, each on your yes, and never deletes your files; until each of those shares stops, whoever it was shared with may still read what is there.
+- The start page's morning check has two steps now. If yours still looks for receipts, reconcile shows you the new wording to put in its place.
 
 ## What changed in 0.3.10 (31 Dec 2026)
 
@@ -223,7 +237,7 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 ## What changed in 0.2.15 (19 Dec 2026)
 
 - The directory edition, the one made for Claude's plugin directory, now says throughout that a record is kept only in your own storage: its README, its setup and its declared setup no longer offer the hosted Missing Links service, which is in the marketplace edition.
-- Feedback has one rule in both editions, in `report.md`: after the word check, and only on your yes to the exact words, the route and, for email, the subject, a report goes to Missing Links support by the first route that applies; a yes for one route never sends by another; an email link only opens a draft in your mail app and you press Send yourself. The hosted connector's own report sending was switched off on the server at that release; it has been on since 25 December 2026, and the delivery rule in `report.md` takes that route first.
+- Feedback has one rule in both editions, in `report.md`: after the word check, and only on your yes to the exact words, the route and, for email, the subject, a report goes to Missing Links support by the first route that applies; a yes for one route never sends by another; an email link only opens a draft in your mail app and you press Send yourself. The hosted connector's own report sending was switched off on the server at that release and came back on 25 December 2026; since 0.3.11 no report goes that way, only by the email routes in `report.md`.
 - The worked examples in the directory edition ask a question before each file or row they write, and wait for its yes.
 
 ## What changed in 0.2.14 (18 Dec 2026)
@@ -325,4 +339,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.10, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.12, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

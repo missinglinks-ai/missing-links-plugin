@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.11
+Release: plugin 0.1.12
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -100,6 +100,12 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.12
+
+- 0.1.12: when a move is itself what makes an account run short, such as a sale that ends an income, the page names the month. It said before that the account does not run short.
+- 0.1.12: a move that sends less to another pot, such as half the owner's pay, says what that pot no longer gets. It said "nothing in another pot" before, unless that pot ran short sooner.
+- 0.1.12: where cash lasts to the end of the count, the page names the day the count stops, not only the month. A bill later in that month is not in the count.
 
 ## What changed in 0.1.11
 

@@ -79,3 +79,4 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 - 0.1.8: a storyboard can be drawn as one page, in the Missing Links look, as a new file beside it, once you want it there (not on Windows), and a made-up one to start from comes with the skill. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". The plugin has an icon of its own, and its listing names where to ask for help and the privacy page.
 - 0.1.9: a storyboard is drawn with a missing link only when a step is missing, and it is one of the missing steps.
 - 0.1.9: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
+- 0.1.10: the storyboard guide and the skill now say the same: the link drawn as missing is always one of the steps marked MISSING.

@@ -18,11 +18,13 @@ If Claude says a connector gave no tools, add it by hand on claude.ai in a brows
 - Missing Links: `https://mcp.missinglinks.ai/mcp`
 - Exa Decisions (optional): `https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa&login`
 
+Claude Code may ask whether Claude may read a file of this plugin. Allow it: the plugin's steps are in those files. To be asked less often, add `Read(~/.claude/plugins/**)` under `/permissions`, which lets Claude read the files of your installed plugins.
+
 Then:
 
 1. Tell Claude what you want, what you tried and where progress stopped. You can start in chat without connecting anything.
 2. For a saved record, ask to set up Missing Links. Choose your sources and approve each change. Microsoft 365 is optional for OneDrive users.
-3. To set up your business and your tools in one conversation, run `/onboarding` or say "set me up" (see "The onboarding").
+3. To set up your business and your tools in one conversation, say "set me up", or in Claude Code run `/missing-links:onboarding` (see "The onboarding").
 
 The words you can use with it are in `skills/missing-links/references/words.md`, for example "find the missing links", "show me the decision card" and "run radar".
 
@@ -33,7 +35,7 @@ After that, just bring any decision, choice or stuck goal to Claude. The method 
 - "Set up Missing Links. My notes are in OneDrive."
 - "Find the missing links in my plan to hire a first salesperson."
 - "Show me the decision card for choosing between the two suppliers, with the odds in plain words."
-- "Run radar."
+- "Run radar." (A scored search needs the optional Exa Decisions sign-in. Without it, Claude checks what you paste, unscored.)
 - "Is my Missing Links up to date?"
 - "Set me up." (the onboarding for your business)
 - "Fix missing link 2." (after the onboarding named your missing links)
@@ -62,11 +64,11 @@ Nothing today. Nothing of yours is ever locked. The Atlas desktop app described 
   - **Bundled skills, for the onboarding**: Small Business's own skills (Anthropic) that serve a founder or a family office: ap-processor, brand-style, build-agent, build-connector, business-pulse, canva-creator, cash-flow-snapshot, close-month, content-strategy, contract-review, grant-rfp-writer, inbox-manager, invoice-chase, monday-brief, month-end-prep, pay-the-bills, proposal-builder, report-builder, report-pack, smb-onboard, smb-router, social-content-engine, tax-prep and tax-season-organizer; claude-automation-recommender (Claude Code Setup, Anthropic); workflow-pattern-analyzer-web (Claude Skills Analyzer); and find-skills (Find Skills).
 - **Onboarding**: the start-here journey, spelled out as tap cards in chat (`skills/missing-links/references/onboarding.md`): ten taps about how you like things, where your notes live, what you want, and your radar topics. Skip any round.
 - **Schedules, declared**: a morning check (daily, including whether your setup has drifted from this version; new versions arrive through the plugin's own update sync), the radar (daily) and a look-back (weekly). A plugin can't create scheduled tasks itself, so your Claude offers each one word for word and you press Schedule.
-- **Commands**: `/setup` runs the setup. `/onboarding` runs the onboarding for your business.
+- **Commands**: in Claude Code, `/missing-links:setup` runs the setup and `/missing-links:onboarding` runs the onboarding for your business. In the Claude app, say "Set up Missing Links" or "Set me up".
 - **Hooks**: one, at the start of a session in Cowork and Claude Code. It prints a single line saying the plugin is installed. It gives Claude no instruction and calls nothing. Claude picks skills by their descriptions: most start when you ask, and the main one is also used at the start of a chat when you keep a Missing Links record.
 - **Checks**: `skills/missing-links-reconcile/references/declared.json` is this version's declared state: each ability with its test, the connectors, skills, schedules, pages, and the fingerprint of every file. `tests/regression.py` runs the 39 acceptance tests on the probability code, and `tests/test_listing.py` runs the 56 listing tests.
 
-**Atlas on your computer.** You can optionally use your own Atlas Library. If requested, setup walks you through it (`skills/missing-links/references/atlas-setup.md`): install the Atlas desktop app, enter its licence, press Connect so Atlas adds its own connector to Claude, then Claude places the method's skills and fills your Library in waves, after your yes. This needs the Claude desktop app, Claude Code or Cowork on that computer. The connector entry itself isn't in this plugin, because Atlas writes it for your computer when you press Connect; the plugin checks that it is there and stops the jobs that need it if it isn't.
+**Atlas on your computer.** Missing Links works without it. Atlas is a separate, paid product with its own licence; what it costs and which computers it runs on is on https://missinglinks.ai/atlas. If you ask for it, setup walks you through it (`skills/missing-links/references/atlas-setup.md`): install the Atlas desktop app, enter its licence, press Connect so Atlas adds its own connector to Claude, then Claude places the method's skills and fills your Library in waves, after your yes. This needs the Claude desktop app, Claude Code or Cowork on that computer. The connector entry itself isn't in this plugin, because Atlas writes it for your computer when you press Connect; for a person who set it up, the plugin checks that it is there and stops the jobs that read that Library if it isn't.
 
 **Your Library is yours.** Atlas is designed to turn your documents into a linked, sourced wiki in a folder you own: your material, linked Markdown pages, evidence records for the statements on those pages, your AI instructions and a history of the changes Atlas made. The aim is that you can take it to any AI tool that can read the files in a folder. That has not been tested end to end yet (`skills/missing-links/references/atlas-library.md`).
 
@@ -76,9 +78,9 @@ Not inside:
 
 ## The onboarding
 
-One onboarding for your business and the plugins bundled here, which work well together. Run `/onboarding` (or say "set me up"), and in one conversation it:
+One onboarding for your business and the plugins bundled here, which work well together. Say "set me up" (in Claude Code you can also run `/missing-links:onboarding`), and in one conversation it:
 
-1. looks at what is already there (a saved business profile, connected tools, Claude Code files, a code project, chat-history tools) without asking or reading anything;
+1. looks at what is already there (a saved business profile, connected tools, chat-history tools) without asking, opening a file or running a command, and asks its first question;
 2. runs Small Business's own interview, one question at a time, and saves your answers in Small Business's own business profile after you approve them;
 3. connects the tools you name, one at a time, for your first headache;
 4. gets a first useful result on your own data;
@@ -135,6 +137,18 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A page looks plain.** The two typefaces come from Google Fonts. Where they cannot load, the page uses your device's own and everything else works.
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
+
+## What changed in 0.3.10 (31 Dec 2026)
+
+- Starting with nothing connected goes further. Setup and the onboarding ask their first question before they open a file of the plugin. "Run radar" without a record asks for the one thing you are stuck on. Links between two areas can be found from what you tell Claude about each; no index of your notes is needed.
+- The Atlas desktop app is optional, a separate and paid product. The check of your setup no longer calls it missing when you never chose it, and the pages say where it comes from.
+- In Claude Code the two commands are `/missing-links:setup` and `/missing-links:onboarding`. This README named them without the first part before.
+- Month end: the payroll check compares gross pay and the employer's taxes with the wage expense in the books. It took net pay before and raised a false alarm for every business with employees. A difference of 0.50 or more is flagged whether it is up or down.
+- The cash forecast names a shortfall also where a bill or a fixed cost isn't known, if what is known falls short already. A cash forecast or a close packet that is there under the same name stays as it is; the new one gets the next free number.
+- US 1099 forms: your accountant's packet says that a payment that has to be reported is subject to backup withholding where the payee has given no tax number.
+- A board's long title no longer pushes the speaker and the arrows off the screen of a phone, a half-open phone or a laptop. The page check goes to every card of a board twice, by scrolling and by its dot, and names a button or a dot that nobody can reach. A page built where no browser opens ends with `BUILD NOT CHECKED` and the reason. A choice on a decide card needs a picture that is a drawing.
+- The five plugins that install beside this one carry small repairs: founder-cash-runway 0.1.11, founder-life-arc 0.1.11, founder-evidence-docket 0.2.3, founder-patent-filing 0.2.11 and plugin-creator 0.1.9. When you have a My Atlas folder and an older one named Missing Links as well, they read My Atlas and no longer ask which one is yours.
+- The small edition in Claude's plugin directory now also answers "was my call right?" when you have no card yet: it says so, and shows how a check works with a made-up card.
 
 ## What changed in 0.3.9 (31 Dec 2026)
 
@@ -311,4 +325,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.9, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.10, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

@@ -27,7 +27,7 @@ window.AtlasPlace=(function(){
   function onScroll(){clearTimeout(tm);tm=setTimeout(settle,350)}
   function showNews(){var i=ids.indexOf(news.id);if(i<0)return false;newsShown=true;deferred=false;var n0=document.getElementById('atlas-place-note');if(n0)n0.onclick=null;st.slide=i;
     deck.children[i].scrollIntoView({behavior:'auto',inline:'start',block:'nearest'});
-    var t=deck.children[i].querySelector(news.el||'.fig,figure,.card,svg')||deck.children[i];t.classList.add('atlas-new');
+    var c=deck.children[i],t=(news.el?c.querySelector(news.el):[].find.call(c.querySelectorAll('.fig,figure,.card,svg'),function(e){return e.getBoundingClientRect().width>24}))||c; /* the picture, never one of the card's icons, which are 15 pixels wide */t.classList.add('atlas-new');
     if(dots&&dots.children[i])dots.children[i].classList.add('atlas-new-dot');
     setTimeout(function(){t.classList.remove('atlas-new')},9000);
     note.isNew=true;note('New: '+news.say+' (slide '+(i+1)+' of '+ids.length+')');return true}

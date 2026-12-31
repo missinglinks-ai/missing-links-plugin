@@ -29,7 +29,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.10"
+VERSION = "0.1.11"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -110,8 +110,8 @@ def money(value, where: str) -> Decimal:
         raise BadInput(f"{where}: not a number: {value!r}") from None
     if not out.is_finite():
         raise BadInput(f"{where}: not a finite number")
-    if abs(out) >= 10 ** 15:
-        raise BadInput(f"{where}: more than a thousand million million, which looks like a slip of the keys: {value!r}")
+    if out.copy_abs() >= 10 ** 15:  # copy_abs, because abs() rounds, and stumbles over 1e1000000
+        raise BadInput(f"{where}: a thousand million million or more, which looks like a slip of the keys: {value!r}")
     return out
 
 

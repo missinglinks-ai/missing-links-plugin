@@ -15,6 +15,9 @@ The radar reads the founder's open missing links, searches for what would close 
 - They sit under `radar/` in the person's record: their hosted space on the Missing Links connector, or their own Missing Links folder. Links can also come from the topics the founder picked at setup.
 - Which tool does what: the Exa Decisions connector's `web_search_advanced_exa` tool does every search and gives every score; the Missing Links connector (`ml_fetch`, `ml_save`) or the person's storage connector reads the record and writes the run file, wherever the record lives.
 
+## Nothing to watch yet
+With no saved record, or a record with no open link, no open call and no radar topic, say so in your first answer and go on without them: ask for the one thing they are stuck on, in a sentence. With open calls or radar topics and no open link, name those first and ask which one to watch. Neither a record nor a sign-in is needed for that. A scored search needs the Exa Decisions sign-in; without it, offer the text check of what they paste, and say it is not scored and nothing was searched.
+
 ## Before searching
 
 Use only the record the person selected. Check that the actual Exa tool schema supports the date filter, highlights and typed decisions. For every search, including source checks, show Exa as recipient and the complete sanitized query, options and questions. Wait for approval for that exact send. If unattended, write nothing and send nothing: say in the run's own output which searches you would propose. In a later chat, prepare the preview again for the person to approve each search and each save. Then stop. A schedule never approves a send. If declined, unavailable or unsupported, offer a text check using supplied evidence. Never invent a score. Only save results where the person approved: `radar/` in their hosted space or their own folder.

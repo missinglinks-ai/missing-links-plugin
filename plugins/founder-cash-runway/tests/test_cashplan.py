@@ -125,6 +125,14 @@ class KnownAnswers(unittest.TestCase):
                 self.assertEqual(cashplan.main([command, "--plan", path, "--today", TODAY]), 2, command)
             self.assertIn("looks like a slip of the keys", err.getvalue(), command)
 
+    def test_where_a_figure_becomes_too_large(self):
+        most, over = "9" * 15, "1" + "0" * 15  # not written out: a long run of digits looks like an account number
+        for figure in (most, f"-{most}.99", f"{most}." + "9" * 40):
+            self.assertEqual(str(cashplan.money(figure, "balance")), figure)
+        for figure in (over, f"-{over}", "1e15", "1e1000000"):
+            with self.assertRaisesRegex(cashplan.BadInput, "a thousand million million or more"):
+                cashplan.money(figure, "balance")
+
     def test_move_between_own_pots_keeps_combined_cash(self):
         # A company pays 1,000 a month to the household: each pot moves, the combined total does not.
         doc = tiny_plan()

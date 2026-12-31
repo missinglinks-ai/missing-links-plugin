@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.10
+Release: plugin 0.1.11
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -63,7 +63,7 @@ amount and day, and marks the result as inferred (notices leave out card spendin
 
 **The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
 
-**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+**The folder.** Before its first question, Claude looks for a folder named My Atlas: among the files of the chat, then in a drive you have connected. Only when there is none does it look for one named Missing Links, the older name. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one of the same name it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
 
 ## What it runs, reads and sends
 
@@ -100,6 +100,11 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.11
+
+- 0.1.11: a figure such as 1e1000000 is refused in plain words. It used to stop with an error of Python's own.
+- 0.1.11: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
 
 ## What changed in 0.1.10
 

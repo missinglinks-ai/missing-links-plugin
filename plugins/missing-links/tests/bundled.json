@@ -167,7 +167,7 @@
      "from": "small-business/skills/cash-flow-snapshot/SKILL.md",
      "sha256": "647a4c34965acef520d4d9b5c826013cef083820d4069b317c5c4b6a3ba63582",
      "changed": {
-      "sha256": "2214ceacf6f09a4ef332bbddf2b03f1a6bcacc60355ddcb71fe5879bee3f85b6",
+      "sha256": "635fd8ef5b103511d05ceddcde5d9e8f25df7bc83f2beca86173e89c8b0ea764",
       "removed": "40, 197",
       "edited": "5, 11, 38, 41-42, 51-52, 59, 69, 72, 82, 99-100, 107-108, 111, 162, 168"
      }
@@ -383,18 +383,18 @@
      "from": "small-business/skills/month-end-prep/SKILL.md",
      "sha256": "ad05fab4ebdce779b68cd81815a9282424dfbb1a32da54c0ec4f944e67ffc1cd",
      "changed": {
-      "sha256": "55144df92930c2ae4ae745f59e354580f86b12b4310e5369f765e3a3e0475b88",
+      "sha256": "f90fa2906929f2bc1a84a09738297c9cb7df4a7158d2859e768bbcc8853af797",
       "removed": "103-104, 319-320",
-      "edited": "5, 79, 94, 105, 177, 232"
+      "edited": "5, 79, 94, 98-99, 105, 171-173, 177, 232"
      }
     },
     "skills/month-end-prep/reference/close-packet-format.md": {
      "from": "small-business/skills/month-end-prep/reference/close-packet-format.md",
      "sha256": "b700b026cbd32a8e688ccd85bc02e9df69769efc9fa4f8c88607218d13f5fbed",
      "changed": {
-      "sha256": "ad6714b3ec983ec19f03bb7f0927d47a8ca946464b800c2536082b21aea6c649",
+      "sha256": "ef8510d84a086e4fae8fc0a753d6c9fd15d8af53138caaf08d2327ebae2fa46e",
       "removed": "",
-      "edited": "47"
+      "edited": "13, 47, 81-82, 86-87"
      }
     },
     "skills/month-end-prep/reference/examples/pl-narrative.md": {
@@ -405,9 +405,9 @@
      "from": "small-business/skills/month-end-prep/reference/gotchas.md",
      "sha256": "085552ab2018be26abf1ffd88eaa7e3499de26734dc3ccc456c491badef7a4f2",
      "changed": {
-      "sha256": "b78d9eebbeffc3d37feedeec211b22f6861885a4ca802d4f3c8463d73b696cc4",
+      "sha256": "d99a3e6c18b4e359194979b3df3140da8e997e91d6c9405e46cfadd32fbcba44",
       "removed": "",
-      "edited": "55, 61, 75, 77-78, 83, 86, 90-92"
+      "edited": "55, 61, 75, 77-78, 83, 86, 90-93"
      }
     },
     "skills/month-end-prep/reference/quickbooks-reconcile.md": {
@@ -423,9 +423,9 @@
      "from": "small-business/skills/month-end-prep/reference/v2_sources.md",
      "sha256": "9f9e057c5de9edbe5c0c0679085ff5af74b6dc519df5aedfdd501739ec93906c",
      "changed": {
-      "sha256": "6f61d1013f57e9cea8151974520e55f2a77aab6c22203ffb097c75d633c750bd",
+      "sha256": "2e67339ccebc74e4406deacac90d54e182d72252afe7005cbe27b89eafdf38ac",
       "removed": "",
-      "edited": "80, 118-119"
+      "edited": "80, 88-89, 93-94, 118-119"
      }
     },
     "skills/month-end-prep/reference/xero-reconcile.md": {
@@ -641,7 +641,7 @@
      "from": "small-business/skills/tax-season-organizer/SKILL.md",
      "sha256": "9a16148b0c14c22dec11c1746628099f18df1af43f2e1189a3bc1af935f35fc9",
      "changed": {
-      "sha256": "afb428ffc73bed0ba91a7df53a366586837b8dcf93e17cd43b21fe95fd68ed58",
+      "sha256": "0da2ccca853f8f0a5c26167c78951de7d473015880739c4dfd3fd178f8a7c7d8",
       "removed": "",
       "edited": "8, 34, 37-38, 40, 50, 68, 77, 93, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 167-169, 180, 182, 200, 202"
      }
@@ -677,7 +677,7 @@
      "from": "small-business/skills/tax-season-organizer/reference/examples/year-end-1099.md",
      "sha256": "ffdbd1235bcef34f0776deb892d2b903bfee9cd328d616a9d09b432510dba573",
      "changed": {
-      "sha256": "60cac9566b3577cd98eae061ae50c4499fb2e5ab6d282c0740fb49d2701dfe9d",
+      "sha256": "fe81251e442207cbb9b623f7e26ecf6d3dca8de276066f306d7e01ac130eac00",
       "removed": "95",
       "edited": "1, 10, 16, 20, 28, 34, 36-43, 47, 49-53, 65-67, 69, 73-79, 82, 84, 86, 88-92, 99"
      }
@@ -695,7 +695,7 @@
      "from": "small-business/skills/tax-season-organizer/reference/output-formats.md",
      "sha256": "13e4a6cf256f0341642cde35eb870e3cca5723d48ce877e9d9bdb5f06bce4e73",
      "changed": {
-      "sha256": "7ae6123bcede25bc5d36efb0959806c254037d27abf08500719ee35efdeaf8f4",
+      "sha256": "8bc8bb476f65a951b383542b69dc3488503840c86d0da34b18fc2c2453a54051",
       "removed": "",
       "edited": "32-33, 36-37, 48-49, 52-54, 56-57, 59, 62-64, 67-68"
      }
@@ -1363,6 +1363,11 @@
     },
     "skills/workflow-pattern-analyzer-web/README.md": {
      "from": "plugins/claude-skills-analyzer/skills/workflow-pattern-analyzer-web/README.md",
+     "changed": {
+      "sha256": "56b2afd11dd1949b48395cf53bd212c3c81cfaf4eba12293d430076411aac280",
+      "removed": "",
+      "edited": "82"
+     },
      "sha256": "b65cb18a049c225223e499a2afa5568c0ef977b8eb6af9f5dde3fbd9fe182184"
     },
     "skills/workflow-pattern-analyzer-web/LICENSE.txt": {

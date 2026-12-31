@@ -159,7 +159,7 @@ Corporations (Inc., Corp., LLC taxed as C or S corp), tax-exempt organizations a
 
 For each flagged payee, note whether the ledger holds a tax number. It does not say that the W-9 itself came in, so the packet asks for that. Mark as:
 - ✅ Tax number on file (EIN/SSN recorded in the ledger's vendor or contact record)
-- ⚠️ No tax number on file — ask for a W-9 before filing. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none
+- ⚠️ No tax number on file — ask for a W-9 before filing. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none. What is paid to a payee who has given none is subject to backup withholding (box 4), so far as it has to be reported, and from the year's first payment where a form was due for the year before: say so, for the accountant to settle
 - ❓ Unknown — cannot determine from available data
 
 ### 5. Deliver the 1099 prep package

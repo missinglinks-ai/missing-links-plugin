@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 47); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 47), and the line on where the packet is saved is edited to write over none (lines 13), and the lines on the payroll sheet are edited to have one row for each date, to compare gross pay and not net pay, and to count its delta up or down (lines 81-82, 86-87); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Close Packet Format Reference
 
 The close packet is two files: an xlsx workbook and a one-page PDF summary.
@@ -11,7 +11,7 @@ close-packet-2024-03-summary.pdf
 ```
 
 Use ISO 8601 year-month (`YYYY-MM`) in the filename. Default save location is the
-Desktop; use the user's preferred path if specified.
+Desktop; use the user's preferred path if specified. A packet that is there already is not written over: the new one gets the next free number (Step 8 of `SKILL.md`).
 
 ---
 
@@ -79,13 +79,13 @@ plus a contractor row and a total row. Columns:
 
 | Column | Source |
 |---|---|
-| Run | Check date, or "Contractors" for the contractor-payments row |
-| Gross pay | Payroll connector `totals.gross_pay` |
+| Run | Check date, with all runs of one date in one row, or "Contractors" for the contractor-payments row |
+| Gross pay | Payroll connector `totals.gross_pay`; contractor row uses `total.wages` |
 | Employer taxes | `totals.employer_taxes` |
 | Employee taxes | `totals.employee_taxes` |
 | Net pay | `totals.net_pay`; contractor row uses `total.wages` |
-| Ledger payroll expense | The month's payroll expense lines from the ledger, matched by date |
-| Delta | Ledger minus (net pay + employer taxes), flagged above 0.50 |
+| Ledger payroll expense | The month's payroll expense lines from the ledger, as Step 5a of `SKILL.md` counts them, matched by date |
+| Delta | Ledger minus (gross pay + employer taxes), flagged at 0.50 or more, up or down |
 
 Totals only. No employee names or per-person amounts on this sheet — the run
 count and the month totals are what an accountant needs. Footnote when Gusto

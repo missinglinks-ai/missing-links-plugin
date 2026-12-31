@@ -1,6 +1,6 @@
 # Affairs in Order
 
-Release: plugin 0.2.2
+Release: plugin 0.2.3
 
 For the person left to untangle someone's affairs from bits and pieces: voice notes, one-page
 screenshots, photos of papers, old chats. It builds one docket you can hand to a lawyer or a
@@ -98,7 +98,7 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
 
 **The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
 
-**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+**The folder.** Before its first question, Claude looks for a folder named My Atlas: among the files of the chat, then in a drive you have connected. Only when there is none does it look for one named Missing Links, the older name. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one of the same name it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
 
 ## What it runs, reads and sends
 
@@ -174,6 +174,11 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
 In the Claude app: Customize, Plugins, add the marketplace `missinglinks-ai/missing-links-plugin`, choose
 Affairs in Order. In Claude Code: `/plugin marketplace add missinglinks-ai/missing-links-plugin`, then
 `/plugin install founder-evidence-docket@missing-links`.
+
+## What changed in 0.2.3
+
+- 0.2.3: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
+- 0.2.3: the line on the page that says how sure the file is no longer has a dash in it.
 
 ## What changed in 0.2.2
 

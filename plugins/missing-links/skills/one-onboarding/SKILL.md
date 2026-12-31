@@ -11,6 +11,10 @@ One conversation, six steps: detect what is present, run Small Business's interv
 
 Small Business's `smb-onboard` skill does the interview, the profile, the connection walk-through, the first recipe and the welcome page. Follow it as written. This skill adds only four things around it: the detect step, questions 10 to 12, the missing-links step and the hand-off lines. Never write a second interview, a second profile or a second welcome page.
 
+## The first reply: no file, no command
+
+Claude Code asks the person before it lets you read a file of this plugin or run a command. So before your first question, open no file of this plugin and run no command: step 0 reads only your skill list, and step 1 only what is already in front of you. Then say in one line what you found and ask question 1: "What kind of business do you run? Give me the one-liner." In a return session (a `## Business context` block is there), take `smb-onboard`'s return path instead of asking it. Open the question map and Small Business's checklist after they answer, and do not ask question 1 twice. If `smb-onboard` did not load, say so as step 0 asks and leave question 1 out.
+
 ## 0. Check the installation
 
 Before the first message, check which bundled parts are available to you: Small Business's skills (`smb-onboard` and its siblings), `claude-automation-recommender` (Claude Code Setup), `workflow-pattern-analyzer-web` (Claude Skills Analyzer) and `find-skills` (Find Skills). For each of these that is missing, tell the person in one line that the installation is incomplete, which part did not load and which step therefore will not run. The Unused Skills Report is not one of them, because this plugin does not carry it yet. Until it does, skip that step for everyone, leave out its question and its lens, and say so once, in its line at the close (`references/hand-off.md`). Never run a step whose part did not load, and never say it ran.
@@ -27,10 +31,9 @@ Look, do not read. Pull no business data and open no file contents here.
 
 - **Business context.** Is there a `## Business context` block in memory? If so, `smb-onboard` takes its return-session path.
 - **Connectors.** Which connectors are live, by product name. Inventory only, the same read-only inventory `smb-onboard` makes in its step 1.
-- **Local Claude Code files.** Whether Claude Code session files exist on this computer (the `projects` folder under `~/.claude`). Existence only.
-- **Code project.** Whether the working folder is a code project (a `.git` folder or a package manifest). Existence only.
+- **Local Claude Code files and code project.** Do not look for them now: question 12 asks about a code project, and session files matter only when question 11 applies, which it does not yet.
 - **Chat-history tools.** Whether `recent_chats` or `conversation_search` are among your tools.
-- **A saved seed.** Only in a return session: whether a folder named `Missing Links seed` is in their Google Drive or the working folder, found by that name the way [references/seed.md](references/seed.md) says. Its name only; step 5 asks before reading it.
+- **A saved seed.** Do not look for it now: step 5 looks for it in a return session, and asks before reading it.
 
 Tell the person what you found in one short line, then go on.
 

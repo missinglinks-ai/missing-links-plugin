@@ -14,7 +14,7 @@ description: >
   duplicates and missing receipts," or "write the P&L narrative for this
   month."
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-104, 319-320) or edited to read without them (lines 5, 79, 105), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177), and the line on a net payout is edited to take off refunds as well (lines 94), and the line that saves the workbook is edited to add a check of its stored results (lines 232); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-104, 319-320) or edited to read without them (lines 5, 79, 105), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177), and the line on a net payout is edited to take off refunds as well (lines 94), and the lines on a difference are edited to count it up or down (lines 98-99, 172), and the payroll check is edited to add up gross pay and not net pay (lines 171-173), and the line that saves the workbook is edited to write over no file of that name and to add a check of its stored results (lines 232); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Month End Prep
 
@@ -96,8 +96,8 @@ row shows a discrepancy the exact size of the fee. Use the processor's **net pay
 
 Match each settlement deposit against the ledger's bank deposit line:
 - **Match** — amount and date agree within 2 days → mark as reconciled
-- **Difference < 0.50** — rounding/fee; note but don't flag
-- **Difference ≥ 0.50** — flag with the delta amount
+- **Difference < 0.50, up or down** — rounding/fee; note but don't flag
+- **Difference ≥ 0.50, up or down** — flag with the delta amount
 - **Settlement exists, no ledger deposit** — flag as "missing in the ledger"
 - **Ledger deposit exists, no settlement** — flag as "deposit not in processor data"
 
@@ -167,9 +167,9 @@ Pull what was actually paid in the month, totals only:
   recent run; earlier runs in the month come from the payroll summary export.
   (Confirm before the first close.)
 
-Cross-check against the ledger: net pay plus employer taxes plus contractor wages should
-appear as the month's payroll expense lines. A difference above 0.50 is a reconciliation
-item — usually a run posted to the wrong month, or a payroll journal not yet posted.
+Cross-check against the ledger: gross pay plus employer taxes plus contractor wages should
+appear as the month's payroll expense lines. Gross pay and not net pay: what is held back from employees, such as their taxes, is part of their wages, and the books have it in that expense. What contractors were paid through payroll often stands in an account of its own, such as contract labor: count those lines in. The employer's share of benefits is in none of the three, so where the ledger has it among those lines, take it out first. A difference of 0.50 or more, up or down, is a reconciliation
+item — usually a run posted to the wrong month, a payroll journal not yet posted, or wages booked at net pay.
 
 **Totals only, never people.** The packet carries the month's totals and the count of
 runs. No employee name, rate, or per-person amount leaves the connector — that is
@@ -228,7 +228,7 @@ Produce two files:
 - The P&L narrative from Step 7
 - Count of open action items, if any
 
-Save both to the Desktop (or a path the user specifies). A workbook written by code can hold formulas with no results and open blank in a phone preview: open and save it once in a spreadsheet program (LibreOffice can, without a screen), then check that every formula cell holds its result. Confirm the file locations.
+Save both to the Desktop (or a path the user specifies). Where a file of either name is there already, leave it as it is, for the owner may have worked in it, and add the next free number to both new names, as in `close-packet-[YYYY-MM]-2.xlsx` and `close-packet-[YYYY-MM]-2-summary.pdf`. A workbook written by code can hold formulas with no results and open blank in a phone preview: open and save it once in a spreadsheet program (LibreOffice can, without a screen), then check that every formula cell holds its result. Confirm the file locations.
 
 See [reference/close-packet-format.md](reference/close-packet-format.md) for column
 specs and PDF layout details.

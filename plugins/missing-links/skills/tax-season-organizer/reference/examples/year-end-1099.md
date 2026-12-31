@@ -79,7 +79,7 @@ Prepared January 10, 2025 · For review by your accountant · Not tax advice
 | Bob Nguyen | Required | USD 950 | Services | QuickBooks | ⚠️ No tax number on file | — |
 
 ### Missing W-9 action list
-Ask these payees for a W-9 before you file. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none:
+Ask these payees for a W-9 before you file. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none. What is paid to a payee who has given none is subject to backup withholding (box 4), so far as it has to be reported, and from the year's first payment where a form was due for the year before: settle with your accountant what to hold back.
 
 1. **Bob Nguyen** — paid USD 950. No tax number on file.
    IRS W-9 form: https://www.irs.gov/pub/irs-pdf/fw9.pdf

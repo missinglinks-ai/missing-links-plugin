@@ -24,7 +24,7 @@ Before the first reply, look at this session's tool list for the Missing Links c
 | 1a The taps | Run the four tap rounds in `onboarding.md` (beside this file): ten taps, where your notes live, what you want, your radar. Each round can be skipped. | about 16 |
 | 1 Their setup | Confirm the goal and which sources, if any, they want to use. | 1 |
 | 2 Storage | Optional. Start in chat. Offer storage only if they want a saved record. Before they choose, say where each option keeps it: their own storage, or the Missing Links service, hosted by Missing Links on Microsoft Azure in Singapore. If they decline, carry on in chat. Microsoft 365 applies only if they select OneDrive: a personal Microsoft account connects with no admin (on the web, at claude.ai); a work or school account needs that organisation's Microsoft admin to grant a one-time consent first. | optional |
-| 2b Atlas | Optional. After a useful first step, offer the separate desktop app. Only proceed on explicit request. | optional |
+| 2b Atlas | Optional, and only on their explicit request: a separate, paid product, and Missing Links works without it. If they ask, say where it comes from (`atlas-setup.md`). | optional |
 | 3 The plan | Offer each folder, read scope, record, board and schedule separately. No blanket approval for outside sends or hosted writes. | optional |
 | 4 Bring it in | Read what they pointed to, and write the record. Read `me.md` back in five lines or fewer. | 1 (right / fix) |
 | 5 First link | Work from what they shared; with no goal yet, follow "No goal after the rounds" in `onboarding.md`. Offer radar only if requested and supported, following its approval rules. Otherwise offer a test in chat. | their picks |
@@ -38,6 +38,8 @@ Before the first reply, look at this session's tool list for the Missing Links c
 - **Projects.** If they work in projects, offer a project named "Missing Links" for these chats. It is optional; the plugin works in any chat.
 
 ## Start: what it is for, and a sample
+
+The `missing-links` skill may have sent this opening, and asked for the goal, before this file was read. Then do not repeat it: keep their answer, go on to step 0, and in the rounds of `onboarding.md` leave out each question that answer has already settled.
 
 **The first reply the person sees opens with this step**, whatever you read or looked up before writing it. Make every tool call first, the sample's too, and write nothing between them: words written before a tool call may never reach the person. Then write one reply, in this order:
 

@@ -1,6 +1,6 @@
 # Founder Patent Filing
 
-A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.10) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
+A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.11) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
 
 ## Five minutes to a useful question
 
@@ -45,7 +45,7 @@ Install: add the marketplace `missinglinks-ai/missing-links-plugin`, then run `/
 
 **The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
 
-**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+**The folder.** Before its first question, Claude looks for a folder named My Atlas: among the files of the chat, then in a drive you have connected. Only when there is none does it look for one named Missing Links, the older name. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one of the same name it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
 
 ## What it runs, reads and sends
 
@@ -63,7 +63,11 @@ What the skills ask Claude itself to do:
 - Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
 - Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
 
-Release: plugin 0.2.10
+Release: plugin 0.2.11
+
+## What changed in 0.2.11
+
+- 0.2.11: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
 
 ## What changed in 0.2.10
 

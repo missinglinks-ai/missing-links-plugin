@@ -19,8 +19,8 @@ A published page belongs to the account that published it, so pages never travel
 
 1. Read the person's record first (`look.md` sets how they like things shown; the design system's guide "The person" says how to read it).
 2. Write the content file from `starter-content.js`, with the person's own words and the cards from the method (missing-links skill, pack section 11).
-3. Run `node ${CLAUDE_SKILL_DIR}/assets/kit/storyboard/build.js build <content.js> <out.html>`. A failed check is a stop: fix the card and build again. The decide-card checks refuse a card without the method (rubric, sealed guess, missing link with a done-when).
-4. Show the built page as an artifact in their account, and write its link into `manifest.json` (`board`) in their record.
+3. Run `node ${CLAUDE_SKILL_DIR}/assets/kit/storyboard/build.js build <content.js> <out.html>`. A failed check is a stop: fix the card and build again. The decide-card checks refuse a card without the method (rubric, sealed guess, missing link with a done-when). The look checks open the page in a browser through the `playwright` library, which many computers do not have. `BUILD NOT CHECKED` means that no browser opened for a look check, and it names which: the checks of the content passed, but the look of the page is not checked in full, so do not show it yet. Build again where there is a browser. Where there is none, stop here: tell the person that the page is written and that its look could not be checked, and install nothing without their yes.
+4. Show the page that passed as an artifact in their account, and write its link into `manifest.json` (`board`) in their record.
 
 Where code cannot run, build the page by hand from the design system's components and say that the checks did not run.
 

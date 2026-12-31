@@ -56,7 +56,7 @@ Sections in this order:
    status (tax number on file, no tax number on file, unknown), notes: an exemption to verify, sales tax or repaid travel expenses in the total, a payment for several things that nobody could divide yet, a likely duplicate (of a payee or of a payment), or "ask the owner" where a candidate waits for anything else. No note speaks of the kinds of payment that step 2 leaves out.
 
 4. **Missing W-9 action list** — Numbered list of the flagged payees with no tax number on file (step 4 of `SKILL.md`), landlords and others as well as contractors, to ask for a W-9
-   before filing, with amounts paid and a reminder to request the form. Say that a form that is due is filed on time also without it, with the box for the number left blank where the payee gave none.
+   before filing, with amounts paid and a reminder to request the form. Say that a form that is due is filed on time also without it, with the box for the number left blank where the payee gave none. Say too that what is paid to a payee who has given none is subject to backup withholding (box 4), so far as it has to be reported, and from the year's first payment where a form was due for the year before, for the accountant to settle.
 
 5. **Near-threshold table** — Payees near the limit for their kind of payment (step 3 of `SKILL.md`; none for royalties), flagged for accountant review,
    with a note to verify no additional payments were missed.

@@ -19,9 +19,15 @@ In Claude Code, add the marketplace `missinglinks-ai/missing-links-plugin`, then
 
 Later, ask "What am I worth now, and how sure?" for the current figure from your dated readings, "Draw my company's arc" for the company, and "How do I get to my number by 2040?" for the way forward.
 
+## What changed in 0.1.11
+
+Release: plugin 0.1.11
+
+- 0.1.11: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
+
 ## What changed in 0.1.10
 
-Release: plugin 0.1.10
+Earlier release: 0.1.10
 
 - 0.1.10: the page wears the Missing Links look and opens with a chain of what today's figure rests on, the line that would move it most drawn as the missing link. A colours file for `--tokens` now names the colours every plugin of the set takes; one made for the old names is refused, with the names it may use. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". In 0.1.9 already, and not told there: every chart has a second drawing for a phone or a narrow panel, with letters you can read. Names that don't fit become a letter or a number, with the words in a list under the chart. Names, years and figures that would touch each other are moved apart, shortened or left out, and the list or the table under the chart has them whole. A tip stays inside the window and opens on a tap. A history or a plan that the page can't read is refused with a sentence that names the place. It used to stop with an error of Python's own, or a chart came out wrong. The plugin has an icon of its own. Of two readings that are too old, the one that moves today's figure most is asked for first. When today has no figure for a line, the page asks for a dated one and never for the valuation of an earlier year. A very small debt says that it is owed.
 
@@ -84,7 +90,7 @@ Claude and any model provider you use process what you give them under their own
 
 **The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
 
-**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+**The folder.** Before its first question, Claude looks for a folder named My Atlas: among the files of the chat, then in a drive you have connected. Only when there is none does it look for one named Missing Links, the older name. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one of the same name it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
 
 ## What it runs, reads and sends
 

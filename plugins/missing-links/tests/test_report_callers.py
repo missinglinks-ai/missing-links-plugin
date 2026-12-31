@@ -4,9 +4,10 @@
   python3 plugins/missing-links/tests/test_report_callers.py
 Exit 3 is NEEDS A LOOK: the word checks found nothing, but something could not be
 checked, so the words are written only after the person says yes to them. A caller
-that treats 3 as 0 would write words nobody looked at. Each caller also says how to run
-the checker from its reference when the script is not present. The Directory edition is
-chat-only: it runs no checker, carries no card and names no reports folder.
+that treats 3 as 0 would write words nobody looked at. Each caller also says what happens
+when the check cannot be run, and each file a card names with its folder (references/...,
+scripts/...) is in the plugin. The Directory edition is chat-only: it runs no checker,
+carries no card and names no reports folder.
 Every card file says one delivery rule: with the reports folder the chat writes the
 four kinds of file into to-missing-links, each after the person's yes and its own reader
 check of to-missing-links and the folder that holds it; without it the person sends the
@@ -48,14 +49,14 @@ PHRASES = (
 THREE_AS_ZERO = re.compile(r"exit 3[:,]?\s*(?:then\s+)?(?:write|go on)\b|exits? (?:0 or 3|3 or 0)\b|"
                            r"exit 3[^.;]*\bpass", re.IGNORECASE)
 ZERO_AS_WRITE = re.compile(r"exit 0: write\b", re.IGNORECASE)
-EITHER_EDITION = (
+WHOLE_RUN = (
     "--own",
     "standard input",
     "--no-record",
-    "if the script is not present, save the code block in references/check-report.md as check_report.py "
-    "and run it the same way.",
     "the chat says the check is missing",
 )
+# a name goes from one blank to the next, so what touches it belongs to it, such as ../ or C: before the folder. A blank within backticks, quote marks or < >, or behind a backslash, ends no name. The first group is a command that stands in no quote marks: from python3 to the end of its line, or to a link. The third is what a link points to
+QUOTED = r"""`[^`]*`|(?<!\w)"[^"\n]*"|(?<!\w)'[^'\n]*'(?!\w)|<[^<>\n]*>"""; WITHIN, GAP = r"(?:(?!\\?\n[ \t]*\n)(?:\\[\s\S]|[^%s\\]))*", r"[ \t]*(?:\n[ \t]*)?"; TITLE = rf"""(?:(?=\s){GAP}(?:"{WITHIN % '"'}"|'{WITHIN % "'"}'|\({WITHIN % '()'}\)))?"""; NAME, WORD = re.compile(rf"[\[(|*]*python3 ((?:(?!(?:(?<![^\s(|*])\[[^\[\]\n]*)?\]\().)*)|({QUOTED})|\]\({GAP}((?:<[^<>\n]*>|(?![`\"'<])(?:[^()\s]|\([^()\s]*\))+)(?={TITLE}{GAP}\))|(?![\s`\"'<])(?:[^()\n]|\([^()\n]*\))+?(?={GAP}\))){TITLE}{GAP}\)|((?:\\ |(?!\]\(|{QUOTED})[^ \t\n])+)"), re.compile(rf"(?:{QUOTED}|\\ |[^ \t\n])+")
 AUTHOR_READER = re.compile(r"shared with (?:the plugin's )?author\b")
 DROPPED_RULES = (
     "leave delivery to the person",
@@ -271,6 +272,12 @@ def caller_lines(tree):
                 yield f"{tree.relative_to(ROOT).as_posix()}/{rel}:{number}", line
 
 
+def pointers(text):
+    """The files that a text names with their folder. A command starts with python3, and each of its words is a name as it stands, with a full stop or a # that touches it. The lines of a block of code or of a quote (>) are read as any others, and so are the two parts of [a][b]. What a Markdown link points to is one, without < > around it or a ./ before it, and where it is defined too ([a]: scripts/b.py), also over the end of a line. Its title is not read. An escape in it (with %, & or \\) is not undone, so it is told. Elsewhere what stands between quote marks is one, blanks and all, whatever touches it, and without them brackets, a | and a * around a name are none of it, nor the other marks of the sentence behind a .md file (a script in plain words is told with those). Whatever else stands around a name, such as _, ~ or a tag, is told with it. What follows the # of a .md file outside a command, or of any file in a link, is a heading in it, but not where it has a / or a \\: then it can hold another name."""
+    names = [[re.sub(r"(?s)([`\"'])(.*)\1|<(.*)>", r"\2\3", word) for word in WORD.findall(line or quoted[9:-1])] if line or quoted[1:].startswith("python3 ") else [re.sub(r"^(?:\./)+|#[^/\\]*$", "", re.sub(r"^<(.*)>$", r"\1", link)) or re.sub(r"(?is)(\.md)#[^/\\]*$", r"\1", quoted[1:-1] or re.sub(r"(?i)(\.md)[.,;:!?]+$", r"\1", re.sub(r"^[\[(|*]*((?:[^][()]|\([^()]*\))*?)(?:[\])|*][\])|*.,;:!?]*)?$", r"\1", bare)))] for line, quoted, link, bare in NAME.findall(re.sub(rf"(?m)^([ \t\d>*+.)-]*\[{WITHIN % ']['}\]):{GAP}((?:<[^<>\n]*>|[^\s<]\S*){TITLE})[ \t]*$", r"\1(\2)", re.sub(r"(?m)^([ \t\d>*+.)-]*)`{3,}(?=[^`\n]*$)|(?<=\])(?=\[)", r"\1 ", re.sub(r"(?m)^[ \t]*(?:>[ \t]*)+", "", text))))]
+    return [name for some in names for name in some if re.search(r"(?i:references|scripts)[/\\]", name)]
+
+
 class CheckerCallers(unittest.TestCase):
     def test_no_caller_treats_needs_a_look_as_write(self):
         for tree in TREES:
@@ -287,12 +294,24 @@ class CheckerCallers(unittest.TestCase):
                     self.assertIsNone(THREE_AS_ZERO.search(line))
                     self.assertIsNone(ZERO_AS_WRITE.search(line))
 
-    def test_every_caller_runs_in_either_edition(self):
+    def test_every_caller_says_how_to_run_it_and_what_happens_without_it(self):
         for tree in TREES:
             for where, line in caller_lines(tree):
                 with self.subTest(line=where):
-                    for words in EITHER_EDITION:
+                    for words in WHOLE_RUN:
                         self.assertIn(words, line)
+
+    def test_every_file_a_card_points_to_is_in_the_plugin(self):
+        """A card that names a file nobody ships sends Claude looking for it just when a person reports a fault. Only a name with its folder is looked up: most bare ones are the person's own files."""
+        self.assertEqual(pointers("Run `../scripts/bayes.py`, `scripts/bayes.py backup` or `python3 scripts/bayes.py --own \"my scripts/a.txt\"`, then read (references/a.md), or [this](scripts/a.md#b). `python3 C:scripts/bayes.py`, `scripts/a.md#b c`, `python3 scripts/bayes.py#b scripts/a.md#c`, `python3 scripts/bayes.py. (scripts/a.md)`, {dir}scripts/bayes.py; and\nrun python3 scripts/check_report.py.\nOr (python3 C:\"scripts/bayes.py\" my\\ scripts/a.txt, `scripts/a.md`.\nSee scripts/bayes.py#b, or references\\report.md; `scripts/a.md#b`,`scripts/c.md`, `scripts/bayes.py`'s, my\\ scripts/a.md#b,scripts/c.md or \"scripts/a.md#b\\references\\report.md\".\n[Run the checker](scripts/check_report.py), ([scripts/bayes.py](./scripts/bayes.py#b)), [python3 scripts/bayes.py](scripts/a.md b) or python3 [scripts/bayes.py](../scripts/bayes.py \"c\"), see **scripts/bayes.py**, (scripts/bayes.py(1)) [Run](<./scripts/check_report.py#usage>), [a](<../my scripts/a.md> 'c'), [a](././scripts/bayes.py 'b'), [a](./scripts/a.txt#b\n(c d)), [a](scripts/bayes.py#b/c), [a](scripts/a.md>), [a](scripts/a%2Emd) or python3 scripts/bayes.py[a](b).\n[b]: ./scripts/bayes.py#c \"d\"\n> [c]:\n  <./scripts/a.txt#b>\n[d]: scripts/c.md, then [e]: ./scripts/a.md\n```scripts/c.md\npython3 scripts/bayes.py references/a.md\n ```\n- ```\n  scripts/a.txt\n  ```\n1. [run]: ./scripts/check_report.py#usage\n[scripts/bayes.py][b]\n```scripts/a.md``` or `scripts/c.md`\n> [check]:\n>   ./scripts/check_report.py#usage\n>\n> \"scripts/c.md\"\n\n- > [run\n  >it]: ./scripts/bayes.py#a\n  > 'see scripts/a.md\n  > or b'\n\n> - > [Run](\n>   >./scripts/a.txt#b \"c \\\"d\\\"\\\n>   > scripts/a.md\")\n\n[a](./scripts/a.txt#b and \"scripts/c.md\")\n\n[b]: scripts/a.md \"c\n\nscripts/c.md\""),
+                         ["../scripts/bayes.py", "scripts/bayes.py backup", "scripts/bayes.py", "my scripts/a.txt", "references/a.md", "scripts/a.md", "C:scripts/bayes.py", "scripts/a.md", "scripts/bayes.py#b", "scripts/a.md#c", "scripts/bayes.py.", "(scripts/a.md)", "{dir}scripts/bayes.py;", "scripts/check_report.py.", "C:scripts/bayes.py", "my\\ scripts/a.txt,", "scripts/a.md.", "scripts/bayes.py#b,", "references\\report.md", "scripts/a.md", "scripts/c.md", "scripts/bayes.py", "my\\ scripts/a.md#b,scripts/c.md", "scripts/a.md#b\\references\\report.md", "scripts/check_report.py", "scripts/bayes.py", "scripts/bayes.py", "scripts/bayes.py", "scripts/a.md b", "scripts/bayes.py", "../scripts/bayes.py", "scripts/bayes.py", "scripts/bayes.py(1)", "scripts/check_report.py", "../my scripts/a.md", "scripts/bayes.py", "scripts/a.txt", "scripts/bayes.py#b/c", "scripts/a.md>", "scripts/a%2Emd", "scripts/bayes.py[a", "scripts/bayes.py", "scripts/a.txt", "scripts/c.md", "./scripts/a.md", "scripts/c.md", "scripts/bayes.py", "references/a.md", "scripts/a.txt", "scripts/check_report.py", "scripts/bayes.py", "scripts/a.md", "scripts/c.md", "scripts/check_report.py", "scripts/c.md", "scripts/bayes.py", "scripts/a.txt", "scripts/a.txt#b and \"scripts/c.md\"", "scripts/a.md", "scripts/c.md\""])
+        for tree in TREES:
+            for rel in CARDS:
+                card, named = f"{tree.relative_to(ROOT).as_posix()}/{rel}", set(pointers((tree / rel).read_text(encoding="utf-8")))
+                self.assertTrue(named, f"{card} points to no file")
+                for name in sorted(named):
+                    with self.subTest(file=card, names=name):
+                        self.assertIn(name, {f.relative_to(tree / "missing-links").as_posix() for f in (tree / "missing-links").rglob("*") if f.is_file()})  # one of its own files, so not one of this computer, nor one above it
 
     def test_one_delivery_rule_in_every_card(self):
         for tree in TREES:

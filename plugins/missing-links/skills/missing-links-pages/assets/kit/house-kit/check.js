@@ -6,8 +6,9 @@
 //  G10 a LEARN/USE/DONE/FYI card asks Yes / Change
 //  G14 a floating note covers a button   G15 an arrowhead points backwards   G16 a label tight against a line (3 Dec 10:05Z)
 //  G7 svg text spills out of / cramped in its own shape   G8 svg label under 8.5px tall (approved exemplars sit at 9-10)   G9 label not drawn in with its strokes
-const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');
+const fs=require('fs');const path=require('path');const os=require('os');const {pathToFileURL}=require('url');const crypto=require('crypto');
 const [file,mode='steps',W='390']=process.argv.slice(2);
+const end=code=>process.stdout.write('',()=>process.exit(code));     // not before all that was said is written. 20: no browser opened, so the look was not checked
 const INPAGE=()=>{
   const out=[];const R=e=>e.getBoundingClientRect();
   const hit=(a,b,pad=0)=>a.left+pad<b.right&&b.left+pad<a.right&&a.top+pad<b.bottom&&b.top+pad<a.bottom;
@@ -126,11 +127,15 @@ const INPAGE=()=>{
     else if(wrongThread)g0.push('Send rings the wrong thread: trigger is one this kit\'s own files have used (an audit thread). Make your own scheduled task. See kit/house-kit/SEND.md');
     if(!/fire_trigger/.test(html))g0.push('Send not wired: no fire_trigger call in the page');
   }
-  if(g0.length&&!process.env.SKIP_G0){console.log('G0 not built from the house kit\n  '+g0.join('\n  '));console.log('FAIL: G0');process.exit(1)}const {chromium}=require('playwright');/* loaded here, after G0, so the kit gate runs wherever Node runs */const tmp=path.join(os.tmpdir(),'polish-'+path.basename(file));
-  fs.writeFileSync(tmp,'<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>'+html+'</body></html>');
-  const b=await chromium.launch();const p=await b.newPage({viewport:{width:+W,height:800},reducedMotion:'reduce'});
+  if(g0.length&&!process.env.SKIP_G0){console.log('G0 not built from the house kit\n  '+g0.join('\n  '));console.log('FAIL: G0');return end(1)}
+  // the page, with a whole document around it, and its copy in the computer's temporary folder, which stays there, as it always has
+  const whole='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>'+html+'</body></html>',tmp=path.join(os.tmpdir(),'polish-'+path.basename(file));
+  let b,lib;const none=e=>{console.log(e.message.split('\nRequire stack')[0].trim().slice(0,400));return end(20)};try{lib=require('playwright')}catch(e){return none(e)}fs.writeFileSync(tmp,whole);try{b=await lib.chromium.launch()}catch(e){return none(e)}/* loaded here, after G0, so the kit gate runs wherever Node runs */
+  const p=await b.newPage({viewport:{width:+W,height:800},reducedMotion:'reduce'});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+tmp);await p.waitForTimeout(300);
+  // the browser has the address of the copy, and gets the page from here, each time it asks for it: two checks at once of pages with one name write the same copy
+  let home;await p.route(u=>{const at=u.href.split(/[?#]/)[0];return at===(home??=at)},r=>r.fulfill({contentType:'text/html;charset=utf-8',body:whole}));
+  await p.goto(pathToFileURL(tmp).href);await p.waitForTimeout(300);
   const report={};let fails=0;
   const run=async name=>{const r=await p.evaluate(INPAGE);const u=[...new Set(r.map(x=>x.join(': ')))];report[name]=u;fails+=u.length};
   if(mode==='deck'){
@@ -158,5 +163,5 @@ const INPAGE=()=>{
   for(const [k,v] of Object.entries(report))if(v.length)console.log(k+'\n  '+v.join('\n  '));
   if(errs.length)console.log('Script errors:',errs);
   console.log((fails||errs.length)?`FAIL: ${fails} issue(s) on ${Object.values(report).filter(v=>v.length).length} of ${Object.keys(report).length} screens`:`PASS: ${Object.keys(report).length} screens clean`);
-  process.exit(fails||errs.length?1:0);
+  end(fails||errs.length?1:0);
 })();

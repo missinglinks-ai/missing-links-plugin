@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 55, 61, 75, 77-78, 83, 86, 90-92); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 55, 61, 75, 77-78, 83, 86, 90-92), and the line on a small delta is edited to count it up or down (lines 93); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Gotchas
 
 Common mistakes and edge cases in month-end close. Each entry has the pattern,
@@ -93,7 +93,7 @@ Use the **net payout** from the processor's settlement report
 out of the payout, its fees, refunds, chargebacks and amounts held back, plus
 everything it puts back in, such as a released reserve) when comparing to the
 QB bank deposit.
-If the delta is < USD 0.50 after fee adjustment, mark as RECONCILED.
+If the delta, up or down, is < USD 0.50 after fee adjustment, mark as RECONCILED.
 
 ---
 

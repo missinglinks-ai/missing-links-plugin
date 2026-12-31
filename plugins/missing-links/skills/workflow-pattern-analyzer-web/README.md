@@ -1,3 +1,4 @@
+<!-- Changed by Missing Links: a command this plugin does not have is no longer named (upstream line 82); see NOTICES.md. -->
 # Workflow Pattern Analyzer (Web Compatible)
 
 **Single-file, web-compatible version** of the workflow pattern analyzer skill for use in Claude.ai web interface.
@@ -79,7 +80,7 @@ This web-compatible version includes **100% of the functionality** from the modu
 
 ## Comparison with Export-Based Analysis
 
-| Feature | Export Analysis (`/analyze-skills`) | Tool-Based Analysis (this skill) |
+| Feature | Export Analysis (not in this plugin) | Tool-Based Analysis (this skill) |
 |---------|-------------------------------------|----------------------------------|
 | **Platform** | Claude Code only | All platforms (web + CLI) |
 | **Data source** | JSON export files | `recent_chats` + `conversation_search` |

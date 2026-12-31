@@ -1,6 +1,6 @@
 # Onboarding, spelled out: the start-here journey, run inside the chat
 
-This file is the start-here page (release r5) written as steps your Claude runs in chat. Nobody is sent a page and nobody pastes anything: `/setup` or "set up Missing Links" runs `setup.md`, and its step 1 runs the four tap rounds below. Every tap is a choice card (or a numbered list where cards can't show). Every round has **Skip** and an **In your own words** box, so nobody is boxed in by taps. A skipped round is asked later by your Claude, only when it is needed.
+This file is the start-here page (release r5) written as steps your Claude runs in chat. Nobody is sent a page and nobody pastes anything: "set up Missing Links", or `/missing-links:setup` in Claude Code, runs `setup.md`, and its step 1 runs the four tap rounds below. Every tap is a choice card (or a numbered list where cards can't show). Every round has **Skip** and an **In your own words** box, so nobody is boxed in by taps. A skipped round is asked later by your Claude, only when it is needed.
 
 Each line says where it stands: **decided** (the author has said so), **proposed** (built, not yet signed off), or **open** (not decided; the default here is the safe one and is named).
 

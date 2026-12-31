@@ -37,5 +37,5 @@ const content={title:R.title,header:R.header||R.title,key:R.key,artifact:R.artif
   round:R.round||1,roundFrom:R.roundFrom||null,redone:R.redone||{},voice:R.voice||{voice:'buttery',rate:1},news:R.news||null,slides,article:article(slides,R.title)};
 fs.mkdirSync(outDir,{recursive:true});const cf=path.join(outDir,'content.js');fs.writeFileSync(cf,'module.exports='+JSON.stringify(content,null,1)+';\n');
 console.log(`composed ${parts.length} cards (+ closing card) into ${cf}: ${ids.join(', ')}`);
-try{process.stdout.write(execFileSync('node',[path.join(__dirname,'build.js'),'build',cf,path.join(outDir,R.key+'.html')],{encoding:'utf8'}))}
-catch(e){process.stdout.write((e.stdout||'')+(e.stderr||''));process.exit(1)}
+try{execFileSync('node',[path.join(__dirname,'build.js'),'build',cf,path.join(outDir,R.key+'.html')],{stdio:['ignore','inherit','inherit']})}
+catch(e){process.exitCode=e.status||1}     // what the build says goes out as it comes, and its exit is this one's

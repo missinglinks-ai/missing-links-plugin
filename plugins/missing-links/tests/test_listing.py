@@ -713,7 +713,6 @@ class KitFilesNamedInText(unittest.TestCase):
         "bayes-candidate.py": "the candidate a probability change is checked with",
         "slides.raw.js": "the working file the kit's content helper writes",
         "article.raw.html": "the working file the kit's content helper writes",
-        "atlas_bayes.py": "the author's own Lattice file, never shipped",
         "project_start.py": "the design system's own start-here script, not carried by this plugin",
         "bands.css": "the design system's own stylesheet part, not carried by this plugin",
         "components.css": "the design system's own source file, not carried by this plugin",
@@ -781,115 +780,53 @@ class KitFilesNamedInText(unittest.TestCase):
                                          "shipped; EXEMPLARS.md's one mapping sentence is the exception): %s" % found)
 
 
-BROWSER_ABSENT = "Error: Cannot find module 'playwright'"
-# build.js ends its checks with process.exit(ok?0:1) and this closing line when one of them failed
-BROWSER_ABSENT_EXIT = 1
-BUILD_STOPPED = "BUILD FAIL: fix the content (or the kit, if every page would fail) and build again."
-# what a build of the classic two-card sample printed where the browser library is not installed, with its
-# paths cut to the kit's own and node's closing version line, which differs from machine to machine, left out
-BROWSER_ABSENT_STDOUT = (
-    'built rt.html\n'
-    '== polish check (check.js deck)\n'
-    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
-    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
-    '    at require (node:internal/modules/helpers:191:16)\n'
-    '    at kit/house-kit/check.js:129:163\n'
-    '    at Object.<anonymous> (kit/house-kit/check.js:162:3) {\n'
-    "  code: 'MODULE_NOT_FOUND',\n"
-    '  requireStack: [\n'
-    "    'kit/house-kit/check.js'\n"
-    '  ]\n'
-    '}\n'
-    '\n'
-    '== fit check (folded, open, laptop)\n'
-    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
-    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
-    '    at require (node:internal/modules/helpers:191:16)\n'
-    '    at Object.<anonymous> (kit/atlas-fit/fit-check.js:5:18)\n'
-    '    at Module._compile (node:internal/modules/cjs/loader:1856:14) {\n'
-    "  code: 'MODULE_NOT_FOUND',\n"
-    '  requireStack: [\n'
-    "    'kit/atlas-fit/fit-check.js'\n"
-    '  ]\n'
-    '}\n'
-    '\n'
-    'BUILD FAIL: fix the content (or the kit, if every page would fail) and build again.\n'
-)
-BROWSER_ABSENT_STDERR = (
-    'node:internal/modules/cjs/loader:1502\n'
-    '  const err = new Error(message);\n'
-    '              ^\n'
-    '\n'
-    "Error: Cannot find module 'playwright'\n"
-    'Require stack:\n'
-    '- kit/house-kit/check.js\n'
-    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1502:15)\n'
-    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1073:27)\n'
-    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1097:10)\n'
-    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1118:12)\n'
-    '    at Module._load (node:internal/modules/cjs/loader:1287:25)\n'
-    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
-    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
-    '    at require (node:internal/modules/helpers:191:16)\n'
-    '    at kit/house-kit/check.js:129:163\n'
-    '    at Object.<anonymous> (kit/house-kit/check.js:162:3) {\n'
-    "  code: 'MODULE_NOT_FOUND',\n"
-    '  requireStack: [\n'
-    "    'kit/house-kit/check.js'\n"
-    '  ]\n'
-    '}\n'
-    '\n'
-    'node:internal/modules/cjs/loader:1505\n'
-    '  throw err;\n'
-    '  ^\n'
-    '\n'
-    "Error: Cannot find module 'playwright'\n"
-    'Require stack:\n'
-    '- kit/atlas-fit/fit-check.js\n'
-    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1502:15)\n'
-    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1073:27)\n'
-    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1097:10)\n'
-    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1118:12)\n'
-    '    at Module._load (node:internal/modules/cjs/loader:1287:25)\n'
-    '    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n'
-    '    at Module.require (node:internal/modules/cjs/loader:1602:12)\n'
-    '    at require (node:internal/modules/helpers:191:16)\n'
-    '    at Object.<anonymous> (kit/atlas-fit/fit-check.js:5:18)\n'
-    '    at Module._compile (node:internal/modules/cjs/loader:1856:14) {\n'
-    "  code: 'MODULE_NOT_FOUND',\n"
-    '  requireStack: [\n'
-    "    'kit/atlas-fit/fit-check.js'\n"
-    '  ]\n'
-    '}\n'
-    '\n'
-)
+# build.js ends 2 with this last line where no browser opened: the page is written and its look is not checked. It names each check that did not run, and each of those has said why in a line of its own
+NOT_CHECKED_EXIT, NOT_RUN, NOT_CHECKED = 2, re.compile(r"not run, no browser opened: \S"), re.compile(r"BUILD NOT CHECKED: the page is written, but it has had (no \w+ check(?: and no \w+ check)*), because no browser opened for ")
+PASSED = {"polish check": r"PASS\b", "fit check": r"FIT PASS\b"}      # a build goes through both, in this order, and names each before it runs it
+RESULT = re.compile("|".join([NOT_RUN.pattern, *PASSED.values()]))
+# what a build of the classic two-card sample prints where the playwright library is not installed
+NOT_CHECKED_STDOUT = "built rt.html\n== polish check (check.js deck)\nnot run, no browser opened: Cannot find module 'playwright'\n== fit check (folded, open, laptop)\nnot run, no browser opened: Cannot find module 'playwright'\nBUILD NOT CHECKED: the page is written, but it has had no polish check and no fit check, because no browser opened for them. Do not show it yet.\n"
+
+
+# What these tests start is given these of the variables around it and no others: a key or a token among those stays with the person, or with the job that runs the checks.
+# No browser opens here and no library of the computer's runs, for each can read what the person can. A page is looked at in a browser by building one with the kit (AGENTS.md).
+# The temporary folder is one of their own, deleted at the end. What a test writes lies there, the library that plays a browser too, and so do the copies that the look checks leave (one test lays libraries beside it, to see that they are not found). ONLY_OURS goes before each Node program: what a file requires by name is found only in that folder. Node by itself looks in every folder above the file, in the home folder and in NODE_PATH
+KEPT, OWN = ("PATH", "PATHEXT", "SYSTEMROOT", "HOME", "USERPROFILE", "LANG", "LC_ALL"), ("TMPDIR", "TEMP", "TMP")
+ONLY_OURS = r"""const M=require('module'),{sep}=require('path'),find=M._findPath,ours=require('fs').realpathSync(__dirname)+sep;
+M._findPath=(name,places,main)=>/^(\.{0,2}[\\/]|\.{1,2}$|\w:)/.test(name)?find(name,places,main):places.map(at=>find(name,[at],main)).find(at=>at&&at.startsWith(ours))||false"""
+
+
+def setUpModule():
+    import os; from unittest import mock
+    own = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); unittest.addModuleCleanup(own.cleanup); guard = (Path(own.name) / "only_ours").with_suffix(".js"); guard.write_text(ONLY_OURS, encoding="utf-8")
+    kept = {**{name: os.environ[name] for name in KEPT if name in os.environ}, **dict.fromkeys(OWN, own.name), "NODE_OPTIONS": '--require="%s"' % guard.as_posix()}
+    for patch in (mock.patch.dict(os.environ, kept, clear=True), mock.patch.object(tempfile, "tempdir", own.name)):
+        patch.start(); unittest.addModuleCleanup(patch.stop)
 
 
 def usable_build_problems(result, page):
-    """What is wrong with a build that should have written a usable page: no page, or a build that did not
-    exit 0 with BUILD PASS and no error. The one exit that is not a defect is where the browser library is
-    not installed: the build writes the page, the checks pass G0 and then stop at loading the browser, so
-    the build exits 1 with its closing BUILD FAIL line as the last non-empty line of stdout, every error names
-    that missing module and nothing else, and no other line on stdout or stderr carries FAIL (a failed gate
-    prints one: FAIL: G0, FAIL: n issue(s), FIT FAIL)."""
+    """What is wrong with a build that should have written a usable page: no page, or a line that opens with FAIL on stdout or stderr (a failed gate prints one: FAIL: G0, FAIL: n issue(s),
+    FIT FAIL), or a check without a result. The build goes through its polish check and then its fit check, each under its own heading and with one result there: a pass as the last line
+    (after it the fit check can say what a page asked for besides), or, as the first, why no browser opened for it (the playwright library is not installed, or its browser does not start). The end has to fit the two. After two passes that is exit 0,
+    with BUILD PASS as the last line and no error on stderr. Where a check did not run it is exit 2, with nothing on stderr and a last line that says BUILD NOT CHECKED and names each check
+    that did not run. No other line speaks for the whole build."""
     problems = [] if page.exists() else ["the build wrote no page"]
-    errors = re.findall(r"^\w*Error\b.*$", result.stderr, re.M)
-    printed = [line for line in result.stdout.splitlines() if line.strip()]
-    if result.returncode == 0:
-        if "BUILD PASS" not in result.stdout:
-            problems.append("the build exited 0 without BUILD PASS: %s" % result.stdout[-200:])
-        if "Error" in result.stderr:
-            problems.append("the build exited 0 with an error: %s" % result.stderr[-200:])
-    elif (result.returncode != BROWSER_ABSENT_EXIT or not errors
-          or any(error.strip() != BROWSER_ABSENT for error in errors)):
-        problems.append("the build exited %d: %s" % (result.returncode, (result.stderr or result.stdout)[-200:]))
-    elif printed[-1:] != [BUILD_STOPPED]:
-        problems.append("the build stopped at the browser without BUILD FAIL as its last line: %s"
-                        % result.stdout[-200:])
+    *lines, closing = [line for line in result.stdout.splitlines() if line.strip()] or [""]; failed = [line for line in (result.stdout + "\n" + result.stderr).splitlines() if re.match(r"(?:FIT |BUILD )?FAIL\b", line)]
+    if failed:
+        problems.append("the build failed a gate: %s" % "; ".join(failed)[-200:])
+    parts = re.split(r"^== (\w+ check) .*$", "\n".join(lines), flags=re.M)
+    results = [(name, re.sub(r"\n  \(a page in this look loads only .*\)$", "", text.strip())) for name, text in zip(parts[1::2], parts[2::2])]
+    if [name for name, _ in results] != list(PASSED):
+        problems.append("the build did not go through its polish check and its fit check: %s" % result.stdout[-200:])
+    blind = [name for name, said in results if NOT_RUN.match(said)]
+    problems += ["the %s has not one result: %s" % (name, said[-200:]) for name, said in results if sum(bool(RESULT.match(line)) for line in said.split("\n")) != 1 or name not in blind and not re.match(PASSED.get(name, r"(?!)"), said.rpartition("\n")[2])]
+    named = NOT_CHECKED.match(closing)
+    if blind:
+        fits = result.returncode == NOT_CHECKED_EXIT and not result.stderr.strip() and named and named[1] == " and ".join("no " + name for name in blind)
     else:
-        gates = [line for line in printed[:-1] + result.stderr.splitlines() if re.search(r"\bFAIL\b", line)]
-        if gates:
-            problems.append("the build failed a gate besides loading the browser: %s" % "; ".join(gates)[-200:])
+        fits = result.returncode == 0 and "Error" not in result.stderr and re.match(r"BUILD PASS\b", closing)
+    if not fits or any(line.startswith("BUILD ") for line in lines):
+        problems.append("the build exited %d, which with its closing line does not fit its results: %s" % (result.returncode, (result.stderr or result.stdout)[-300:]))
     return problems
 
 
@@ -906,6 +843,7 @@ class KitNodeChecks(unittest.TestCase):
 
     CHECK = PLUGIN / "skills/missing-links-pages/assets/kit/house-kit/check.js"
     TEMPLATE = PLUGIN / "skills/missing-links-pages/assets/kit/storyboard/template.html"
+
     TRIG_ID = re.compile(r"trig_[A-Za-z0-9]+")
     REFUSED = re.compile(r"const REFUSED=\[([^\]]*)\]")
 
@@ -1114,6 +1052,19 @@ class KitNodeChecks(unittest.TestCase):
         self.assertEqual(ids, set())
         self.assertEqual(why, "the checkout is not a git repository")
 
+    def extract_template(self, content):
+        """The template's own sample, pulled out into a content file."""
+        import subprocess
+        extract = subprocess.run(["node", str(self.TEMPLATE.parent / "build.js"), "extract", str(self.TEMPLATE), str(content)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(extract.returncode, 0, "extract of the template failed: %s" % ((extract.stderr or extract.stdout)[-200:]))
+
+    def cut_to_two_cards(self, content):
+        """The sample cut to the two cards that carry no depth fields, wired classic: a content file that builds."""
+        slides = (facts := json.loads(content.read_text(encoding="utf-8")[len("module.exports="):].rstrip(";\n")))["slides"]
+        where, dayone, signoff = (slides.index("{id:'where'"), slides.index("\n\n{id:'dayone'"), slides.index("\n\n{id:'signoff'"))
+        facts["slides"], facts["classic"] = "\n" + slides[where:dayone].rstrip(",\n") + ",\n" + slides[signoff:].lstrip("\n"), True
+        content.write_text("module.exports=" + json.dumps(facts, indent=1) + ";\n", encoding="utf-8")
+
     def test_the_template_extract_build_fails_the_depth_gate_only(self):
         """The storyboard README's refresh check for the template expects `extract` + `build` of it to fail the
         depth gate only: extract succeeds, and the build stops at depth, not at provenance. The builder must
@@ -1126,33 +1077,128 @@ class KitNodeChecks(unittest.TestCase):
         build = self.TEMPLATE.parent / "build.js"
         with tempfile.TemporaryDirectory() as tmp:
             content, page = Path(tmp) / "c.js", Path(tmp) / "rt.html"
-            extract = subprocess.run(["node", str(build), "extract", str(self.TEMPLATE), str(content)],
-                                     capture_output=True, text=True, timeout=60)
-            self.assertEqual(extract.returncode, 0,
-                             "extract of the template failed: %s" % ((extract.stderr or extract.stdout)[-200:]))
+            self.extract_template(content)
             built = subprocess.run(["node", str(build), "build", str(content), str(page)],
                                    capture_output=True, text=True, timeout=60)
             self.assertNotEqual(built.returncode, 0,
                                 "the template's build passed, so its sample cards now carry the depth fields")
             self.assertIn("BUILD FAIL (depth:", built.stdout)
             self.assertNotIn("BUILD FAIL (one versioned page per topic)", built.stdout)
-            facts = json.loads(content.read_text(encoding="utf-8")[len("module.exports="):].rstrip(";\n"))
-            slides = facts["slides"]
-            where, dayone, signoff = (slides.index("{id:'where'"), slides.index("\n\n{id:'dayone'"),
-                                      slides.index("\n\n{id:'signoff'"))
-            facts["slides"] = ("\n" + slides[where:dayone].rstrip(",\n") + ",\n"
-                               + slides[signoff:].lstrip("\n"))
-            facts["classic"] = True
-            content.write_text("module.exports=" + json.dumps(facts, indent=1) + ";\n", encoding="utf-8")
+            self.cut_to_two_cards(content)
             usable = subprocess.run(["node", str(build), "build", str(content), str(page)],
                                     capture_output=True, text=True, timeout=60)
             self.assertEqual(usable_build_problems(usable, page), [])
             text = page.read_text(encoding="utf-8")
             self.assertIn('<meta name="atlas-house-kit" content="v1">', text)
+            self.assertEqual(self.style_names(text)[1], [], "the built page uses a style that only another part of the kit sets")
             g0 = subprocess.run(["node", str(self.CHECK), str(page), "deck"],
                                 capture_output=True, text=True, timeout=60)
             self.assertNotIn("G0 not built", g0.stdout + g0.stderr,
                              "the built page does not pass check.js G0: %s" % ((g0.stdout or g0.stderr)[-200:]))
+
+    @staticmethod
+    def style_names(text):
+        """The names of the styles a text uses, and those of them that it does not set itself."""
+        used = set(re.findall(r"var\(\s*(--[\w-]+)", text))
+        return used, sorted(used - {a or b for a, b in re.findall(r"(--[\w-]+)\s*:|setProperty\(\s*['\"](--[\w-]+)", text)})
+
+    def test_every_style_name_the_kit_uses_is_one_it_sets(self):
+        """A colour or letter style used under a name nobody sets falls back without a word: labels were drawn in the browser's own serif, and a ring stayed light on a dark page."""
+        text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(self.TEMPLATE.parents[1].rglob("*")) if p.suffix in (".html", ".js", ".css"))
+        used, missing = self.style_names(text)
+        self.assertEqual((len(used) > 20, missing), (True, []))
+
+    def test_google_is_asked_for_the_fonts_of_the_kit_alone(self):
+        """A library of this test's own plays the browser and says what is asked of it, so no browser is needed. Google is asked only where a page itself asks for the address in the kit's template as it opens, once: for that address and then for those in its answer, by a browser that opens no page. That the page's file has the address, or that the page asks for it later, is not enough. It is asked once also where it says no. The asking ends by itself where no answer comes, and a font that is not to be had keeps no other away. The browser that opens the pages has no network. A page gets itself and what Google gave, whatever else it asks for. Each answer to it fails here, as one does that comes after the page has closed, and that ends nothing."""
+        import os, shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        kit = re.search(r'https://fonts\.googleapis\.com/[^"]+', self.TEMPLATE.read_text(encoding="utf-8"))[0]; itself, fonts, others = ["file:///board", "file:///board?again#x"], ["https://fonts.gstatic.com/s/" + name for name in ("one", "gone", "two")], [kit + "&text=Words", "https://fonts.googleapis.com/css2?family=Words", "https://fonts.gstatic.com/s/words", "file:///beside.svg", "http://a.test/"]
+        sheet = "src:url(%s) src:url('%s') src:url(%s) src:url(%s) src:url(https://else.test/font)" % (*fonts, fonts[0]); library = """const say=(...all)=>console.log(JSON.stringify(all)),[kit,sheet,opens,later]=%s;let go;const asks=async all=>{for(const a of all)await go({request:()=>({url:()=>a}),fulfill:async f=>{throw say('gets',a,/<p>Board/.test(f.body)?'itself':[f.contentType,f.headers['access-control-allow-origin'],f.body].join(' '))},abort:async()=>{throw say('misses',a)}})},
+            page=new Proxy({context:()=>({newCDPSession:async()=>page,route:(_,way)=>asks(opens,go=way)}),evaluate:async(ask,a)=>{if(!/^https/.test(a)){await asks(later);process.exit()}globalThis.fetch=async(a,how)=>{say('asks',a,!!how?.signal);await new Promise(go=>setTimeout(go,/two/.test(a)?200:9));return {ok:!!sheet&&!/gone/.test(a),headers:{get:()=>'text/css'},arrayBuffer:async()=>Buffer.from(a===kit?sheet:'a font',say('has',a))}};return ask(a)}},{get:(own,name)=>name==='then'?undefined:own[name]||(async()=>0)});module.exports={chromium:{launch:async how=>{say('opens',how||'');return {newPage:async()=>page,close:async()=>say('closes')}}}};"""
+        asked = [["opens", ""], ["asks", kit, True], ["has", kit], *[["asks", a, True] for a in fonts], ["has", fonts[0]], ["has", fonts[2]], ["closes"]]; gets = {kit: ["gets", kit, "text/css * " + sheet], **{a: ["gets", a, "text/css * a font"] for a in (fonts[0], fonts[2])}}
+        with tempfile.TemporaryDirectory() as tmp:
+            page, folder = Path(tmp) / "rt.html", Path(tmp) / "node_modules" / "playwright"; folder.mkdir(parents=True)
+            for link, answer, first, asks, got in ("", sheet, [kit, kit], asked, gets), ("", None, [kit, kit], [["opens", ""], ["asks", kit, True], ["closes"]], {}), ('<link rel=stylesheet href="%s">' % kit, sheet, [], [], {}):
+                opens, later = [*itself, *first, *fonts, *others], [kit, *fonts]; page.write_text(link + "<p>Board", encoding="utf-8"); (folder / "index").with_suffix(".js").write_text(library % json.dumps([kit, answer, opens, later]), encoding="utf-8")
+                result = subprocess.run(["node", str(self.TEMPLATE.parents[1] / "atlas-fit" / "fit-check.js"), str(page), "480x915"], capture_output=True, text=True, timeout=60, env={**os.environ, "NODE_PATH": str(folder.parent)})
+                self.assertEqual([json.loads(line) for line in result.stdout.splitlines()], [["opens", {"args": ["--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]}], *[["gets", a, "itself"] for a in itself], *asks, *[got.get(a, ["misses", a]) for a in opens[2:] + later]], result.stderr)
+
+    def test_the_rules_that_keep_the_top_bar_on_a_phones_screen_are_there(self):
+        """A long title pushed the speaker, the arrows and the dots off the screen. What shows on a screen takes a browser to see, and none opens here, so this asks for the rules by which it fits: the title alone gives way, the dots keep room for a few, and on a phone the title stands above them."""
+        css = self.TEMPLATE.read_text(encoding="utf-8"); rules = [(where.split(","), what.split(";")) for where, what in re.findall(r"([^{}/;]+)\{([^{}]*)\}", css)]
+        for one, needs in ((".bar h1", "min-width:0;overflow:hidden;text-overflow:ellipsis;grid-area:1/1/2/3"), (".bar .dots", "min-width:96px;overflow-x:auto;grid-area:2/2"), (".bar .calls", "flex-shrink:0;grid-area:2/1"), (".bar .nav", "flex-shrink:0"), (".sndslot", "flex:none"), (".dots button", "flex:none")):
+            has = {what for where, whats in rules if one in map(str.strip, where) for what in whats}
+            self.assertEqual((set(needs.split(";")) - has, one == ".bar h1" and has & {"flex-shrink:0", "flex:none"} or set()), (set(), set()), one)
+
+    def test_a_long_report_is_printed_whole(self):
+        """Of more than a pipe holds at once, what was still on its way was lost when a check or the build ended, and the build took a megabyte at most. A library of this test's own plays the browser: the polish check finds 40,000 faults, and for the fit check the page loads itself anew, with a long error of its script, and asks for two things besides itself, which the last line names."""
+        result, _ = self.build_with("""const fit=/fit-check/.test(process.argv[1]),faults=Array.from({length:40000},(_,i)=>['G2 text on text',i]),page=new Proxy({context:()=>({newCDPSession:async()=>page,route:async(_,way)=>{for(const a of ['file:///board','http://a.test/1','file:///beside.svg'])await way({request:()=>({url:()=>a}),fulfill:async()=>0,abort:async()=>0})}}),goto:async()=>fit&&new Promise(()=>0),evaluate:async ask=>String(ask)==="()=>document.getElementById('deck').children.length"?1:faults,
+            on:(what,say)=>{if(fit&&what==='pageerror')say(new Error('so long '.repeat(400000)+'and no more'));if(what==='Page.frameNavigated')for(const time of [1,2])say({frame:{}})}},{get:(own,name)=>name==='then'?undefined:own[name]||(async()=>0)});module.exports={chromium:{launch:async()=>({newPage:async()=>page,close:async()=>0})}};""")
+        said = result.stdout
+        self.assertEqual((result.returncode, len(re.findall(r"\n  G2 text on text: \d+(?=\n)", said)), said.count("\nFAIL: 40000 issue(s) on 1 of 1 screens\n"), said.count("so long " * 400000 + "and no more\n"), said.count("\n  (a page in this look loads only itself and the kit's two fonts. Left out: a.test, a file beside the page)\nBUILD FAIL: ")), (1, 40000, 1, 1, 1), said[:2000] + result.stderr[:2000])
+
+    def test_a_long_report_from_before_the_browser_is_printed_whole(self):
+        """The kit's gate and the build's own list of what a card lacks come before any browser, and each ended its program as it spoke."""
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        version, many = "v0." + "1" * 400000, 4000
+        with tempfile.TemporaryDirectory() as tmp:
+            content, page = Path(tmp) / "c.js", (Path(tmp) / "board").with_suffix(".html")
+            page.write_text('<meta name="atlas-decision-card" content="%s">' % version, encoding="utf-8")
+            slides = "\n{id:'pick',kind:'decide',trade:{},choices:[%s],preview:{}}" % ",".join("['C%d','Choice']" % i for i in range(many))
+            content.write_text("module.exports=" + json.dumps({"title": "Sample page", "classic": True, "slides": slides}) + ";\n", encoding="utf-8")
+            for script, call, whole, close in ((self.CHECK, [str(page), "deck"], "Decide cards on %s, current is v" % version, "\nFAIL: G0\n"), (self.TEMPLATE.parent / "build.js", ["build", str(content), str(page)], "choice C%d needs preview.C%d" % (many - 1, many - 1), "\n")):
+                result = subprocess.run(["node", str(script), *call], capture_output=True, text=True, timeout=60)
+                self.assertEqual((result.returncode, result.stdout.count(whole), result.stdout.endswith(close)), (1, 1, True), result.stdout[-2000:] + result.stderr)
+
+    def test_what_these_tests_start_gets_few_variables_and_a_folder_of_its_own(self):
+        """None of the person's keys, and no file of the person's lies where a look check leaves its copy of a page."""
+        import os
+        self.assertLessEqual({name.upper() for name in os.environ}, {*KEPT, *OWN, "NODE_OPTIONS"}); self.assertEqual({os.environ[name] for name in OWN}, {tempfile.gettempdir()}); self.assertTrue((Path(tempfile.gettempdir()) / "only_ours").with_suffix(".js").is_file())
+
+    def test_only_what_a_test_has_written_is_found_by_name(self):
+        """A library that lies above the program, in the home folder or in NODE_PATH would run here with the rights of the person, for the kit asks for one by its name. Here some lie in all three, outside of the folder of these tests, and one of the same name lies in it."""
+        import os, shutil, subprocess
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        with tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).parent) as tmp, tempfile.TemporaryDirectory() as ours:
+            for folder, name in ((Path(tmp) / "node_modules", "above"), (Path(tmp) / ".node_modules", "home"), (Path(tmp) / "named", "named"), (Path(tmp) / "named", "ours"), (Path(ours), "ours")):
+                file = (folder / name / "index").with_suffix(".js"); file.parent.mkdir(parents=True, exist_ok=True); file.write_text("console.log('ran: %s')" % (name if folder != Path(ours) else "written by a test"), encoding="utf-8")
+            ask = (Path(tmp) / "ask").with_suffix(".js"); ask.write_text("for(const name of ['above','home','named','ours'])try{require(name)}catch(e){console.log(e.code)}", encoding="utf-8")
+            result = subprocess.run(["node", str(ask)], capture_output=True, text=True, timeout=60, env={**os.environ, "HOME": tmp, "USERPROFILE": tmp, "NODE_PATH": os.pathsep.join([str(Path(tmp) / "named"), ours])})
+        self.assertEqual(result.stdout.splitlines(), ["MODULE_NOT_FOUND"] * 3 + ["ran: written by a test"], result.stderr)
+
+    def test_a_choice_whose_picture_is_code_or_a_sentence_fails_the_build(self):
+        """A function in place of a picture prints its own source on the page, and a sentence shows no picture. The build once said BUILD PASS to both."""
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        words, drawing = "A plain sentence that says what the person would get from this.", '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+        pictures = {"A": "()=>'%s'" % drawing, "B": "'%s'" % words, "C": "'<p>%s</p>'" % words, "D": "undefined", "E": "'%s'" % drawing, "F": "'<img alt=\"The kept plan, week by week\" src=\"plan.png\">'", "G": "'<table><tr><td>Kept</td><td>Cut</td></tr></table>'", "H": "'<div class=\"row\"><b>Kept</b> and <b>cut</b>, side by side</div>'",
+                    "I": "'a style = one word, a class = another, and no tag at all'", "J": "'<p title=\"example class=value\">%s</p>'" % words, "K": "'<!-- %s --><p>%s</p>'" % (drawing, words), "L": "'<p class=\"\" title=\"kept\">%s</p>'" % words,
+                    "M": "'<div title=\"a > b\" class=\"row\"><b>Kept</b> and <b>cut</b></div>'", "N": "'<div style=color:red><b>Kept</b> and <b>cut</b>, side by side</div>'", "O": "'<svg-icon>%s</svg-icon>'" % words, "P": "'<div title=\"open <!-- never closed\" style=\"color:red\">Kept</div>'",
+                    "Q": "'<!--> <table><tr><td>Kept</td><td>Cut</td></tr></table>'", "R": "'<!-- <b class=\"row\">a</b> --><p>%s</p>'" % words, "S": "'<imgs src=\"plan.png\"></imgs> %s'" % words, "T": "'<svg><path d=\"M0 0h9\"/></svg><!-- kept -->'", "U": "'<p title=kept\u00a0class=row>%s</p>'" % words, "V": "'<div title=kept\\tclass=row>Kept and cut, side by side</div>'",
+                    # the title is class=row, the first class counts, a textarea holds text, a cell is nothing outside a table, a tag has no end
+                    "W": "'<p title= class=row>%s</p>'" % words, "X": "'<p class=\"\" class=\"row\">%s</p>'" % words, "Y": "'<textarea><b class=\"row\">%s</b></textarea>'" % words, "Z": "'<td class=\"row\">%s</td>'" % words, "a": "'<div title=\"kept class=row>%s</div>'" % words, "b": "'<div title=5\"wide class=row>Kept and cut, side by side</div>'",
+                    # white space written as a character reference is white space, and &#320; is a letter
+                    "c": "'<p class=\"&#32;\">%s</p>'" % words, "d": "'<p class=\"&#x20;&Tab;\" style=&#10&NewLine;>%s</p>'" % words, "e": "'<div class=\"&#320;\"><b>Kept</b> and <b>cut</b>, side by side</div>'",
+                    # a script goes on past its first end tag where a comment in it opens another script, and a template is never drawn
+                    "f": "'<script><!--<script></script><div class=\"picture\"></div></script>'", "g": "'<template><p class=\"row\">%s</p></template>'" % words, "h": "'%s<script></script>'" % drawing,
+                    # a kind of tag that never shows is no picture, whatever its class, and what stands after one counts
+                    "i": "'<template class=\"picture\">%s</template>'" % words, "j": "'<meta class=\"row\"> %s'" % words, "k": "'<style class=\"row\">p{color:red}</style><p>%s</p>'" % words, "l": "'<style class=\"row\">p{color:red}</style><p class=\"row\">Kept and cut, side by side</p>'",
+                    # only a plain tag counts with a class: a source shows nothing without its picture, and what draws in its own way goes into a div
+                    "m": "'<source class=\"preview\" srcset=\"illustration.png\">'", "n": "'<kept-chart class=\"row\">%s</kept-chart>'" % words, "o": "'<div class=\"row\"><kept-chart>%s</kept-chart></div>'" % words,
+                    # in a math a CDATA section is text, tags and all, and what stands before a math counts
+                    "p": "'<math><![CDATA[ > <img src=\"plan.png\"> ]]></math><b>%s</b>'" % words, "q": "'%s<math><mi>x</mi></math>'" % drawing}
+        slides = "\n{id:'pick',kind:'decide',trade:{},choices:[%s],preview:{%s}}" % (",".join("['%s','Choice']" % k for k in pictures), ",".join("%s:%s" % p for p in pictures.items()))
+        with tempfile.TemporaryDirectory() as tmp:
+            content = Path(tmp) / "c.js"
+            content.write_text("module.exports=" + json.dumps({"title": "Sample page", "classic": True, "slides": slides}) + ";\n", encoding="utf-8")
+            built = subprocess.run(["node", str(self.TEMPLATE.parent / "build.js"), "build", str(content), str(Path(tmp) / "page.html")], capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(built.returncode, 0)
+        self.assertEqual(re.findall(r"choice \w needs preview\.(\w)", built.stdout), list("ABCDIJKLORSUWXYZacdfgijkmnp"))
 
     def usable_build_problems_with_a_page(self, **result):
         import tempfile, types
@@ -1166,42 +1212,128 @@ class KitNodeChecks(unittest.TestCase):
         self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=2, stdout="", stderr="Error: boom"), [])
 
     def test_a_clean_usable_build_is_no_defect(self):
-        self.assertEqual(self.usable_build_problems_with_a_page(returncode=0, stdout="BUILD PASS", stderr=""), [])
+        both = "== polish check (check.js deck)\nPASS\n== fit check (folded, open, laptop)\nFIT PASS\nBUILD PASS"
+        for passed in ("FIT PASS", "FIT PASS\n  (a page in this look loads only itself and the kit's two fonts. Left out: a.test)"):
+            self.assertEqual(self.usable_build_problems_with_a_page(returncode=0, stdout=both.replace("FIT PASS", passed), stderr=""), [])
+        # and BUILD PASS counts only behind both checks, each with its own pass, and with no failure on the other stream
+        for said, instead in [("== " + name, "") for name in PASSED] + [("\nPASS", "\nFAIL: 1 issue(s)"), ("FIT PASS", "FIT FAIL"), ("\nPASS", ""), ("FIT PASS\n", ""), ("\nBUILD PASS", "")]:
+            self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=0, stdout=both.replace(said, instead, 1), stderr=""), [], said + instead)
+        for code, stderr in ((0, "FIT FAIL\n"), (0, "FAIL: 1 issue(s)\n"), (0, "Error: boom\n"), (NOT_CHECKED_EXIT, "")):
+            self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=code, stdout=both, stderr=stderr), [], stderr)
+
+    def not_checked(self, **changed):
+        return self.usable_build_problems_with_a_page(**{"returncode": NOT_CHECKED_EXIT, "stdout": NOT_CHECKED_STDOUT, "stderr": "", **changed})
+
+    def test_a_build_that_no_browser_opened_is_no_defect(self):
+        self.assertEqual(self.not_checked(), [])
 
     def test_a_killed_usable_build_is_a_defect(self):
-        # A build killed by a signal is no browser-absent stop, whatever it left on stderr.
-        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=-9, stdout=BROWSER_ABSENT_STDOUT,
-                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+        # A build killed by a signal is no "not checked" stop, whatever it printed first.
+        self.assertNotEqual(self.not_checked(returncode=-9), [])
 
-    def test_a_browser_absent_build_without_build_fail_is_a_defect(self):
-        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT, stdout="",
-                                                                   stderr=BROWSER_ABSENT), [])
+    def test_a_not_checked_build_without_its_closing_line_is_a_defect(self):
+        self.assertNotEqual(self.not_checked(stdout=""), [])
 
-    def test_a_browser_absent_build_with_another_failure_is_a_defect(self):
-        # A page that fails G0 stops check.js before the browser loads, so only the fit check names the missing
-        # module: the build's stdout then carries check.js's own G0 failure beside the closing BUILD FAIL line.
-        stdout = ("built rt.html\n== polish check (check.js deck)\nG0 not built from the house kit\n"
-                  "  page does not remember where he was: paste kit/atlas-place/atlas-place.js and call "
-                  "AtlasPlace.init({deck,dots,ids,key})\nFAIL: G0\n"
-                  "== fit check (folded, open, laptop)\n" + BUILD_STOPPED + "\n")
-        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT, stdout=stdout,
-                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+    def test_a_not_checked_build_whose_closing_line_is_not_last_is_a_defect(self): # The closing line is what the build prints last; anything after it is a build that went on.
+        self.assertNotEqual(self.not_checked(stdout=NOT_CHECKED_STDOUT + "built rt.html\n"), [])
 
-    def test_a_browser_absent_build_that_stops_only_at_the_browser_is_no_defect(self):
-        self.assertEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
-                                                                stdout=BROWSER_ABSENT_STDOUT,
-                                                                stderr=BROWSER_ABSENT_STDERR), [])
+    def test_a_not_checked_build_that_leaves_out_the_check_or_the_reason_is_a_defect(self):
+        *ran, closing = NOT_CHECKED_STDOUT.splitlines(keepends=True)
+        for said in ("BUILD NOT CHECKED: \n", closing, "".join(ran) + "BUILD NOT CHECKED: the page is written.\n", "".join(ran[:-1]) + closing, "".join(ran).replace(": Cannot find module 'playwright'", ": ") + closing, "".join(ran) + closing.replace("polish", "fit"), "".join(ran) + closing.replace("no polish check and ", ""), "".join(ran).replace("polish", "said") + closing,
+                     # one check left out altogether, or named without a result, and the other one said in full
+                     ran[0] + "".join(ran[3:]) + closing.replace("no polish check and ", ""), "".join(ran[:3]) + closing.replace(" and no fit check", ""), "".join(ran[:2] + ran[3:]) + closing.replace("no polish check and ", ""), "".join(ran[:4]) + closing.replace(" and no fit check", ""), "".join(ran) + "BUILD PASS\n" + closing):
+            self.assertNotEqual(self.not_checked(stdout=said), [], said)
+        # with a pass as its result, a check that ran beside one that did not is right
+        self.assertEqual(self.not_checked(stdout="".join(ran[:2]) + "PASS\n" + "".join(ran[3:]) + closing.replace("no polish check and ", "")), [])
+        self.assertEqual(self.not_checked(stdout="".join(ran[:4]) + "FIT PASS\n" + closing.replace(" and no fit check", "")), [])
 
-    def test_a_browser_absent_build_whose_closing_line_is_not_last_is_a_defect(self):
-        # The closing BUILD FAIL line is what the build prints last; anything after it is a build that went on.
-        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
-                                                                   stdout=BROWSER_ABSENT_STDOUT + "built rt.html\n",
-                                                                   stderr=BROWSER_ABSENT_STDERR), [])
+    def test_a_not_checked_build_with_a_failed_gate_is_a_defect(self): # A page that fails G0 stops check.js before the browser loads, so its own failure is printed.
+        self.assertNotEqual(self.not_checked(stdout="G0 not built from the house kit\nFAIL: G0\n" + NOT_CHECKED_STDOUT), [])
 
-    def test_a_browser_absent_build_with_a_failed_gate_on_stderr_is_a_defect(self):
-        self.assertNotEqual(self.usable_build_problems_with_a_page(returncode=BROWSER_ABSENT_EXIT,
-                                                                   stdout=BROWSER_ABSENT_STDOUT,
-                                                                   stderr=BROWSER_ABSENT_STDERR + "FAIL: G0\n"), [])
+    def test_a_not_checked_build_with_an_error_of_its_own_is_a_defect(self):
+        self.assertNotEqual(self.not_checked(stderr="Error: boom\n"), [])
+
+    def build_with(self, library, named=True, kit=None, card=None):
+        """The usable sample, built where the only playwright library is the given stand-in (None: none). It lies in the folder the build runs from, and NODE_PATH names it unless told not to. kit: build with a copy of the kit in a folder of that name. card: put a new board together from this card of the sample, and build that."""
+        import os, shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is absent: the kit's Node checks cannot run here")
+        with tempfile.TemporaryDirectory() as tmp:
+            kit = shutil.copytree(self.TEMPLATE.parents[1], Path(tmp) / kit, ignore=shutil.ignore_patterns("node_modules")) if kit else self.TEMPLATE.parents[1]
+            content, page = Path(tmp) / "c.js", Path(tmp) / "rt.html"
+            self.extract_template(content)
+            self.cut_to_two_cards(content)
+            if library is not None:
+                folder = Path(tmp) / "node_modules" / "playwright"; folder.mkdir(parents=True)
+                (folder / "index").with_suffix(".js").write_text(library, encoding="utf-8")
+            script, what = "build", ["build", str(content), str(page)]
+            if card:
+                recipe, slides = (Path(tmp) / "recipe").with_suffix(".js"), content.rename((Path(tmp) / "content").with_suffix(".js"))
+                recipe.write_text("module.exports=" + json.dumps({"title": "New", "key": page.stem, "cards": [slides.name + "#" + card], "closing": "{id:'signoff',kind:'decide',eb:'Your call',t:(/build.js$/.test(process.argv[1])&&console.log('read: '+fs.readFileSync(0)),'Right?'),final:true}"}), encoding="utf-8")
+                script, what = "compose", [str(recipe), tmp]
+            result = subprocess.run(["node", str((kit / "storyboard" / script).with_suffix(".js")), *what], input="piped", capture_output=True, text=True, timeout=60, cwd=tmp, env={**os.environ, **({"NODE_PATH": str(Path(tmp) / "node_modules")} if named else {})})
+            return result, usable_build_problems(result, page)
+
+    def test_a_build_without_the_browser_library_says_not_checked(self):
+        """The content is not at fault where the look checks could not run, so the build must not say so."""
+        result, problems = self.build_with(None); self.assertEqual((problems, result.returncode), ([], NOT_CHECKED_EXIT))
+        self.assertIn("Cannot find module 'playwright'", result.stdout); self.assertNotIn("NODE_PATH", result.stdout)      # it runs whatever lies in the folder it names, so the person is not sent there
+
+    def test_a_board_put_together_from_other_pages_ends_as_its_build_does(self):
+        """It ended with 1, as for a fault, also where no browser opened. What is piped into it is not handed on: its closing card here looks for that in the build."""
+        result, problems = self.build_with(None, card="where"); self.assertEqual((problems, result.returncode), ([], NOT_CHECKED_EXIT)); self.assertIn("\nread: \n", result.stdout)
+
+    def test_the_word_fail_in_the_path_of_the_kit_is_no_failure(self):
+        """Node names the kit's own files where it does not find the library, so a folder of that name stood in what the check had said."""
+        result, problems = self.build_with(None, kit="FAIL"); self.assertEqual((problems, result.returncode), ([], NOT_CHECKED_EXIT))
+
+    def test_a_build_whose_browser_does_not_start_says_not_checked(self):
+        """The library that NODE_PATH names is found, and its missing browser is named. So is a file that cannot be opened as the library is loaded, or by the browser as it starts: that ended with 1."""
+        for library in ("module.exports={chromium:{launch:async()=>{throw new Error(\"browserType.launch: Executable doesn't exist at /nowhere/FAIL/chrome\")}}};", "require('fs').openSync('/nowhere/FAIL/chrome')", "module.exports={chromium:{launch:async()=>require('fs').openSync('/nowhere/FAIL/chrome')}};"):
+            result, problems = self.build_with(library); self.assertEqual((problems, result.returncode, "FAIL" in result.stdout, "chrome" in result.stdout), ([], NOT_CHECKED_EXIT, True, True), result.stdout)
+
+    def test_the_closing_line_names_the_check_that_did_not_run(self):
+        """Where only the fit check found no browser, the line said that no browser had opened the page and that it had had no polish check."""
+        result, problems = self.build_with(None)
+        self.assertEqual(problems, [])
+        self.assertIn("it has had no polish check and no fit check, because no browser opened for them. Do not show it yet.", result.stdout)
+        # a library of this test's own, whose browser opens for the polish check alone and shows it a page with nothing on it
+        page = "new Proxy({},{get:(_,name)=>name==='then'?undefined:async()=>[]})"
+        result, problems = self.build_with("module.exports={chromium:{launch:async()=>{if(/fit-check/.test(process.argv[1]))throw new Error('browserType.launch: gone');return {newPage:async()=>%s,close:async()=>{}}}}};" % page)
+        self.assertEqual((problems, result.returncode), ([], NOT_CHECKED_EXIT))
+        self.assertIn("it has had no fit check, because no browser opened for it. Do not show it yet.", result.stdout)
+        self.assertNotIn("no polish check", result.stdout)
+
+    def test_a_library_that_only_lies_in_the_folder_built_from_is_not_run(self):
+        """Any project can hold a folder named playwright. A build must not run what is in it."""
+        planted = "module.exports={chromium:{launch:async()=>{throw new Error('browserType.launch: planted')}}};"
+        ran, _ = self.build_with(planted)
+        self.assertIn("planted", ran.stdout)
+        result, problems = self.build_with(planted, named=False); self.assertEqual((problems, result.returncode), ([], NOT_CHECKED_EXIT))
+        self.assertNotIn("planted", result.stdout + result.stderr)
+
+    def test_a_page_without_its_polish_check_is_not_shown(self):
+        """The rubric runs on every page before the person sees it, so "not checked" is a stop, in the skill's words and in the build's own."""
+        pages = self.TEMPLATE.parents[3]
+        rubric = (pages / "assets/kit/house-kit/polish-rubric.md").read_text(encoding="utf-8")
+        self.assertIn("It runs on every phone page and storyboard before the author sees it.", rubric)
+        skill = (pages / "SKILL.md").read_text(encoding="utf-8")
+        said = skill.partition("`BUILD NOT CHECKED` means")[2].split("\n")[0]
+        self.assertIn("so do not show it yet", said)
+        self.assertNotRegex(said, r"(?i)show it, and say")
+        self.assertIn("Do not show it yet.", (self.TEMPLATE.parent / "build.js").read_text(encoding="utf-8").partition("'BUILD NOT CHECKED: ")[2].split("\n")[0])
+
+    def test_a_build_that_breaks_once_the_browser_is_open_is_still_a_failure(self):
+        result, _ = self.build_with("module.exports={chromium:{launch:async()=>({newPage:async()=>{throw new Error('page broke')}})}};")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("page broke", result.stdout)
+        self.assertTrue(result.stdout.rstrip().splitlines()[-1].startswith("BUILD FAIL: "))
+        # also when its words are those of a browser that did not open. They are shown whole
+        words = "page broke\\nbrowserType.launch: gone\\nCannot find module 'playwright'\\nand no more"
+        result, _ = self.build_with("module.exports={chromium:{launch:async()=>({newPage:async()=>{throw new Error(\"%s\")}})}};" % words)
+        self.assertEqual((result.returncode, result.stdout.count(words.replace("\\n", "\n"))), (1, 2), result.stdout)
+        self.assertNotIn("not run", result.stdout)
+        self.assertTrue(result.stdout.rstrip().splitlines()[-1].startswith("BUILD FAIL: "))
 
 
 # The Missing Links connector's tools, measured from its tool list on 18 Dec 2026, and show_sample, which came later.

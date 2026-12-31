@@ -1,6 +1,6 @@
 ---
 name: missing-links
-description: "Use when the person asks to find the missing links in a goal, asks for a decision card, or pastes a Missing Links card to check."
+description: "Use when the person asks to find the missing links in a goal, asks for a decision card, or asks whether the call on a decision card was right, also when no card is pasted yet or they want to see a check on a made-up card."
 ---
 
 # Missing Links
@@ -10,8 +10,8 @@ Finds the one thing blocking a goal the person describes and writes a decision c
 ## Which file to follow
 
 - The person asks to find the missing links in a goal, or asks for a decision card: follow `references/method.md`.
-- The person pastes a Missing Links card and says what happened: follow `references/check.md`.
-- `references/worked-examples.md` shows both with invented people. Use it as a pattern, and never copy its words to a real person.
+- The person pastes a Missing Links card and says what happened, or asks for a check without a card: follow `references/check.md`.
+- `references/worked-examples.md` shows both with invented people. Use it as a pattern, and never copy its words to a real person, except to show how a check works, as `references/check.md` says.
 
 ## Rules for every turn
 

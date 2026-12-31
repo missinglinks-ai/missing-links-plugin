@@ -7,7 +7,7 @@ Why it was slow: in two days we built about 25 storyboards. Each thread read abo
 Now:
 1. `node kit/storyboard/build.js new working/kit/<topic>/content.js`
 2. Fill in the content only: title, header, key, trigger, news, SLIDES, plain-text article.
-3. `node kit/storyboard/build.js build working/kit/<topic>/content.js working/kit/<topic>/<page>.html` builds from `template.html` and runs the polish check and the fit check in one go (about 5 s). BUILD PASS is required.
+3. `node kit/storyboard/build.js build working/kit/<topic>/content.js working/kit/<topic>/<page>.html` builds from `template.html` and runs the polish check and the fit check in one go (about 20 s for a board of 3 cards, two minutes for one of 30). BUILD PASS is required.
 4. Publish per kit/house-kit/SEND.md, then run said-check.js on the message.
 
 `template.html` = the page shell on the current decision card (v2.4), filled with a fictional sample. When the decision card moves to a new version, refresh `template.html` from the first page built on it, put the fictional sample back (title, header, article, SLIDES, the atlas-ring label with `trigger:null`, ROUND_FROM, REDONE, and the place key and news), and check it with `node build.js extract template.html /tmp/c.js && node build.js build /tmp/c.js /tmp/rt.html`; the build is expected to fail the depth gate only. Every page after that gets the new version for free.
@@ -46,7 +46,7 @@ Recorded voice (12 Dec 2026): the scripts that recorded a voice file for each ca
 
 ## The one decide card (the default from 9 Dec 2026)
 Every decide card with a `rubric` uses Rubric v4 (`rubric4.part.js`, which build.js inlines together with `ml-engine-v2.1.js`):
-- Choices: with `preview`, a swipe strip, each choice's result full size above its row (gain and give); tap the row to pick. `rowsOnly:true` keeps the old See-it rows.
+- Choices: with `preview`, a swipe strip, each choice's result full size above its row (gain and give); tap the row to pick. `rowsOnly:true` keeps the old See-it rows. A preview is markup that can draw, 40 characters of it or more. The build refuses a function, a sentence, and markup with no svg, img or table and no plain tag (a div, a p, a span, a heading, a list and the like) with a style or a class. No other kind of tag counts, such as a source or a template: put what draws in another way into a div with a class. Nothing after a script, a template or a math counts either, so put the drawing before them. It reads the text and does not render it, so it cannot tell whether the drawing shows: look at the page as well.
 - Before the pick each choice says whose principle backs it; after the pick, the chance in words, where the voices lean, the sealed guess opened (`ml.seal.forecast` or `forecast`) and Change my pick. Numbers only behind "Show the working".
 - Voices show their principle word for word, with thumbs and tuning by sentence ("What do you make of these voices?").
 - `ml:{have,goal,link,closed,by}` adds the missing-link picture under the choices.

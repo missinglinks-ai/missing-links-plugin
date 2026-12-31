@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 118-119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 80); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 118-119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 80), and the payroll check and its example are edited to add up gross pay and not net pay (lines 88-89, 93-94); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # More sources
 
 More systems reconciled. Same close sequence, same packet.
@@ -86,13 +86,13 @@ is absent when the business pays international contractors.
 most recent run with its totals; runs earlier in the month are in the payroll
 summary export. Confirm the field names before the first close.
 
-**The cross-check.** Net pay + employer taxes + contractor wages, compared to
-the ledger's payroll expense lines for the month:
+**The cross-check.** Gross pay + employer taxes + contractor wages, compared to
+the ledger's payroll expense lines for the month, as Step 5a of `SKILL.md` counts them:
 
 ```
 Payroll (Gusto): 2 runs, GBP 18,420 gross, GBP 1,660 employer taxes,
-GBP 14,210 net. Contractors: GBP 2,400.
-Ledger payroll expense: GBP 18,270. Delta GBP 150 — the 28 Mar run posted to April.
+GBP 14,210 net. Contractors: GBP 2,400. Gross + taxes + contractors: GBP 22,480.
+Ledger payroll expense: GBP 12,440. Delta GBP -10,040 — the 28 Mar run (GBP 9,210 gross, GBP 830 employer taxes) posted to April.
 ```
 
 **What never enters the packet:** employee names, rates, hours, deductions,

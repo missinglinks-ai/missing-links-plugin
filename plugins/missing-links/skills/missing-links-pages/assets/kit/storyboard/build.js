@@ -38,6 +38,31 @@ const saveContent=(f,c)=>fs.writeFileSync(f,'module.exports='+JSON.stringify(c,n
 // DEPTH (the author 3 Dec 10:05Z: "we should actually go very deep, much deeper. For example why here, why now? It's a good question but I don't think we're answering it properly")
 // Every why line names something real: his words in quotes, a time or date, or the card/decision it feeds; never a stock phrase.
 function cutChoices(s){if(!s||!Array.isArray(s.cut)||!s.choices)return;const keep=s.choices.filter(c=>!s.cut.includes(c[0])),map={};keep.forEach((c,i)=>{map[c[0]]=String.fromCharCode(65+i)});const rk=o=>{if(!o||typeof o!=='object')return o;const n={};for(const k in o){if(map[k])n[map[k]]=o[k];else if(!/^[A-Z]$/.test(k))n[k]=o[k]}return n};s.choices=keep.map(c=>[map[c[0]],...c.slice(1)]);for(const f of ['trade','orders','preview','backs'])if(s[f])s[f]=rk(s[f]);if(s.rec)s.rec=map[s.rec]||s.rec;if(s.rubric){for(const p of s.rubric.people||[])p.lean=rk(p.lean);if(s.rubric.you)s.rubric.you.lean=rk(s.rubric.you.lean)}s.cutFrom=s.cut;delete s.cut}
+// A PICTURE, NOT CODE AND NOT A SENTENCE: a choice's preview is markup that can draw, so it holds an svg, an img, a table, or one of the PLAIN tags below with
+// a style or a class that is not blank. Those are the tags that hold a page's text and boxes. No other kind of tag counts, whatever its class: a browser
+// shows nothing for a source, a meta or a template, and drops a row or a cell that has no table around it. What draws in another way goes into a div with a
+// class. The text is split into tags the way a browser splits it (the HTML standard, "Tokenization"): a comment, a doctype and an end tag are passed over
+// whole; a value ends at its own quote, or without quotes at the next white space or >, so <p title= class=row> has a title and no class; of two attributes
+// with one name the first counts; a value of nothing but white space is blank, also where it is written as &#32; or &Tab;; what stands in a textarea, a style
+// and the like is text. Nothing is read from a script, a template or a math on: a template is never drawn, where a script ends hangs on the comments in it,
+// and a math can hold text that looks like tags (CDATA). So the drawing stands before them.
+// This reads the text and does not render it: it cannot tell whether the drawing shows, for one where it is hidden. Look at the page as well.
+const HOLDS_TEXT=/^(?:textarea|title|style|xmp|iframe|noembed|noframes|noscript)$/,STOPS=/^(?:plaintext|script|template|math)$/;
+const BLANK=/^(?:[ \t\n\f\r]|&#(?:0*(?:9|1[023]|32)(?!\d)|[xX]0*(?:[9aAcCdD]|20)(?![\da-fA-F]));?|&(?:Tab|NewLine);)*$/;
+const PLAIN=new RegExp('^(?:a|abbr|address|article|aside|b|bdi|bdo|blockquote|button|cite|code|data|dd|del|details|dfn|div|dl|dt|em|fieldset|figcaption|figure|'
+  +'footer|h[1-6]|header|hgroup|hr|i|ins|kbd|label|legend|li|main|mark|menu|nav|ol|output|p|pre|q|rt|ruby|s|samp|search|section|small|span|strong|sub|'
+  +'summary|sup|time|u|ul|var)$');
+function canDraw(x){let i=0;const eat=re=>{re.lastIndex=i;const m=re.exec(x);if(m)i=re.lastIndex;return m};
+  while((i=x.indexOf('<',i))>=0){
+    if(eat(/<!--(?:-?>|[^]*?(?:--!?>|$))|<(?:[!?]|\/(?![a-z]))[^>]*>?/iy))continue;
+    const tag=eat(/<(\/?)([a-z][^ \t\n\f\r\/>]*)/iy);if(!tag){i++;continue}
+    const name=tag[2].toLowerCase(),has={};let a;
+    while(a=eat(/[ \t\n\f\r\/]*([^ \t\n\f\r\/>][^ \t\n\f\r\/>=]*)(?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"([^"]*)(?:"|$)|'([^']*)(?:'|$)|([^ \t\n\f\r>]*)))?/y)){
+      const k=a[1].toLowerCase();if((k==='style'||k==='class')&&!(k in has))has[k]=!BLANK.test(a[2]||a[3]||a[4]||'')}
+    if(!eat(/[ \t\n\f\r\/]*>/y))return false;                  // the text ends inside the tag, so a browser drops it
+    if(tag[1])continue;if(STOPS.test(name))return false;if(/^(?:svg|img|table)$/.test(name)||(has.style||has.class)&&PLAIN.test(name))return true;
+    if(HOLDS_TEXT.test(name)){const end=new RegExp('</'+name+'(?=[ \\t\\n\\f\\r/>])','gi');end.lastIndex=i;const e=end.exec(x);if(!e)return false;i=e.index}}
+  return false}
 function depth(c){const f=[];let S;try{S=eval('(['+c.slides+'\n])')}catch(e){return ['slides do not parse: '+e.message]}
   S.forEach(cutChoices);
   const words=x=>String(x||'').split(/\s+/).filter(Boolean).length;
@@ -59,7 +84,7 @@ function depth(c){const f=[];let S;try{S=eval('(['+c.slides+'\n])')}catch(e){ret
       if(s.trade&&(!s.act||String(s.act).split(/\s+/).length<6))f.push(`${s.id}: needs act: what happens after his tap, who does what by when (6+ words) (the author 6 Dec 11:10: every word accounted for by the six steps)`);
       if(s.trade){const st=s.steps||{};if(!['goal','problem','diagnose','design','act','review'].includes(st.at))f.push(`${s.id}: needs steps.at (goal|problem|diagnose|design|act|review)`);for(const k of ['goal','problem','cause'])if(!st[k]||words(st[k])<4)f.push(`${s.id}: needs steps.${k} (4+ words)`);
         const P=s.principles||[];if(!P.length)f.push(`${s.id}: needs principles:[{t,words,date}], his own words that apply here`);for(const p of P)if(!p.words||!p.date||!/["“”']|\b\d{1,2}:\d{2}\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|standing/i.test(p.words+' '+p.date))f.push(`${s.id}: principle "${p.t}" needs his words and a date`)}
-      if(s.trade){const pv=s.preview||{};for(const [k] of s.choices)if(!pv[k]||String(pv[k]).length<40)f.push(`${s.id}: choice ${k} needs preview.${k}: a picture of what he would actually get (the author 6 Dec 10:36: "Need to show what that is so I can choose it")`)}
+      if(s.trade){const pv=s.preview||{};for(const [k] of s.choices)if(typeof pv[k]!=='string'||pv[k].length<40||!canDraw(pv[k]))f.push(`${s.id}: choice ${k} needs preview.${k}: a picture of what he would actually get, as markup with an svg, an img, a table, or a plain tag (a div, a p, a span and the like) with a style or a class, before any script, template or math; a function or a sentence draws nothing (the author 6 Dec 10:36: "Need to show what that is so I can choose it")`)}
       // HIS RUBRIC, NOT OUR ADVICE (the author 6 Dec 11:41: "a rubric that you yourself can tune"; "believability-weighted decision making... applying some sort of formula"):
       // each person needs a rule, a basis for the number, wins R 0-3, explains E 1/0.5/0, leans only on real choices, and a source on the card naming them
       if(s.rubric){const R=s.rubric,K=s.choices.map(c=>c[0]),src=JSON.stringify(s.sources||[]);if(!Array.isArray(R.people)||R.people.length<2)f.push(`${s.id}: rubric needs at least two people`);
@@ -72,7 +97,7 @@ function depth(c){const f=[];let S;try{S=eval('(['+c.slides+'\n])')}catch(e){ret
     // every decide card carries the believability rubric (people from the Lattice plus his own line), the sealed guess of his pick, and the missing link it closes with a done-when
     if(s.kind==='decide'&&s.choices){
       if(!s.rubric)f.push(`${s.id}: needs rubric:{people:[...],you:{line,lean}}: believable people from the Lattice and one of his principles, weighted (the method, 7 Dec 21:52)`);
-      const sl=s.seal||{};if(!/^[0-9a-f]{12,64}$/.test(String(sl.fp||''))||!sl.at)f.push(`${s.id}: needs seal:{fp,at}: the fingerprint of the sealed guess of his pick (atlas_bayes.py), saved before he sees the card, in the place the person chose for their record (their own storage, in Drive at working/lattice, or the Missing Links service; this chat or the page's own record only when they keep no saved record)`);
+      const sl=s.seal||{};if(!/^[0-9a-f]{12,64}$/.test(String(sl.fp||''))||!sl.at)f.push(`${s.id}: needs seal:{fp,at}: the fingerprint of the sealed guess of his pick (seal() in the missing-links skill's scripts/bayes.py), saved before he sees the card, in the place the person chose for their record (their own storage, in Drive at working/lattice, or the Missing Links service; this chat or the page's own record only when they keep no saved record)`);
       const g=s.gap||{},GK=['knowledge','connection','awareness','capability','execution','feedback'];if(!GK.includes(g.kind))f.push(`${s.id}: needs gap.kind, the missing link this call closes: ${GK.join(', ')}`);if(!g.doneWhen||words(g.doneWhen)<6)f.push(`${s.id}: needs gap.doneWhen (6+ words): how we measure it to the end`)}
     if(s.kind==='decide'&&s.choices){const t=s.trade||{};for(const [k] of s.choices){const x=t[k];if(!x||words(x.gain)<3||words(x.give)<3)f.push(`${s.id}: choice ${k} needs trade.${k}={gain,give} (3+ words each), shown in the Trade-offs block`);else if(/our pick|we recommend|recommended/i.test(x.gain+' '+x.give))f.push(`${s.id}: trade.${k} must not reveal our pick`)}}
     // EVERY OPTION IS BACKED (the author 6 Dec 16:26: "Why would we put an option on there that there's not a single person that would vouch for? ... the choices do need to be informed by something"):
@@ -152,16 +177,25 @@ function build(c){
   for(const m of h.matchAll(/\{id:'(orders|library)',kind:'fyi',eb:'[^']*',t:'[^']*',why:'([^']*)'/g))if(!/\btap\b/i.test(m[2])||m[2].split(/\s+/).length<8)throw new Error(`automatic card ${m[1]} does not say plainly what it is and what a tap does`);
   return h;
 }
+// NOT CHECKED IS NOT FAILED, AND NOT PASSED: both checks open the page in a browser. Where the playwright library is not
+// installed, or its browser does not start, the content is not at fault, so the build says why, names the check that did not
+// run, and ends 2: the page is not shown yet. The check says so by ending with 20, and the build goes by that alone: any other end but a pass is a failure, and still ends 1.
+// The library is looked for from the kit's own folder up and in NODE_PATH, never in the folder you build from: that would run whatever a project there calls playwright.
 function check(out){
-  let ok=true;const run=(f,a)=>{try{console.log(execFileSync('node',[f,...a],{encoding:'utf8'}).trim().split('\n').slice(-3).join('\n'))}catch(e){ok=false;console.log(((e.stdout||'')+(e.stderr||'')).trim().split('\n').slice(-12).join('\n'))}};
-  console.log('== polish check (check.js deck)');run(path.join(KIT,'house-kit/check.js'),[out,'deck']);
-  console.log('== fit check (folded, open, laptop)');run(path.join(KIT,'atlas-fit/fit-check.js'),[out]);
-  console.log(ok?'BUILD PASS: ready to publish per SEND.md, then said-check.js on your message.':'BUILD FAIL: fix the content (or the kit, if every page would fail) and build again.');
-  process.exit(ok?0:1);
+  let ok=true;const blind=[];const run=(name,f,a)=>{try{console.log(execFileSync('node',[f,...a],{encoding:'utf8',stdio:'pipe',maxBuffer:Infinity}).trim().split('\n').slice(-3).join('\n'))}catch(e){
+    const said=((e.stdout||'')+(e.stderr||'')).trim();if(e.status===20){blind.push(name);console.log('not run, no browser opened: '+said)}else{ok=false;console.log(said)}}};
+  console.log('== polish check (check.js deck)');run('polish check',path.join(KIT,'house-kit/check.js'),[out,'deck']);
+  console.log('== fit check (folded, open, laptop)');run('fit check',path.join(KIT,'atlas-fit/fit-check.js'),[out]);
+  console.log(!ok?'BUILD FAIL: fix the content (or the kit, if every page would fail) and build again.'
+    :blind.length?'BUILD NOT CHECKED: the page is written, but it has had no '+blind.join(' and no ')+', because no browser opened for '+(blind[1]?'them':'it')+'. Do not show it yet. The look checks need the playwright library and its Chromium: build again where they are.'
+    :'BUILD PASS: ready to publish per SEND.md, then said-check.js on your message.');
+  process.exitCode=!ok?1:blind.length?2:0;     // and not process.exit(), which can cut off a long report
 }
 const [cmd,a,b]=process.argv.slice(2);
 if(cmd==='extract'){const c=extract(fs.readFileSync(a,'utf8'));fs.writeFileSync(b,'module.exports='+JSON.stringify(c,null,1)+';\n');console.log('wrote',b)}
-else if(cmd==='build'){const c=require(path.resolve(a));const pf=provenance(c);if(pf.length){console.log('BUILD FAIL (one versioned page per topic):\n  '+pf.join('\n  '));process.exit(1)}const df=depth(c);if(df.length){console.log('BUILD FAIL (depth: why here, why now, sources):\n  '+df.join('\n  '));process.exit(1)}fs.writeFileSync(b,build(c));console.log('built',b);check(b)}
+else if(cmd==='build'){const c=require(path.resolve(a));const pf=provenance(c),df=pf.length?[]:depth(c);
+  if(pf.length||df.length){console.log(pf.length?'BUILD FAIL (one versioned page per topic):\n  '+pf.join('\n  '):'BUILD FAIL (depth: why here, why now, sources):\n  '+df.join('\n  '));process.exitCode=1}
+  else{fs.writeFileSync(b,build(c));console.log('built',b);check(b)}}
 else if(cmd==='published'){const c=require(path.resolve(a));const r=reg();const e=r[c.key]||{orders:[],versions:[]};
   if(e.artifact&&e.artifact!==b){console.log('FAIL: '+c.key+' already lives at '+e.artifact);process.exit(1)}
   e.artifact=b;e.title=c.title;c.artifact=b;c.version=c.version||1;e.versions=(e.versions||[]).filter(v=>v.version!==c.version).concat([{version:c.version,at:new Date().toISOString(),order:c.receipt?c.receipt.no||null:null}]);

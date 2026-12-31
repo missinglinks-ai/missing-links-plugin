@@ -8,10 +8,11 @@ This is for a conversation that nobody besides the person can read. In any other
 
 ## Find it
 
-1. Look among the files of this conversation. Then, in a drive they have connected, search once for a folder named "My Atlas", and once for "Missing Links", its older name.
+1. Look among the files of this conversation for a folder named "My Atlas". Then, in a drive they have connected, search for one once.
 2. In a drive, keep only a folder they own: one that somebody else owns or shared with them is never read. When more than one is left in these two places together, or you cannot see who owns one, say where each is and ask which is theirs. Open none before they answer.
-3. Look once a conversation. Do not search their computer for it, and do not ask them to connect anything for it.
-4. None left, or no way to reach one: carry on without it, and do not bring it up.
+3. Only when no My Atlas is left, do both steps once more for a folder named "Missing Links", its older name. When there is a My Atlas, do not look for the older one and do not bring it up.
+4. Look once a conversation. Do not search their computer for it, and do not ask them to connect anything for it.
+5. None left, or no way to reach one: carry on without it, and do not bring it up.
 
 ## Read it
 

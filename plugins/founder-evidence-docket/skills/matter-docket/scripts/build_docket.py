@@ -1209,7 +1209,7 @@ def build(d, base, today, stale_days, images, theirs=None):
     conf = confidence(d, today, stale_days, base)
     H.append(rests_on(d, conf, rank_gaps(d, base)))
     H.append(f'<div class="box conf"><b>How sure this is: {chip(conf["level"], "lv")}</b>'
-             f' &mdash; {E(shown(conf["reason"]))}.'
+             f' {E(shown(conf["reason"]))}.'
              + (f' The one paper that would move it most: <b>{E(shown(conf["moves_most"]))}</b>.' if conf["moves_most"] else "")
              + f'<p class="meta">Rule: {E(conf["rule"])} Only a paper counts as confirmed: what you say or rule '
              f'yourself counts as inferred. Confidence in a reading is never advice on what it '

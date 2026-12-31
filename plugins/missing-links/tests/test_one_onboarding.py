@@ -265,7 +265,10 @@ class Contents(unittest.TestCase):
         self.assertIn("If the owner can't answer one of these questions, a net would be wrong by what is missing: Step 6 says what the forecast shows then.", first)
         # the table, the workbook and the page asked for a net all the same
         last = (PLUGIN / 'skills/cash-flow-snapshot/SKILL.md').read_text().partition('### Step 6')[2].partition('**XLSX workbook** (always)')[0]
-        self.assertIn('**Where Step 1 gives no net**, the chat table, the workbook and the page show, for each window, the expected inflows with their Low ' 'and High (the band of Step 4 taken off them and added to them), and the outflows you know, each with its own total, and say what is missing. None of them holds a net, ' 'a running net, a net tile or a shortfall flag; the other risks of Step 5 are named.', last)
+        self.assertIn('**Where Step 1 gives no net**, the chat table, the workbook and the page show, for each window, the expected inflows with their Low ' 'and High (the band of Step 4 taken off them and added to them), and the outflows you know, each with its own total, and say what is missing. None of them holds a net, ' 'a running net or a net tile. '
+                      # a payroll that the money at hand does not cover went without a word because the rent was not known
+                      'A shortfall is flagged only where everything missing is money that goes out, such as the bills due or the fixed costs, and what you know falls short already on the Low inflows: name it first, as in Step 5, as a risk "on the low inflows" and with "at least" before the sum, for what is missing can only make it larger. '
+                      'The other risks of Step 5 are named.', last)
         self.assertIn('total outflows, and net (neither that column nor the net where Step 1 gives no net).', (PLUGIN / 'skills/cash-flow-snapshot/SKILL.md').read_text())
         self.assertLess(last.index('**Where Step 1 gives no net**'), last.index('**Chat summary** (always). Use a markdown table'))
         # the heading for an unknown balance says "net change only", and here there is no net to change: with neither known, both headings were asked for
@@ -406,6 +409,48 @@ class Contents(unittest.TestCase):
             text = (PLUGIN / rel).read_text()
             self.assertIn('open and save it once in a spreadsheet program', text, rel)
             self.assertIn('then check that every formula cell holds its result', text, rel)
+
+    def test_a_workbook_that_is_there_already_is_left_as_it_is(self):
+        """Each of the two skills saves under one name a day or a month, and a second run wrote over what the owner had put into the first workbook."""
+        for rel, name in (('skills/cash-flow-snapshot/SKILL.md', "the new one's name, as in `cash-flow-snapshot-[YYYY-MM-DD]-2.xlsx`. A workbook written by code"),
+                          ('skills/month-end-prep/SKILL.md', 'both new names, as in `close-packet-[YYYY-MM]-2.xlsx` and `close-packet-[YYYY-MM]-2-summary.pdf`. A workbook written by code')):
+            self.assertRegex((PLUGIN / rel).read_text(), r'Where a file of (that|either) name is there already, leave it as it is, for the owner may have worked in it, and add the next free number to ' + re.escape(name))
+        self.assertIn('A packet that is there already is not written over: the new one gets the next free number (Step 8 of `SKILL.md`).\n', (PLUGIN / 'skills/month-end-prep/reference/close-packet-format.md').read_text())
+
+    def test_a_difference_in_the_books_counts_up_or_down(self):
+        """Books that are 300 below what the processor paid out differ by -300, which is less than 0.50, and that went for a rounding."""
+        close = PLUGIN / 'skills/month-end-prep'; said = []
+        for path in sorted(close.rglob('*.md')):
+            for line in path.read_text().splitlines():
+                if re.search(r'(<|≥|above|of|at) (USD )?0\.50', line):
+                    said.append(path.name); self.assertIn('up or down', line, path.name)
+                    self.assertRegex(line, r'< (USD )?0\.50|≥ 0\.50|0\.50 or more')    # one of exactly 0.50 is flagged everywhere
+        self.assertEqual(said, ['SKILL.md', 'SKILL.md', 'SKILL.md', 'close-packet-format.md', 'gotchas.md'])
+
+    def test_the_payroll_check_adds_up_gross_pay(self):
+        """QuickBooks' own help has gross wages and the employer's taxes as the expense, and so does the entry that Gusto makes. The check took net pay, so books that are right showed a difference as large as all that is held back from employees, every month."""
+        close = PLUGIN / 'skills/month-end-prep'; said = []
+        for path in sorted(close.rglob('*.md')):
+            for pay, line in re.findall(r'(?im)^(?!<!--).*?\b(gross|net) pay (?:\+|plus) employer taxes(.*)$', path.read_text()):
+                said.append(path.name); self.assertEqual(pay.lower(), 'gross', path.name + line)
+        self.assertEqual(said, ['SKILL.md', 'close-packet-format.md', 'v2_sources.md'])
+        step = (close / 'SKILL.md').read_text().partition('### Step 5a')[2].partition('**Totals only')[0]
+        # the whole sum and the direction, so that no part of it goes missing
+        self.assertIn("gross pay plus employer taxes plus contractor wages should\nappear as the month's payroll expense lines.", step)
+        # contractors often stand in an account of their own, and then the check named all that they were paid
+        self.assertIn('What contractors were paid through payroll often stands in an account of its own, such as contract labor: count those lines in.', step)
+        self.assertIn("The employer's share of benefits is in none of the three, so where the ledger has it among those lines, take it out first.", step)
+        self.assertIn('or wages booked at net pay.', step)
+        rows = dict(re.findall(r'(?m)^\| ([^|]+) \| (.+) \|$', (close / 'reference/close-packet-format.md').read_text().partition('### Sheet 4')[2].partition('\n---')[0]))
+        self.assertTrue(all('contractor row uses `total.wages`' in rows[column] for column in ('Gross pay', 'Net pay')), rows)
+        self.assertEqual(rows['Ledger payroll expense'], "The month's payroll expense lines from the ledger, as Step 5a of `SKILL.md` counts them, matched by date")
+        self.assertIn('all runs of one date in one row', rows['Run'])    # or each run would be held against the lines of both
+        self.assertTrue(rows['Delta'].startswith('Ledger minus (gross pay + employer taxes), '), rows['Delta'])
+        # and the example adds up
+        example = (close / 'reference/v2_sources.md').read_text().partition('**The cross-check.**')[2].partition('**What never enters')[0]
+        self.assertTrue(example.startswith(" Gross pay + employer taxes + contractor wages, compared to\nthe ledger's payroll expense lines for the month, as Step 5a of `SKILL.md` counts them:\n"), example[:200])
+        gross, taxes, net, contractors, due, booked, delta, run, run_taxes = (int(n.replace(',', '')) for n in re.findall(r'GBP (-?[\d,]*\d)', example))
+        self.assertEqual((gross + taxes + contractors, booked - due, run + run_taxes), (due, delta, -delta)); self.assertLess(net, gross)
 
     def test_a_changed_mailbox_is_confirmed_on_any_run(self):
         """The skill confirms that the mailbox is the owner's, and then said not to ask again: a mailbox that was changed later went unconfirmed."""
@@ -861,10 +906,10 @@ class TaxForms(unittest.TestCase):
         self.assertNotRegex(re.sub('Form W-2G', '', example.partition('\n- [ ] Ask Marcus about ')[2].partition('\n- [ ] ')[0]), rf'(?i)\A\s*\Z|\d|\b(?:{anyone})\b')
 
     def test_a_tax_number_is_no_proof_of_the_form(self):
-        """A ledger holds the number and not the form it came on, so no number is no proof that the form is missing. And without a number a return is not held up: the IRS has the box left blank then (Publication 1099, part J)."""
+        """A ledger holds the number and not the form it came on, so no number is no proof that the form is missing. And without a number a return is not held up: the IRS has the box left blank then (Publication 1099, part J). But it wants tax held back from what is paid to a payee who gave none and has to be reported (box 4 of either form), and nobody was told."""
         self.assertEqual(re.findall(r'(?m)^(?:For each flagged payee, .+|- \W+(?:Tax number|No tax number) .+)$', self.part('SKILL.md', '### 4. Check W-9 status')), [
             'For each flagged payee, note whether the ledger holds a tax number. It does not say that the W-9 itself came in, so the packet asks for that. Mark as:',
-            "- \u2705 Tax number on file (EIN/SSN recorded in the ledger's vendor or contact record)", '- \u26a0\ufe0f No tax number on file \u2014 ask for a W-9 before filing. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none'])
+            "- \u2705 Tax number on file (EIN/SSN recorded in the ledger's vendor or contact record)", '- \u26a0\ufe0f No tax number on file \u2014 ask for a W-9 before filing. A form that is due is filed on time also without it, with the box for the number left blank where the payee gave none. What is paid to a payee who has given none is subject to backup withholding (box 4), so far as it has to be reported, and from the year\'s first payment where a form was due for the year before: say so, for the accountant to settle'])
         self.assertIn('collect missing W-9s, confirm that a W-9 came in for each tax number on file, confirm unknowns, review near-threshold payees, verify the exemptions and any sales tax or repaid travel expenses in the totals, confirm card and app payments left out', ' '.join(self.read('reference/output-formats.md').split()))
         example = self.read('reference/examples/year-end-1099.md')
         # and the number itself goes nowhere: each search notes that there is one, and two are only compared
@@ -875,7 +920,7 @@ class TaxForms(unittest.TestCase):
         for path in sorted(self.TAX.rglob('*.md')):
             self.assertNotRegex(path.read_text(), r'W-9 (?:not )?on\s+file|must (?:collect|provide)|block\s+filing|before you can file', path.name)
         for text, who in ((example, 'Ask these payees for a W-9 before you file.'), (' '.join(self.read('reference/output-formats.md').split()), 'Numbered list of the flagged payees with no tax number on file (step 4 of `SKILL.md`), landlords and others as well as contractors, to ask for a W-9 before filing, ')):
-            self.assertEqual([words for words in (who, 'is filed on time also without it, with the box for the number left blank where the payee gave none') if words not in text], [])
+            self.assertEqual([words for words in (who, 'is filed on time also without it, with the box for the number left blank where the payee gave none', 'hat is paid to a payee who has given none is subject to backup withholding (box 4), so far as it has to be reported, and from the year\'s first payment where a form was due for the year before') if words not in text], [])
 
     def test_the_bundled_texts_own_lines_stand(self):
         """Who sees a private payment is not ours to change: the search leaves them out, and the owner is asked for those that were for the business. Without a connection the year-end path asks each ledger for its payments by payee: a P&L can leave the payees out, and Xero's 1099 report every contractor not set up for it."""

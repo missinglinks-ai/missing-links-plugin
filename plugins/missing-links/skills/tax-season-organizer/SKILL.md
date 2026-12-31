@@ -90,7 +90,7 @@ Short version, all six steps running on **annualized** net profit:
 2. **Adjusted net** = annualized net profit − (SE tax / 2)
 3. **Federal income tax** = apply the bracket rate appropriate to the user's business type and estimated annual income (default to 22% unless the user tells you their bracket; note this assumption explicitly)
 4. **Total annual liability** = federal income tax + SE tax
-5. **Quarterly payment** = (total annual liability − payments made − any catch-up shown on its own line) ÷ installments of that tax year still to come (from the September due date until the January one, that is one)
+5. **Quarterly payment** = (total annual liability − payments made − any catch-up shown on its own line) ÷ installments of that tax year still to come, one due today included (after the September due date until the January one, that is one)
 6. **Safe harbor check** — note whether the user should verify against prior-year tax (100% of prior year, or 110% if prior-year AGI > USD 150k, USD 75k if married filing separately), judged installment by installment, a quarter by each due date, with tax withheld from pay counted in (the safe harbor rule in [reference/calculation-assumptions.md](reference/calculation-assumptions.md))
 
 **If a due date has already passed unpaid**, name it and show the catch-up on its own

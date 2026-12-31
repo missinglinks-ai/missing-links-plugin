@@ -10,11 +10,11 @@ Close with one line per bundled plugin, in this order, each naming the exact phr
 
 Then one line for this plugin's own skill, only when step 5 named at least one missing link:
 
-- **Fix a gap**: say "fix missing link <number>" to sort that gap into the kind of fix it needs and take its route. In a new conversation it looks for your saved seed first, in <the seed's folder and where it is>, and asks you before opening it. Without a saved seed, say "fix a gap" there and name the gap and its evidence again.
+- **Fix a gap**: say "fix missing link <number>" to sort that gap into the kind of fix it needs and take its route. In a new conversation it looks for your saved seed first, in <the full path of your saved list>, and asks you before opening it. Without a saved seed, say "fix a gap" there and name the gap and its evidence again.
 
 Keep the sentence about the saved seed only when step 5 saved it.
 
-When the saved seed holds `brand.md`, add: "In a new conversation, say "change my colors" or ask for a draft: `brand-style` and the skills that write for you find your brand page in the seed and ask you before opening it."
+When the saved seed holds a brand page, add: "In a new conversation, say "change my colors" or ask for a draft: `brand-style` and the skills that write for you find your brand page in the seed and ask you before opening it."
 
 When the saved seed holds `lattice.md`, end the Fix a gap line with: "Your seed also holds your lattice page, the ideas you work by with their sources; like the rest of your seed, a new conversation asks you before opening it."
 

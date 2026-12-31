@@ -40,10 +40,10 @@ RULES = [
     (LATTICE, 'quotes nothing from a source that may not be copied',
      r'none of its words are quoted anywhere on the page: not under its own landmark, and not under another landmark '
      r'whose document quotes it'),
-    (LATTICE, 'shows the page with the seed', r'show its full text and the index row with the other two files'),
+    (LATTICE, 'shows the page with the seed', r'show its full path and full text with the list'),
     (LATTICE, 'writes only after a yes', r'Write it only after their yes to what you showed\.'),
-    (LATTICE, 'creates only', r'Create only: it goes in the new seed folder'),
-    (LATTICE, 'a re-run writes a new seed folder', r'A re-run [^\n]*writes a new seed folder\.'),
+    (LATTICE, 'creates only', r'Create only: it goes beside the list'),
+    (LATTICE, 'a re-run writes a new page', r'A re-run [^\n]*writes a new page\.'),
     (LATTICE, 'never merges into an old page', r'An old `lattice\.md` is never merged into, added to or written over'),
     (LATTICE, 'asks before opening the page', r'Open it only after that yes\.'),
     (LATTICE, 'shows each idea with its source once the page is opened',
@@ -162,8 +162,8 @@ def format_problems(texts):
         problems.append('seed-lattice.md: no lattice.md template')
     else:
         problems += page_problems(page)
-    if not re.search(r'^\| lattice\.md \| [^|\n]+ \|$', lattice, re.M):
-        problems.append('seed-lattice.md: the index has no row for lattice.md')
+    if '`<YYYY-MM-DD>-lattice.md`' not in lattice:
+        problems.append('seed-lattice.md: does not give the dated file name')
     if not SHORT_PHRASE.search(lattice):
         problems.append('seed-lattice.md: does not say how short a short phrase is')
     return problems
@@ -271,7 +271,7 @@ class Live(unittest.TestCase):
     def setUp(self):
         self.texts = load()
 
-    def test_the_page_has_its_shape_and_the_index_lists_it(self):
+    def test_the_page_has_its_shape_and_a_dated_name(self):
         self.assertEqual(format_problems(self.texts), [])
 
     def test_rules_are_stated(self):
@@ -451,12 +451,12 @@ class PlantedReds(unittest.TestCase):
     def test_old_page_merged_or_overwritten(self):
         self.red(seed_rule_problems(self.planted(LATTICE, add='On a re-run, overwrite the old lattice.md file.')),
                  "overwrites or deletes the person's files")
-        texts = self.planted(LATTICE, 'writes a new seed folder.', 'adds the new ideas to the old page.')
-        self.red(rule_problems(texts), 'does not say it a re-run writes a new seed folder')
+        texts = self.planted(LATTICE, 'writes a new page.', 'adds the new ideas to the old page.')
+        self.red(rule_problems(texts), 'does not say it a re-run writes a new page')
 
-    def test_index_forgets_the_page(self):
-        texts = self.planted(LATTICE, '| lattice.md | the ideas', '| lattice | the ideas')
-        self.red(format_problems(texts), 'the index has no row for lattice.md')
+    def test_page_loses_its_dated_name(self):
+        texts = self.planted(LATTICE, '`<YYYY-MM-DD>-lattice.md`', '`lattice.md`')
+        self.red(format_problems(texts), 'does not give the dated file name')
 
 
 if __name__ == '__main__':

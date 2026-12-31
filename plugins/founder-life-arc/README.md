@@ -19,9 +19,15 @@ In Claude Code, add the marketplace `missinglinks-ai/missing-links-plugin`, then
 
 Later, ask "What am I worth now, and how sure?" for the current figure from your dated readings, "Draw my company's arc" for the company, and "How do I get to my number by 2040?" for the way forward.
 
+## What changed in 0.1.12
+
+Release: plugin 0.1.12
+
+- 0.1.12: this page ends with a link where you can say, in three taps, whether the plugin helped.
+
 ## What changed in 0.1.11
 
-Release: plugin 0.1.11
+Earlier release: 0.1.11
 
 - 0.1.11: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
 
@@ -106,3 +112,5 @@ Checked against the code in `skills/life-arc/scripts/` and the SKILL.md files of
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. You may share the pages you make. For assistance use the support page at https://missinglinks.ai. Do not send passwords or card numbers.
+
+Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin

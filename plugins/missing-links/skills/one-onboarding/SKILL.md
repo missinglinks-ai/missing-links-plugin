@@ -53,7 +53,7 @@ When its interview (its step 4) is done, ask questions 10 to 12 from the map, on
 
 ## 5. Name the missing links
 
-In a return session, look for the seed first, as [references/seed.md](references/seed.md) says under "Read it": say which seed folder you found and ask before opening its two files. On a yes in this conversation, show its missing links with their saved numbers and ask whether to fix one, keep the list or name them again. If they keep it or fix one, name none here. If the seed is missing or unreadable, say so in one line and name them again below; never invent the list.
+In a return session, look for the seed first, as [references/seed.md](references/seed.md) says under "Read it": say what you found and ask before opening it. On a yes in this conversation, show its missing links with their saved numbers and ask whether to fix one, keep the list or name them again. If they keep it or fix one, name none here. If the seed is missing or unreadable, say so in one line and name them again below; never invent the list.
 
 After the profile is saved (`smb-onboard` step 5) and before its welcome page (its step 6), name the person's technological missing links: at most five. Each one is a gap between what they have and what exists, with evidence from their own context: their answers, their connected tools, and what the consented scans below found. No evidence, no missing link. Use three lenses:
 
@@ -67,9 +67,9 @@ Only for a yes to question 12, one more source for the third lens:
 
 Show at most three missing links in the conversation, most evident first, numbered from 1, each as: what they have, what is missing, where the evidence came from, and the phrase that fills it. Put the rest on Small Business's welcome page, numbered on from there. No scores, no odds, no percentages of certainty. The welcome page is the only page this onboarding makes.
 
-Then offer to save their seed, every missing link named here with its number, in a new folder at the top level of their own Google Drive, or in the working folder if no Google Drive is connected. Follow [references/seed.md](references/seed.md): show what will be written, write only after their yes, create only, and never overwrite or delete their files. A declined offer writes nothing.
+Then offer to save their seed, every missing link named here with its number, as a note in My Atlas, on Google Drive, or in the working folder if no Google Drive is connected. Follow [references/seed.md](references/seed.md): show what will be written, write only after their yes, create only, and never overwrite or delete their files. A declined offer writes nothing.
 
-With the seed, offer its lattice page as [references/seed-lattice.md](references/seed-lattice.md) says: ask which documents hold the ideas they work by, and read each one only after asking, on its own yes in this conversation; no document named, no lattice page. In a return session, ask before opening a saved `lattice.md`: open it only on its own yes, after the index.
+With the seed, offer its lattice page as [references/seed-lattice.md](references/seed-lattice.md) says: ask which documents hold the ideas they work by, and read each one only after asking, on its own yes in this conversation; no document named, no lattice page. In a return session, ask before opening a saved `lattice.md`: open it only on its own yes, after the list.
 
 When the person wants to fix one, now or later, hand that missing link to `fix-a-gap`: it sorts the gap into the kind of fix it needs and takes that kind's route. Some routes name parts that are not in this folder yet; `fix-a-gap` says so in plain words and uses a bundled skill instead, or, for a part this plugin does not bundle, says the person can install it themselves.
 
@@ -86,4 +86,4 @@ Close with the lines in [references/hand-off.md](references/hand-off.md): one pe
 - Upload nothing: no file leaves this computer except the seed, written to the person's own Drive only on their yes to the preview.
 - Never recommend a vendor; the person names theirs.
 - If a bundled file cannot load, say the installation is incomplete. Never claim a skipped step ran.
-- The seed's brand page, `brand.md`, is built only from answers this conversation already holds and adds no question: [references/seed-brand.md](references/seed-brand.md).
+- The seed's brand page, `<YYYY-MM-DD>-brand.md`, is built only from answers this conversation already holds and adds no question: [references/seed-brand.md](references/seed-brand.md).

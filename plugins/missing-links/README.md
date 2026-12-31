@@ -38,7 +38,7 @@ After that, just bring any decision, choice or stuck goal to Claude. The method 
 - "Run radar." (A scored search needs the optional Exa Decisions sign-in. Without it, Claude checks what you paste, unscored.)
 - "Is my Missing Links up to date?"
 - "Set me up." (the onboarding for your business)
-- "Fix missing link 2." (after the onboarding named your missing links)
+- "Fix missing link 1." (after the onboarding named your missing links)
 
 ## What it costs
 
@@ -85,14 +85,14 @@ One onboarding for your business and the plugins bundled here, which work well t
 3. connects the tools you name, one at a time, for your first headache;
 4. gets a first useful result on your own data;
 5. names up to five technological missing links in your setup, each with evidence from your own context, after you agree to each scan;
-6. offers to save them, numbered, as your Atlas seed: an index and your missing links, with the optional pages below, in a new folder at the top level of your own Google Drive, or in the working folder on this computer if no Google Drive is connected, written only after you see them, where they go and who can see them, and say yes;
+6. offers to save them, numbered, as your Atlas seed: your missing links, with the optional pages below. They go as a note into My Atlas, your one folder that other apps use too (`sources/missing-links`). It is in your own Google Drive, or in the working folder on this computer if no Google Drive is connected. The note is written only after you see them, where they go and who can see them, and say yes;
 7. tells you what to say next time to each plugin inside.
 
-You can ask to fix a gap the onboarding listed, say "fix missing link 2": the `fix-a-gap` skill sorts that gap into the kind of fix it needs and takes its route. In a new conversation it looks for your saved seed first, says which folder it found and asks you before opening it; if there is none, it cannot be read or you say no, it asks you to name the gap and its evidence again. Google Drive is the path the seed is built for; the two-session check (save it in one conversation, pick it up in the next) has not been run yet, and OneDrive is not supported yet. The seed never overwrites or deletes a file of yours. It holds an index and your missing links, and can hold the optional pages below; your business profile stays in Small Business's own memory block.
+You can ask to fix a gap the onboarding listed, say "fix missing link 1": the `fix-a-gap` skill sorts that gap into the kind of fix it needs and takes its route. In a new conversation it looks for your saved seed first, says which list it found and asks you before opening it; if there is none, it cannot be read or you say no, it asks you to name the gap and its evidence again. Google Drive is the path the seed is built for; on 31 December 2026 a made-up list saved there in one conversation was found again in the next, and OneDrive is not supported yet. The seed never overwrites or deletes a file of yours. It is a Markdown file of your missing links, and can have the optional pages below; your business profile stays in Small Business's own memory block.
 
 It reads only after you agree, sends nothing on your behalf and installs nothing without your yes. Outside this conversation and Small Business's own profile, the one thing it writes is your seed, to your own Google Drive (or the working folder), and only on your yes.
 
-With the seed it can save an optional page, `brand.md`: how you like things to look and sound, taken only from answers you already gave (your website or brand look, your output format, and your voice profile if one was built), each line naming where it came from and "not captured yet" where you gave none. It adds no question to the interview. In a new conversation `brand-style` and the skills that write for you find your brand page in the seed and ask you before opening it.
+With the seed it can save an optional page, `<date>-brand.md`: how you like things to look and sound, taken only from answers you already gave (your website or brand look, your output format, and your voice profile if one was built), each line naming where it came from and "not captured yet" where you gave none. It adds no question to the interview. In a new conversation `brand-style` and the skills that write for you find your brand page in the seed and ask you before opening it.
 
 If you name documents that hold the ideas you work by, the seed can also hold a lattice page, `lattice.md`: those ideas, one landmark per document, each with where in the document it came from. Each document is read only after asking you, on its own yes; name none and there is no lattice page. In a new conversation it asks you before opening the lattice page, then shows each idea with its source.
 
@@ -138,13 +138,21 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.13 (1 Jan 2027)
+
+- Your list of missing links is now saved in your one folder, My Atlas, which other apps use too. It is a plain text file, also on Google Drive. If you only have the older folder "Missing Links", that one is still used. Nothing is saved before you say yes to the place, the words and who can see it. Lists saved before are still found.
+- US estimated tax: the step that splits what is left into payments now counts a payment due today, as the tax rules beside it already did.
+- Changing your colors: the instructions now name your saved brand page as it is named today, with the date in front.
+- Cash Runway 0.1.13: for money that is not signed yet, the page says if signing would make you run short, or run short sooner.
+- The page of each of the six plugins ends with a link where you can say, in three taps, whether it helped.
+
 ## What changed in 0.3.12 (31 Dec 2026)
 
 - Cash Runway 0.1.12: when a move is itself what makes an account run short, such as a sale that ends an income, the page names the month. It said before that the account does not run short. A move that sends less to another pot, such as half the owner's pay, says what that pot no longer gets. It said "nothing in another pot" before, unless that pot ran short sooner. Where cash lasts to the end of the count, the page names the day the count stops, not only the month.
 - US estimated tax: a payment that is due today counts as still to pay. It was left out before.
 - Atlas: the onboarding and the start page said that the Atlas app is not ready and has no price. The app for your computer exists, as a separate product with a price of its own; what is still to come is Atlas inside Claude, and the texts now say which is which.
 - Plugin Creator 0.1.10: the storyboard guide and the skill agree on which step is drawn as the missing link.
-- The start page and the setup check say what 0.3.11 changed: no folder is made for reports, and each report needs its own yes, as `report.md` says. The plugin's own last files for that folder are gone; a folder you made stays yours, and reconcile helps you stop its shares.
+- The start page and the setup check say what 0.3.11 changed: no folder is made for reports, and each report needs its own yes, as `report.md` says. The plugin's own last words about that folder are gone; a folder you made stays yours, and reconcile helps you stop its shares.
 
 ## What changed in 0.3.11 (31 Dec 2026)
 
@@ -339,4 +347,6 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.12, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.13, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+
+Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin

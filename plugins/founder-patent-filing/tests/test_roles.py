@@ -74,7 +74,7 @@ class RoleTests(unittest.TestCase):
 
     def test_version(self):
         meta = json.loads((PKG / ".claude-plugin" / "plugin.json").read_text(encoding="utf8"))
-        self.assertEqual(meta["version"], "0.2.11")
+        self.assertEqual(meta["version"], "0.2.12")
 
 
 SK = PKG / "skills"

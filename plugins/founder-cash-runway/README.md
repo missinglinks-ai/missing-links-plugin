@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.12
+Release: plugin 0.1.13
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -101,6 +101,12 @@ only as good as the dated records behind them; every answer says which rows are 
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 
+## What changed in 0.1.13
+
+- 0.1.13: for money that is not signed yet, such as a sale you are still talking about, the page says if signing it would make an account run short, or run short sooner, and names the month. It did not say this before. Where signing brought the date forward for the same account, it showed a number of days below zero.
+- 0.1.13: a move that sends very slightly less to another pot says "less than 1% less", and one that leaves almost nothing says "more than 99% less". It said "0% less" or "100% less" before.
+- 0.1.13: this page ends with a link where you can say, in three taps, whether the plugin helped.
+
 ## What changed in 0.1.12
 
 - 0.1.12: when a move is itself what makes an account run short, such as a sale that ends an income, the page names the month. It said before that the account does not run short.
@@ -159,3 +165,5 @@ Rules learned from corrections on real cash runs (`skills/cash-forecast/referenc
 - A foreign balance needs the day and source of its rate (`fx_as_of`; FX_RATE_UNDATED).
 - Every simulation is labelled NOT_BACKTESTED: scenario dates, not measured probabilities.
 - Guidance on notices and feeds, mixed transfers, buffer sizing and refill, cut order, a person's own account, and tying the engine to the user's own sum.
+
+Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin

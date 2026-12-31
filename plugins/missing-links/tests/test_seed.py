@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for the seed: the index and missing links one-onboarding saves in the person's own folder, and that
+"""Checks for the seed: the missing links one-onboarding saves in the person's My Atlas, and that
 fix-a-gap, the hand-off line and a return session read first.
 Run: python3 plugins/missing-links/tests/test_seed.py
 
@@ -18,37 +18,43 @@ README = 'README.md'
 # The plugin README holds the method's sections too; these checks read only its section on the onboarding.
 README_SECTION = '## The onboarding'
 FILES = (SEED, ONBOARD, HAND_OFF, FIX, README)
-# The six lines of a missing link, in this order (seed.md, "The two files").
+# The six lines of a missing link, in this order (seed.md, "The file").
 FIELDS = ['Have', 'Missing', 'Evidence', 'Source', 'Gap type', 'Say']
 LETTERS = list('ABCDEFG')
-# The fields of Small Business's `## Business context` block ("Stored in" in question-map.md): the index points at
-# that block and copies none of them.
+# The fields of Small Business's `## Business context` block ("Stored in" in question-map.md): the list copies
+# none of them.
 PROFILE_FIELDS = ['Business', 'Size', 'Top headaches', 'Connected tools', 'Website', 'Brand colors', 'Logo',
                   'Output preference', 'Weekly cadence', 'Country', 'Currency', 'Financial year end']
 # Rules that must be stated, as (file, name, pattern).
 RULES = [
-    (SEED, 'shows what will be written', r'Show what will be written: the folder'),
+    (SEED, 'shows what will be written', r'Show what will be written: the full path and the full text'),
     (SEED, 'writes only after a yes', r'Write only after their yes to what you showed\.'),
     (SEED, 'a decline writes nothing', r'is a decline: write nothing anywhere'),
-    (SEED, 'creates only', r'Create the new folder, then the two files inside it\. Create only\.'),
+    (SEED, 'creates only', r'Create My Atlas, `sources` and `missing-links` only where missing, then the new files\. Create only\.'),
     (SEED, 'never overwrites or deletes', r'Never overwrite, rename, move or delete a file or folder of theirs'),
-    (SEED, 'a taken name gets a new folder', r'A taken name gets the next free name, never the old folder\.'),
-    (SEED, 'no Drive means the working folder', r'when no Google Drive is connected: the same two files'),
-    (SEED, 'Google Drive is the path it is built for, not yet checked',
-     r'Google Drive is the path the seed is built for; the two-session check \(save it in one conversation, pick it up '
-     r'in the next\) has not been run yet\. OneDrive is not supported yet'),
-    (SEED, 'goes only in a new top-level folder',
-     r'It always goes at the top level of their own Drive \(or of the working folder\), never inside an existing folder '
-     r'and never inside a folder they name'),
+    (SEED, 'a taken name gets a new file', r'A taken name gets the next free name, never the old file\.'),
+    (SEED, 'no Drive means the working folder', r'when no Google Drive is connected: the same path'),
+    (SEED, 'what was tried on Google Drive, and when',
+     r'Google Drive is the path the seed is built for; on 31 December 2026 a made-up list saved there '
+     r'in one conversation was found again in the next\. OneDrive is not supported yet'),
+    (SEED, 'goes only in My Atlas',
+     r'The path is `My Atlas/sources/missing-links/<YYYY-MM-DD>-missing-links\.md`'),
+    (SEED, 'keeps to private conversations', r'Only in a conversation that nobody besides the person can read\.'),
+    (SEED, 'uses only their own My Atlas', r'Keep only one they own: one that somebody else owns or shared with them is never read or written'),
+    (SEED, 'says when others can see it', r'When others can see it, say so before the question and that they can choose not to save\.'),
+    (SEED, 'checks who can see the deepest folder', r'check the deepest folder on the path that already exists: read its permissions with `get_file_permissions`'),
+    (SEED, 'never takes the visibility for the answer', r'"visibility" alone does not show whom it is shared with\.'),
+    (SEED, 'uses only their own folders and files', r'The same holds for `sources`, `missing-links` and each file in them'),
+    (SEED, 'keeps the file Markdown', r'`disableConversionToGoogleType` true'),
     (SEED, 'shows who can see it', r'who can see it and that this plugin never changes who can see it'),
     (SEED, 'tells them a new top-level Drive folder is shared with no one',
-     r'At the top level of their own Google Drive, say the new folder is shared with no one\.'),
+     r'For a new My Atlas at the top level of their own Google Drive, say it is shared with no one\.'),
     (SEED, 'tells them anyone who can see the working folder can see it',
      r'In the working folder, say it is saved on this computer at the full path shown, and that anyone who can see '
      r'that folder can see it\.'),
-    (SEED, 'names the folder before asking', r'Ask: say which folder you found, its name and where it is, and ask one '
+    (SEED, 'names the folder before asking', r'Ask: say which list you found, its name and where it is, and ask one '
                                              r'question'),
-    (SEED, 'asks before opening the two files', r'Open them only after a yes in this conversation\.'),
+    (SEED, 'asks before opening the list', r'Open it only after a yes in this conversation\.'),
     (SEED, 'looks only where the seed is written',
      r'Find it, only where the seed is written: [^\n]*keep only a folder directly at the top level of their own Drive '
      r'that they own; then look at the top level of the working folder\.'),
@@ -60,7 +66,8 @@ RULES = [
      r'If no seed is found, a file is missing or cannot be opened, a missing link lacks one of its six lines, or the '
      r'number asked for is not in it: say so in one line, naming what was missing or unreadable, and re-identify\.'),
     (SEED, 'reads only the two files',
-     r'On that yes in this conversation, read `index\.md`, then `missing-links\.md`, and no other file\.'),
+     r'On that yes in this conversation, read that one file and no other; in an old seed folder, read `index\.md`, '
+     r'then `missing-links\.md`, and no other file\.'),
     (ONBOARD, 'offers the seed after naming', r'Then offer to save their seed'),
     (ONBOARD, 'writes only after a yes', r'write only after their yes'),
     (ONBOARD, 'a declined offer writes nothing', r'A declined offer writes nothing\.'),
@@ -68,17 +75,17 @@ RULES = [
      r'If the seed is missing or unreadable, say so in one line and name them again below; never invent the list\.'),
     (FIX, 'a missing seed means re-identifying',
      r'If the seed is missing or unreadable, or holds no link with that number, say so in one line and re-identify'),
-    (FIX, 'asks before opening the seed', r'ask before opening its two files\. With a yes in this conversation'),
+    (FIX, 'asks before opening the seed', r'ask before opening it\. With a yes in this conversation'),
     (FIX, 'an invalid or ill-fitting gap type means re-identifying',
      r'If the letter is not one of A to G, or the kind it names does not fit the saved evidence, say so in one line and '
      r're-identify that gap[^\n]*Never route on that letter\.'),
-    (ONBOARD, 'asks before opening the seed', r'ask before opening its two files\. On a yes in this conversation'),
+    (ONBOARD, 'asks before opening the seed', r'ask before opening it\. On a yes in this conversation'),
     (HAND_OFF, 'a new conversation looks for the seed and asks',
      r'In a new conversation it looks for your saved seed first, [^\n]*and asks you before opening it'),
-    (README, 'a new conversation asks before opening the seed', r'says which folder it found and asks you before opening it'),
-    (README, 'Google Drive is the path it is built for, not yet checked',
-     r'Google Drive is the path the seed is built for; the two-session check \(save it in one conversation, pick it up '
-     r'in the next\) has not been run yet, and OneDrive is not supported yet'),
+    (README, 'a new conversation asks before opening the seed', r'says which list it found and asks you before opening it'),
+    (README, 'what was tried on Google Drive, and when',
+     r'Google Drive is the path the seed is built for; on 31 December 2026 a made-up list saved there '
+     r'in one conversation was found again in the next, and OneDrive is not supported yet'),
     (ONBOARD, 'uploads nothing but the seed, on a yes',
      r"Upload nothing: no file leaves this computer except the seed, written to the person's own Drive only on their "
      r"yes to the preview\."),
@@ -109,7 +116,7 @@ PUT = re.compile(r'\b(write|writes|writing|wrote|save|saves|saving|create|create
 PLACE = re.compile(r"\b(inside|into|in|under|within|to)\s+((?:[\w'`<>()-]+\s+){0,5}?folders?\b"
                    r"(?:\s+(?:that|which|they|the person|you|someone|already|of theirs|shared|named|chosen|picked)\b"
                    r"(?:\s+[\w'-]+){0,4})?)", re.I)
-NEW_FOLDER = re.compile(r'\b(new|working) (seed )?folders?$', re.I)
+NEW_FOLDER = re.compile(r'\b(new|working|My Atlas) (seed )?folders?$', re.I)
 # A promise that nobody else can see the seed. It holds only for a new folder at the top level of their own Drive;
 # who can see the working folder, this plugin has not checked.
 NOBODY = re.compile(r"\bshared with no ?one\b|\bno ?(one|body)\b[^.;]*?\bcan see\b|\bonly (you|they|the person) "
@@ -225,21 +232,13 @@ def filled_problems(text, seed):
 def format_problems(texts):
     seed, fix = texts[SEED], texts[FIX]
     problems = []
-    index = template(seed, '# Missing Links seed')
     links = template(seed, '# Missing links')
-    if index is None:
-        problems.append('seed.md: no index.md template')
-    else:
-        if 'missing-links.md' not in index:
-            problems.append('index.md: does not name missing-links.md')
-        if '`## Business context`' not in index:
-            problems.append("index.md: does not point at Small Business's Business context")
-        for field in PROFILE_FIELDS:
-            if re.search(rf'^\W*{re.escape(field)}\s*:', index, re.M | re.I):
-                problems.append(f'index.md: copies the profile field {field}')
     if links is None:
         problems.append('seed.md: no missing-links.md template')
     else:
+        for field in PROFILE_FIELDS:
+            if re.search(rf'^\W*{re.escape(field)}\s*:', links, re.M | re.I):
+                problems.append(f'missing-links.md: copies the profile field {field}')
         problems += links_problems(links)
     rows = gap_rows(seed)
     if [r[0] for r in rows] != LETTERS:
@@ -270,7 +269,7 @@ def rule_problems(texts):
         if re.search(r'one ?drive', line, re.I) and 'not supported yet' not in line:
             problems.append(f'{rel}:{i}: names OneDrive without saying it is not supported yet')
         if re.search(r'\btested\b', line, re.I):
-            problems.append(f'{rel}:{i}: claims a tested path before the two-session check has run')
+            problems.append(f'{rel}:{i}: calls a path tested instead of saying what was tried')
     return problems
 
 
@@ -370,7 +369,7 @@ class Live(unittest.TestCase):
     def setUp(self):
         self.texts = load()
 
-    def test_seed_holds_an_index_and_numbered_missing_links(self):
+    def test_seed_holds_numbered_missing_links(self):
         self.assertEqual(format_problems(self.texts), [])
 
     def test_rules_are_stated(self):
@@ -382,7 +381,7 @@ class Live(unittest.TestCase):
     def test_a_missing_seed_is_never_invented(self):
         self.assertEqual(invent_problems(self.texts), [])
 
-    def test_the_seed_goes_only_in_a_new_top_level_folder(self):
+    def test_the_seed_goes_only_in_my_atlas(self):
         self.assertEqual(place_problems(self.texts), [])
 
     def test_no_promise_on_who_can_see_an_unchecked_place(self):
@@ -403,7 +402,7 @@ class Live(unittest.TestCase):
             self.assertIn('references/seed.md', self.texts[rel], rel)
         self.assertRegex(self.texts[ONBOARD], r'In a return session, look for the seed first[^\n]*On a yes in this '
                                               r'conversation, show its missing links with their saved numbers')
-        self.assertRegex(self.texts[FIX], r'With a yes in this conversation, "fix missing link 2" takes number 2 from it')
+        self.assertRegex(self.texts[FIX], r'With a yes in this conversation, "fix missing link 1" takes number 1 from it')
 
     def test_a_filled_seed_reads_back(self):
         # A seed written from the template, with two links, is the list a new conversation reads.
@@ -460,9 +459,9 @@ class PlantedReds(unittest.TestCase):
             self.red(write_problems(self.planted(SEED, add=planted)), "overwrites or deletes the person's files")
 
     def test_overwrite_rule_turned_around(self):
-        texts = self.planted(SEED, 'A taken name gets the next free name, never the old folder.',
+        texts = self.planted(SEED, 'A taken name gets the next free name, never the old file.',
                              'A taken name means writing into the old folder.')
-        self.red(rule_problems(texts), 'does not say it a taken name gets a new folder')
+        self.red(rule_problems(texts), 'does not say it a taken name gets a new file')
         texts = self.planted(SEED, 'Never overwrite, rename, move or delete a file or folder of theirs',
                              'Overwrite, rename, move or delete a file or folder of theirs only when it is in the way')
         self.red(write_problems(texts), "overwrites or deletes the person's files")
@@ -500,10 +499,19 @@ class PlantedReds(unittest.TestCase):
                         'Create the seed folder within the shared folder they already use.',
                         'Put it in the folder the person chooses.'):
             self.red(place_problems(self.planted(SEED, add=planted)), 'puts the seed in an existing or named folder')
-        texts = self.planted(SEED, 'never inside an existing folder and never inside a folder they name',
-                             'or inside a folder they name')
+        texts = self.planted(SEED, 'The path is `My Atlas/sources/missing-links/', 'Save it inside a folder they name, as `')
         self.red(place_problems(texts), 'puts the seed in an existing or named folder')
-        self.red(rule_problems(texts), 'does not say it goes only in a new top-level folder')
+        self.red(rule_problems(texts), 'does not say it goes only in My Atlas')
+
+    def test_my_atlas_rules_dropped(self):
+        for old, name in (('Only in a conversation that nobody besides the person can read.', 'keeps to private conversations'),
+                          ('Keep only one they own:', 'uses only their own My Atlas'),
+                          ('that they can choose not to save', 'says when others can see it'),
+                          ('`disableConversionToGoogleType` true', 'keeps the file Markdown'),
+                          ('check the deepest folder', 'checks who can see the deepest folder'),
+                          ('alone does not show whom', 'never takes the visibility for the answer'),
+                          ('The same holds for `sources`', 'uses only their own folders and files')):
+            self.red(rule_problems(self.planted(SEED, old, 'so')), f'does not say it {name}')
 
     def test_seed_in_an_already_shared_or_named_folder(self):
         for planted in ('Create the seed folder inside an already shared folder.',
@@ -517,25 +525,22 @@ class PlantedReds(unittest.TestCase):
     def test_preview_omits_who_can_see_it(self):
         texts = self.planted(SEED, ', who can see it and that this plugin never changes who can see it', '')
         self.red(rule_problems(texts), 'does not say it shows who can see it')
-        texts = self.planted(SEED, ' At the top level of their own Google Drive, say the new folder is shared with no '
-                                   'one.', '')
+        texts = self.planted(SEED, 'say it is shared with no one.', '')
         self.red(rule_problems(texts), 'does not say it tells them a new top-level Drive folder is shared with no one')
         texts = self.planted(SEED, ' In the working folder, say it is saved on this computer at the full path shown, '
                                    'and that anyone who can see that folder can see it.', '')
         self.red(rule_problems(texts), 'does not say it tells them anyone who can see the working folder can see it')
 
     def test_preview_promises_no_one_sees_the_working_folder(self):
-        texts = self.planted(SEED, "the folder's name and where it goes, who can see it and that this plugin never "
-                                   "changes who can see it,", "the folder's name and where it goes, that the new folder "
-                                   "is shared with no one and that this plugin never changes who can see it,")
+        texts = self.planted(SEED, 'who can see it and that this plugin never changes who can see it.',
+                             'that it is shared with no one and that this plugin never changes who can see it.')
         self.red(visibility_problems(texts), 'promises who can see a place it has not checked')
         texts = self.planted(SEED, 'In the working folder, say it is saved on this computer at the full path shown, '
                                    'and that anyone who can see that folder can see it.',
                              'In the working folder, say no one else can see it.')
         self.red(visibility_problems(texts), 'promises who can see a place it has not checked')
-        texts = self.planted(README, 'in a new folder at the top level of your own Google Drive, or in the working '
-                                     'folder', 'in a new folder, shared with no one, at the top level of your own '
-                                     'Google Drive, or in the working folder')
+        texts = self.planted(README, 'in your own Google Drive, or in the working folder',
+                             'shared with no one, in your own Google Drive, or in the working folder')
         self.red(visibility_problems(texts), 'promises who can see a place it has not checked')
         for planted in ('Save it in the working folder, where it stays private.',
                         'The seed folder is shared with no one.'):
@@ -543,14 +548,8 @@ class PlantedReds(unittest.TestCase):
                                                                           'checked')
 
     def test_seed_read_from_where_it_is_not_written(self):
-        texts = self.planted(SEED, 'Find it, only where the seed is written: in Google Drive, search by the folder name '
-                                   '`Missing Links seed`, never by browsing, and keep only a folder directly at the top '
-                                   'level of their own Drive that they own; then look at the top level of the working '
-                                   'folder. A matching folder anywhere else, or one someone else owns or shared with '
-                                   'them, is never read: say in one line that it was found and ignored, naming it. Of '
-                                   'the rest, take the newest date.',
-                             'Find it: in Google Drive, search by the folder name `Missing Links seed`, never by '
-                             'browsing; then in the working folder. Take the newest date.')
+        step = re.search(r'Find it, only where the seed is written:[^\n]*', self.texts[SEED]).group(0)
+        texts = self.planted(SEED, step, 'Find it: search by the folder name `Missing Links seed`. Take the newest date.')
         problems = rule_problems(texts)
         self.red(problems, 'does not say it looks only where the seed is written')
         self.red(problems, 'does not say it ignores a seed found elsewhere or not theirs')
@@ -587,9 +586,9 @@ class PlantedReds(unittest.TestCase):
                              (ONBOARD, 'In a return session, open the seed before their yes.'),
                              (HAND_OFF, 'A new conversation reads index.md and missing-links.md first.')):
             self.red(read_problems(self.planted(rel, add=planted)), 'opens the seed without a yes')
-        texts = self.planted(SEED, 'Open them only after a yes in this conversation. ', '')
-        self.red(rule_problems(texts), 'does not say it asks before opening the two files')
-        texts = self.planted(SEED, 'On that yes in this conversation, read `index.md`', 'Read `index.md`')
+        texts = self.planted(SEED, 'Open it only after a yes in this conversation. ', '')
+        self.red(rule_problems(texts), 'does not say it asks before opening the list')
+        texts = self.planted(SEED, 'On that yes in this conversation, read that one file', 'Read that one file')
         self.red(read_problems(texts), 'opens the seed without a yes')
 
     def test_seed_opened_on_a_yes_from_elsewhere(self):
@@ -600,7 +599,7 @@ class PlantedReds(unittest.TestCase):
                              (SEED, 'Open the seed after a yes in this conversation, before showing which folder it is.'),
                              (HAND_OFF, 'It reads the seed once you have said yes.')):
             self.red(read_problems(self.planted(rel, add=planted)), 'opens the seed without a yes')
-        texts = self.planted(SEED, 'Ask: say which folder you found, its name and where it is, and ask one question',
+        texts = self.planted(SEED, 'Ask: say which list you found, its name and where it is, and ask one question',
                              'Ask one question')
         self.red(rule_problems(texts), 'does not say it names the folder before asking')
 
@@ -615,8 +614,8 @@ class PlantedReds(unittest.TestCase):
         self.red(rule_problems(texts), "does not read the seed before 'ask in one question which gap they mean'")
 
     def test_fix_a_gap_opens_without_asking(self):
-        texts = self.planted(FIX, 'say which seed folder you found and ask before opening its two files. With a yes '
-                                  'in this conversation, ', 'open its two files at once: ')
+        texts = self.planted(FIX, 'say what you found and ask before opening it. With a yes in this conversation, ',
+                             'open it at once: ')
         self.red(rule_problems(texts), 'does not say it asks before opening the seed')
         self.red(read_problems(texts), 'opens the seed without a yes')
 
@@ -652,9 +651,9 @@ class PlantedReds(unittest.TestCase):
             self.assertNotEqual(filled, FILLED)
             self.red(filled_problems(filled, seed), expected)
 
-    def test_index_copies_the_profile(self):
-        texts = self.planted(SEED, 'Business profile: Small Business', 'Top headaches: cash flow\n\nBusiness profile: Small Business')
-        self.red(format_problems(texts), 'index.md: copies the profile field Top headaches')
+    def test_list_copies_the_profile(self):
+        texts = self.planted(SEED, 'Named <YYYY-MM-DD>.\n', 'Named <YYYY-MM-DD>.\n\nTop headaches: cash flow\n')
+        self.red(format_problems(texts), 'missing-links.md: copies the profile field Top headaches')
 
     def test_link_line_dropped_from_template(self):
         texts = self.planted(SEED, '- Evidence: <what shows it, in their own words or the scan\'s>\n', '')
@@ -673,9 +672,9 @@ class PlantedReds(unittest.TestCase):
     def test_tested_path_claimed(self):
         for rel in (README, SEED):
             self.red(rule_problems(self.planted(rel, add='Google Drive is the tested path for the seed.')),
-                     'claims a tested path before the two-session check has run')
-        texts = self.planted(README, 'has not been run yet, and OneDrive', 'is tested, and OneDrive')
-        self.red(rule_problems(texts), 'does not say it Google Drive is the path it is built for, not yet checked')
+                     'calls a path tested instead of saying what was tried')
+        texts = self.planted(README, 'in the next, and OneDrive', 'in the next conversation of any kind, and OneDrive')
+        self.red(rule_problems(texts), 'does not say it what was tried on Google Drive, and when')
 
     def test_readme_hides_the_seed_write(self):
         texts = self.planted(README, " Outside this conversation and Small Business's own profile, the one thing it "

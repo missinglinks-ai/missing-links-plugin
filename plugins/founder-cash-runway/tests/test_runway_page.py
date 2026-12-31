@@ -317,6 +317,8 @@ class RunwayPage(unittest.TestCase):
         self.assertRegex(table("Less help", target="help", pot="home"), r"Less help.*shop gets 50% less from Help for the shop")  # also when shop never runs short
         self.assertRegex(table("No more help", target="help", scale="0", pot="home"), r"No more help.*shop gets nothing more from Help for the shop")
         self.assertNotIn("gets", table("More help", target="help", scale="1.5", pot="home"))
+        self.assertIn("shop gets less than 1% less from Help", table("A shade less", target="help", scale="0.996", pot="home"))  # never "0% less"
+        self.assertIn("shop gets more than 99% less from Help", table("Almost none", target="help", scale="0.004", pot="home"))  # never "100% less"
         kept = json.dumps(plan)
         plan["accounts"][1]["balance"] = "14000"
         plan["recurring"][-1].update(id="share", name="Share for home", amount="1000", to_pot="home")
@@ -326,6 +328,17 @@ class RunwayPage(unittest.TestCase):
         plan["recurring"][-2].update(pot="shop"), plan["recurring"][-2].pop("to_pot"), plan["accounts"][1].update(balance="1000")
         sale = table("Sell the van", type="sell", pot="shop", amount="10", signed=True, date="2027-02-01", stops=["fees"])
         self.assertRegex(sale, r"Sell the vannothing: shop runs short in \w+ 2027 because of it.*ends Fees")  # the sale ends the income that paid the stall
+        sale = table("Sell the van", type="sell", pot="shop", amount="10", signed=False, date="2027-02-01", stops=["fees"])
+        self.assertRegex(sale, r"Sell the van0 days until signed; once signed, shop runs short in \w+ 2027 because of it")
+        plan["accounts"][1]["balance"], plan["recurring"][-1]["amount"] = "1000", "400"  # short in time anyway, and sooner once the fees end
+        sale = table("Sell the van", type="sell", pot="shop", amount="10", signed=False, date="2027-02-01", stops=["fees"])
+        self.assertRegex(sale, r"Sell the van0 days until signed; once signed, shop runs short sooner, in \w+ 2027")
+        plan = json.loads(kept)  # an unsigned sale in one pot that would end the income of another is not "nothing in another pot"
+        plan["recurring"] = [r for r in plan["recurring"] if r["id"] == "rent"]
+        plan["recurring"].append(dict(plan["recurring"][0], id="fees", name="Fees", direction="in"))
+        sale = table("Sell the van", type="sell", pot="shop", amount="10", signed=False, date="2027-02-01", stops=["fees"])
+        self.assertRegex(sale, r"Sell the van0 days until signed.*once signed, home then runs short in \w+ 2027")
+        self.assertNotIn("nothing in another pot", sale)
         plan = json.loads(kept)
         plan["accounts"][1]["balance"] = "100"
         self.assertIn("shop then runs short in February 2027", table("No more help", target="help", scale="0", pot="home"))

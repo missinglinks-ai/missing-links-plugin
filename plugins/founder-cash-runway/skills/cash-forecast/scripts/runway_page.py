@@ -215,17 +215,24 @@ class Page:
                     if v["days_bought"] is None
                     else f"lasts past {self.end}" if v["beyond_horizon"] else f"{v['days_bought']} days")
             if v["signed"] is False:
-                buys = "0 days until signed" + (f"; {v['days_bought_if_signed']} once it is" if v["days_bought_if_signed"] else "")
+                buys, hypo, signed_short = "0 days until signed", v["days_bought_if_signed"], v["first_short_if_signed"]
+                if v["first_short_before"] == "never" and signed_short != "never":  # signing is what would make it run short
+                    buys += f"; once signed, {self.pot(v['pot'])} runs short in {month(signed_short)} because of it"
+                elif hypo:
+                    buys += (f"; lasts past {self.end} once it is" if signed_short == "never" else f"; {hypo} days once it is") if hypo > 0 else f"; once signed, {self.pot(v['pot'])} runs short sooner, in {month(signed_short)}"
             days = [d for d in (v["act_by"], v["decide_by"]) if d]  # the day it was planned for, and the last one on which it still comes in time
             by = "too late: it needed deciding by " + day(v["decide_by"]) if v["too_late"] else day(min(days)) if days else ""
             moved = v["other_pots_moved"].items()  # "never" sorts after every month
             more = [f"{self.pot(q)} then lasts {'past ' + self.end if b == 'never' else 'to ' + month(b)}" for q, (a, b) in moved if a < b]
             buys = "; ".join(more if more and v["days_bought"] is None and after == "never" else [buys, *more])
             costs = [f"{self.pot(q)} then runs short in {month(b)}" for q, (a, b) in moved if b < a]
+            costs += [f"once signed, {self.pot(q)} then runs short in {month(b)}" for q, (a, b) in v["other_pots_moved_if_signed"].items() if b < a]
             move = next((m for m in self.plan.levers if str(m.get("id")) == str(v["lever"])), {})
             line, left = self.rows.get(str(move.get("target")), {}), Decimal(str(move.get("scale", 0)))
             if line.get("to_pot") is not None and left < 1:  # what one pot no longer sends, the other one no longer gets
-                costs.insert(0, f"{self.pot(line['to_pot'])} gets " + (f"{round(100 * (1 - left))}% less" if left else "nothing more") + f" from {self.lines[str(line['id'])]}")
+                pct = round(100 * (1 - left))  # a rounded 0 or 100 would say nothing changes, or that nothing is left
+                less = "nothing more" if not left else "less than 1% less" if pct == 0 else "more than 99% less" if pct == 100 else f"{pct}% less"
+                costs.insert(0, f"{self.pot(line['to_pot'])} gets {less} from {self.lines[str(line['id'])]}")
             costs += [f"ends {self.lines.get(str(x), 'a line that is not in the plan')}" for x in v["income_lost_lines"]]
             rows.append([v["name"], buys, by, "; ".join(costs) or "nothing in another pot"])
         return rows

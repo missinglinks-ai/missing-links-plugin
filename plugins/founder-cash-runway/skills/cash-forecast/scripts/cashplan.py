@@ -29,7 +29,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.12"
+VERSION = "0.1.13"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -863,11 +863,14 @@ def rank_levers(plan: Plan):
         pot = lv.get("pot", "all")
         b, a = base["first_cash"][pot], res["first_cash"][pot]
         bought = None if b is None else ((a - b).days if a else (plan.end - b).days)
-        hypo = None
+        hypo = if_signed = None
+        others_if_signed = {}
         if if_signed_changes is not None:
-            ha = walk(plan, events_for(compile_scenario(plan, {"id": sc["id"], "changes": if_signed_changes}),
-                                       plan))["first_cash"][pot]
+            then = walk(plan, events_for(compile_scenario(plan, {"id": sc["id"], "changes": if_signed_changes}), plan))["first_cash"]
+            ha = then[pot]
+            others_if_signed = {q: [ym(base["first_cash"][q]), ym(then[q])] for q in plan.pots if q != pot and base["first_cash"][q] != then[q]}
             hypo = None if b is None else ((ha - b).days if ha else (plan.end - b).days)
+            if_signed = ym(ha)
         lead = lead_days_of(lv) if lv.get("lead_days") is not None else None
         decide_by = add_days(b, -lead, f"lever {lv['id']}.lead_days") if (lead is not None and b is not None) else None
         out.append({"lever": lv["id"], "name": lv.get("name", lv["id"]), "pot": pot,
@@ -876,7 +879,7 @@ def rank_levers(plan: Plan):
                     "decide_by": decide_by.isoformat() if decide_by else None,
                     "too_late": bool(decide_by and decide_by < plan.today),
                     "days_bought": bought, "signed": None if lv.get("type") == "cut" else signed,
-                    "days_bought_if_signed": hypo, "beyond_horizon": a is None and b is not None, "grade": "inferred",
+                    "days_bought_if_signed": hypo, "first_short_if_signed": if_signed, "other_pots_moved_if_signed": others_if_signed, "beyond_horizon": a is None and b is not None, "grade": "inferred",
                     "notice_days": notice, "effective_from": eff and eff.isoformat(),
                     "act_by": act_by and act_by.isoformat(), "income_lost_lines": list(lv.get("stops", [])) if signed else [],
                     "other_pots_moved": {q: [ym(base["first_cash"][q]), ym(res["first_cash"][q])] for q in plan.pots

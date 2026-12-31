@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 53, 62), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 48-49, 52-54, 56-57, 59, 62-64, 67-68), and lines on the estimate safe harbor and its assumptions are edited (upstream lines 32-33, 36-37); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 53, 62), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 48-49, 52-54, 56-57, 59, 62-64, 67-68), and lines on the estimate safe harbor and its assumptions are edited (upstream lines 28-29, 32-33, 36-37); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 # Output Formats
 
 The document structure for each of the two paths. Both open with the not-tax-advice line
@@ -27,7 +27,7 @@ Sections in this order:
 5. **Total estimated annual liability** — SE tax plus federal income tax.
 
 6. **Quarterly payment** — Total liability minus payments already made and any catch-up, divided by the
-   installments of that tax year still to come, with the dollar amount (before any tax withheld from pay) and the due date. Any missed quarter
+   installments of that tax year still to come, one due today included, with the dollar amount (before any tax withheld from pay) and the due date. Any missed quarter
    gets its own catch-up line, separate from the next payment.
 
 7. **Safe harbor note** — Remind the owner that each installment is judged on its own date: by then, estimated

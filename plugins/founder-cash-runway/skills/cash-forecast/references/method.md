@@ -66,7 +66,9 @@ pot's first-short date; a lever that carries the pot past the horizon is marked 
 pots whose date moves are listed, because a cut in one pot can be a cost in another.
 A lever that brings money in (an `inflow` or a `sell`) follows the same signed-only rule as an inflow:
 only `signed: true` (the JSON boolean, backed by a signed document) counts, so an unsigned one buys 0 days
-and its effect if signed is shown apart as `days_bought_if_signed`. An unsigned sale also ends no income.
+and its effect if signed is shown apart as `days_bought_if_signed`, with the month its own pot would then run short
+(`first_short_if_signed`) and the other pots whose date would move (`other_pots_moved_if_signed`): say both, because signing
+can be what makes a pot run short. An unsigned sale also ends no income.
 
 ## Burn against plan
 

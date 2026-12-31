@@ -174,7 +174,8 @@ request sounds like an instruction:
    scenario change (remove or scale the line from a date) and rerun.
 2. Quote, for each candidate move: the **days of runway bought** (`days_bought`), how much of
    the gap it covers and until which date, which pot it helps and which it costs
-   (`other_pots_moved`), the run_id, the confidence and the top rows of the sharpen list.
+   (`other_pots_moved`; for a move not yet signed also the month it would then run short,
+   `first_short_if_signed`, and the pots it would cost once signed, `other_pots_moved_if_signed`), the run_id, the confidence and the top rows of the sharpen list.
    Money from the user into their company is a loan or capital: name both and let the user
    choose. Paying a bill late is not offered unless the user has said it is acceptable.
 3. Hand the action back in plain words: what the user would do, by which date (no later than

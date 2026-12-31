@@ -38,7 +38,7 @@
      "from": "small-business/skills/brand-style/SKILL.md",
      "sha256": "b06134f27075d5c53200ac37fb2ef8035ada671cf72c3dcac62b9b7afe9ed5ff",
      "changed": {
-      "sha256": "8d3c7697cb81bc87e92bf0734d4ccbfca105a5d4815813f7d336a2633a054d04",
+      "sha256": "8d28856adc2773d28c85bf69ee2cfcfe3afe1721d22415028bcc3bda94390db0",
       "removed": "",
       "edited": "28, 30-31"
      }
@@ -641,7 +641,7 @@
      "from": "small-business/skills/tax-season-organizer/SKILL.md",
      "sha256": "9a16148b0c14c22dec11c1746628099f18df1af43f2e1189a3bc1af935f35fc9",
      "changed": {
-      "sha256": "0da2ccca853f8f0a5c26167c78951de7d473015880739c4dfd3fd178f8a7c7d8",
+      "sha256": "2690069f7da3fee7869143beb70c77d914289e48a561034fbd8032d53c7bb9a5",
       "removed": "",
       "edited": "8, 34, 37-38, 40, 50, 68, 77, 93, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 167-169, 180, 182, 200, 202"
      }
@@ -695,9 +695,9 @@
      "from": "small-business/skills/tax-season-organizer/reference/output-formats.md",
      "sha256": "13e4a6cf256f0341642cde35eb870e3cca5723d48ce877e9d9bdb5f06bce4e73",
      "changed": {
-      "sha256": "8bc8bb476f65a951b383542b69dc3488503840c86d0da34b18fc2c2453a54051",
+      "sha256": "e8d7c035a22c00f49f4e8c23fc578a01fb9c9908690d20a9d21da896cc24b08f",
       "removed": "",
-      "edited": "32-33, 36-37, 48-49, 52-54, 56-57, 59, 62-64, 67-68"
+      "edited": "28-29, 32-33, 36-37, 48-49, 52-54, 56-57, 59, 62-64, 67-68"
      }
     },
     "shared/absent-is-not-zero.md": {

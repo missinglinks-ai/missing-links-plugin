@@ -14,7 +14,7 @@ description: >
   no brief — "I need to post more," "what should we post" — use
   social-content-engine instead; it owns the standing calendar.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 402) or edited to read without them (lines 401, 403-404), and lines on Canva plans, limits and image size are edited (upstream lines 53-55, 85-86, 133, 135, 194, 213-214, 219, 221, 426); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 402) or edited to read without them (lines 401, 403-404), and lines on Canva plans, limits and image size are edited (upstream lines 53-55, 85-86, 92, 129, 133-135, 141-142, 144, 170, 194, 211, 213-215, 219, 221-222, 224, 426); see NOTICES.md. -->
 
 # Canva Creator
 
@@ -92,6 +92,9 @@ Before Stage 1, confirm:
    override the default to 1, 2, or 3 candidates per row before Stage 1
    starts. Lock the chosen value for the entire session.
 
+   With no template to fill (Free, or no brand template with data fields that suits), there is one copy per row
+   and no candidates to choose from: budget one design per row.
+
 ---
 
 ## Workflow
@@ -127,22 +130,26 @@ isn't.
 Email rows skip this stage entirely. For each `Canva (social)` row, build
 a manifest of what the template needs and what's already available.
 
-1. **Enumerate every image slot by name.** Square Instagram posts usually
+1. **Enumerate every image slot by name.** Settle the template first (Stage 3,
+   row loop step 1): it says whether one can be filled in. Square Instagram posts usually
    have 1-2 image slots; carousels and product grids can have 5+. List
    them individually (`Header_Image`, `Product1_Image`, `Product2_Image`,
    …) — never roll them up as "product images."
-   - Pro, Teams, Enterprise: read field names from `dataset[].label` on the brand
-     template (`GET /v1/brand-templates/{id}`).
-   - Free: count every distinct image rectangle in the template.
+   - Pro, Teams, Enterprise: the field names are the keys of the brand template's
+     dataset (`GET /v1/brand-templates/{id}/dataset`).
+   - Free: count every distinct image rectangle in the chosen design.
 
 2. **Inventory available assets.** Text content from the brief (product
    names, offer copy, taglines, pricing), product image URLs read from the
    connected storefront at pre-flight (uploaded in step 5, only for the
    slots the gap table needs, and recorded by `asset.id` then), product
-   photos already uploaded to Canva (`GET /v1/assets`) or on the owner's
-   disk, brand kit colors and fonts (Enterprise). A price in a caption
+   photos already in Canva or on the owner's disk (ask which to use),
+   brand kit colors and fonts (Enterprise). A price in a caption
    comes from the storefront's returned value or the brief, never from
-   memory.
+   memory. A photo the owner says is in Canva is found there
+   (`search-folders`, then `list-folder-items` for images); if it cannot be
+   found, ask them, and upload no file in its place. A file from their disk
+   is uploaded only when they chose that file and said yes to sending it.
 
 3. **Build the slot-by-slot gap table.** One row per slot per design — not
    per design.
@@ -168,7 +175,9 @@ a manifest of what the template needs and what's already available.
    No generation calls until the owner picks. Generating with empty slots
    produces designs full of Canva's default landscape placeholders.
 
-5. **Upload missing photos and capture verified asset IDs.** Upload via
+5. **Upload the photos Canva does not hold and capture verified asset IDs.**
+   These are storefront images for approved slots and files the owner said
+   yes to sending, nothing else. Upload via
    `POST /v1/asset-uploads`, then poll `GET /v1/asset-uploads/{job_id}`
    until `status == "success"`. Record `asset.id` from the response — this
    is the only value that works in an autofill image field. Passing an
@@ -209,23 +218,27 @@ render on their own, don't re-embed.
 
 #### Row loop
 
-1. **Resolve template.** (Once per session — same template across rows
+1. **Resolve template.** (Once per session, before Stage 2 lists slots — same template across rows
    unless the calendar mixes asset types.)
    - Pro, Teams, Enterprise: `GET /v1/brand-templates?dataset=non_empty`
      filtered by asset type, surface top 3 to the owner, confirm one. If there
      is no brand template with data fields that suits, follow the Free lines
      for this campaign, here and in Stage 2.
-   - Free: `GET /v1/designs?ownership=any&query={template name}`,
-     surface top 3 to the owner, confirm one before generating.
+   - Free: find the owner's own designs (Design copy in
+     `reference/canva-api.md`). If `copy-design` is not available, say before
+     they choose that they will make the copies in Canva themselves. Surface
+     top 3, confirm one.
 
 2. **Generate the row's candidates in parallel.** Fire the row's 3
    candidates simultaneously (or N from pre-flight).
    - Pro, Teams, Enterprise: `POST /v1/autofills` per candidate with the template ID
      and field values. Poll all jobs concurrently.
-   - Free: `POST /v1/designs` to create copies. Describe the text and
-     image edits the owner applies in Canva; collect design IDs back.
+   - Free: one copy per row, made with `copy-design` or by the owner in Canva
+     and named for the post; a link the owner sends is checked first (Design
+     copy, step 4). Describe the text and image edits the owner applies
+     in Canva; wait until they say these are done.
 
-3. **Verify job status.** For each candidate, confirm
+3. **Verify job status** (autofill only). For each candidate, confirm
    `GET /autofills/{job_id}` returned `status == "success"` and
    `result.design.id` is present. Handle errors per-design:
    - `JOB_FAILED` → read `job.error.message`, fix the field values or
@@ -295,7 +308,7 @@ render on their own, don't re-embed.
 
    If the carousel doesn't render or one position is broken, embed the
    permanent export PNG URLs from Step 4 instead. Final fallback: link to
-   the design's Canva edit URL (`https://www.canva.com/d/{design_id}`).
+   the design's edit link as Canva returned it (`edit_url`).
    Never re-embed `design.canva.ai` URLs.
 
 8. **Pause 30 seconds, then move to the next row.**

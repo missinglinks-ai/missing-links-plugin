@@ -5,6 +5,7 @@
   "sg": false,
   "priority_claimed": false
  },
+ "attorney_reviewed_on": "",
  "claims": [],
  "claims_note": "Add \"filed:uk\" or \"filed:sg\" only when a filing claim is being made. It is established only by that office's own receipt (receipt_type filing_receipt or acknowledgement, with application number and filing date); a draft, another office's receipt or a payment confirmation does not count.",
  "items": [
@@ -158,7 +159,7 @@
    "checked": null,
    "limit_days": null,
    "impact": 2,
-   "settles_with": "assemble.py output",
+   "settles_with": "the count printed when the pack is assembled",
    "hand_over": "already in the folder after assembly",
    "changes": "excess-claim fees",
    "required": true
@@ -172,7 +173,7 @@
    "checked": null,
    "limit_days": null,
    "impact": 3,
-   "settles_with": "freeze.py verify reporting match true",
+   "settles_with": "the freeze check saying that every file still matches",
    "hand_over": "run the script, or compare file dates by hand",
    "changes": "whether the reviewed files are the ones lodged",
    "required": true

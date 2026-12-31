@@ -11,6 +11,10 @@ This is the setup check in section 5 of `boot-pack-r5.md` (beside this file), wi
 
 Skip all folder and file steps without permission for the named destination. In chat-only mode keep the plan and result in the conversation.
 
+## Which connector tools are really here
+
+Before the first reply, look at this session's tool list for the Missing Links connector's tools (`ml_index`, `calls_due`). If none is there, say one line, after the sample: "The Missing Links connector gave this chat no tools. To add it by hand, on claude.ai in a browser or on a computer, not in the phone app: Customize > Connectors > Add custom connector, name `missing-links`, address https://mcp.missinglinks.ai/mcp, then start a new chat, on your phone too if you like." In Claude Code the step is `claude mcp add --transport http missing-links https://mcp.missinglinks.ai/mcp`. Then carry on in chat without it: say it once and do not wait.
+
 ## The order
 
 | Step | What happens | Their taps |
@@ -23,11 +27,12 @@ Skip all folder and file steps without permission for the named destination. In 
 | 2b Atlas | Optional. After a useful first step, offer the separate desktop app. Only proceed on explicit request. | optional |
 | 3 The plan | Offer each folder, read scope, record, board and schedule separately. No blanket approval for outside sends or hosted writes. | optional |
 | 4 Bring it in | Read what they pointed to, and write the record. Read `me.md` back in five lines or fewer. | 1 (right / fix) |
-| 5 First link | Work from what they shared. Offer radar only if requested and supported, following its approval rules. Otherwise offer a test in chat. | their picks |
+| 5 First link | Work from what they shared; with no goal yet, follow "No goal after the rounds" in `onboarding.md`. Offer radar only if requested and supported, following its approval rules. Otherwise offer a test in chat. | their picks |
 | 6 Feedback | Optional. The chat drafts a report and shows it; delivery follows `report.md` for each new report. | optional |
 | 7 Report | Write `log/YYYY-MM-DD.md`, including the tap count. Tell them in a few lines what is set, what is missing, and their one next tap. | 0 |
 
 - Offer schedules only where supported. The person confirms each schedule separately.
+- **One copy of each check.** First look at the scheduled tasks this chat can see, and do not offer a check that is already there. Before calling two the same, compare what each task does, not only its name. Where one check runs twice, offer to turn off the second copy, each on its own yes. If this chat cannot see the tasks of another project, say so and name the checks to look for there.
 - **On Claude Pro.** The Microsoft 365 connector and scheduled tasks both work on Pro. Each scheduled check runs cold and reads `manifest.json` first.
 - **WhatsApp.** Note it in `sources.md` as "later". Do not ask for it now.
 - **Projects.** If they work in projects, offer a project named "Missing Links" for these chats. It is optional; the plugin works in any chat.
@@ -43,7 +48,7 @@ Skip all folder and file steps without permission for the named destination. In 
 Check the reply before you send it: a new person who reads only its first lines knows what Missing Links is for and has met a sample, unless "Skip it" below left the sample out. If not, this step was skipped.
 
 - **With the tool.** When `show_sample` from the connector named `missing-links` is in the tool list and this chat can draw a board (a terminal cannot), call it once. The call carries nothing about the person or the chat and changes nothing, so it needs no yes of its own. Say in one line that the person and the goal on it are made up, and that showing it keeps nothing. Do not also describe the board in text.
-- **Without the tool.** When it is not there (not connected, not signed in), the call fails, or this chat cannot draw a board (a terminal), give the sample in words instead: at most five short lines under the heading "A made-up example". Do not ask the person to connect or sign in for it, and do not report a fault. For example:
+- **Without the tool.** When it is not there (not connected, not signed in), the call fails, or this chat cannot draw a board (a terminal), give the sample in words instead: at most five short lines under the heading "A made-up example". Do not ask the person to connect or sign in for the sample, and do not report a fault about it; when the connector gave no tools, the one line under "Which connector tools are really here" still follows the sample. For example:
 
   > **A made-up example**
   > Goal: ten regular catering orders for a small bakery.

@@ -19,9 +19,15 @@ In Claude Code, add the marketplace `missinglinks-ai/missing-links-plugin`, then
 
 Later, ask "What am I worth now, and how sure?" for the current figure from your dated readings, "Draw my company's arc" for the company, and "How do I get to my number by 2040?" for the way forward.
 
+## What changed in 0.1.10
+
+Release: plugin 0.1.10
+
+- 0.1.10: the page wears the Missing Links look and opens with a chain of what today's figure rests on, the line that would move it most drawn as the missing link. A colours file for `--tokens` now names the colours every plugin of the set takes; one made for the old names is refused, with the names it may use. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". In 0.1.9 already, and not told there: every chart has a second drawing for a phone or a narrow panel, with letters you can read. Names that don't fit become a letter or a number, with the words in a list under the chart. Names, years and figures that would touch each other are moved apart, shortened or left out, and the list or the table under the chart has them whole. A tip stays inside the window and opens on a tap. A history or a plan that the page can't read is refused with a sentence that names the place. It used to stop with an error of Python's own, or a chart came out wrong. The plugin has an icon of its own. Of two readings that are too old, the one that moves today's figure most is asked for first. When today has no figure for a line, the page asks for a dated one and never for the valuation of an earlier year. A very small debt says that it is owed.
+
 ## What changed in 0.1.9
 
-Release: plugin 0.1.9
+Earlier release: 0.1.9
 
 - 0.1.9: grant money you can trace may now sit in any of your loans of that year or a later one, so your bank totals are no longer called wrong when a later loan explains them. When they really do not add up, the finding names only the years concerned
 
@@ -74,15 +80,21 @@ Keep the original ZIP. Without code execution, use skills/life-arc/assets/year-t
 
 Claude and any model provider you use process what you give them under their own terms. Share only what you are comfortable sharing; round figures work. The picture is a record of your past and present, not financial, tax or investment advice, and not a valuation.
 
+## One look, one folder
+
+**The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
+
+**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+
 ## What it runs, reads and sends
 
 Checked against the code in `skills/life-arc/scripts/` and the SKILL.md files of this release.
 
-- Runs: four local Python scripts, `register.py`, `series_build.py`, `arc_forward.py` and `arc_render.py`. They import only each other and the Python standard library (argparse, bisect, calendar, contextlib, hashlib, html, importlib, json, math, re, sys, unicodedata, datetime, decimal, fractions, pathlib) and need Python 3.10 or later. They start no other program and use no network library.
-- Reads: the files in the working folder you name (`meta.json`, `rows.jsonl`, `fx.json`, and the series, forward-plan and tokens files you pass on the command line), the plugin's own `assets/` files, and, only when you pass `--document`, the bytes of that one file to compute its SHA-256 (its name and hash are stored; the file is not copied).
-- Writes: only into the working folder or to the output path you give: the three register files, the series JSON, and one HTML page. `register.py` creates the working folder if it does not exist. Nothing else is written.
-- Network: none. No script imports urllib, http, socket, requests or subprocess, and none fetches anything. The generated page carries its CSS and JavaScript inline, loads no web font, image, script or stylesheet from elsewhere, and the render step refuses a tokens file containing `@import`, `url(`, `http:` or `https:`. The page makes no network request when opened.
-- Connectors: none needed. The scripts work offline. The skills may use an account, mailbox or drive you have already connected to Claude yourself, only for the figures the picture needs.
+- Runs: five local Python scripts, `register.py`, `series_build.py`, `arc_forward.py`, `arc_render.py` and `look.py`, which gives the page its look. They import only each other and the Python standard library (argparse, bisect, calendar, contextlib, hashlib, html, importlib, json, math, os, re, sys, unicodedata, datetime, decimal, fractions, pathlib) and need Python 3.10 or later. They start no other program and use no network library.
+- Reads: the files in the working folder you name (`meta.json`, `rows.jsonl`, `fx.json`, and the series, forward-plan and colours files you pass on the command line; run by itself, `look.py` reads the one JSON file of a page that you name), the plugin's own `assets/` files, and, only when you pass `--document`, the bytes of that one file to compute its SHA-256 (its name and hash are stored; the file is not copied).
+- Writes: only into the working folder, to the output path you give or, for `look.py` run by itself, beside the JSON file you name: the three register files, the series JSON, and one HTML page. `register.py` creates the working folder if it does not exist. `look.py` by itself makes a new file each time, only with `--agreed`, which says that you were told who can open that folder, and so the page, and said yes. On Windows it makes none. Nothing else is written.
+- Network: none. No script imports urllib, http, socket, requests or subprocess, and none fetches anything. The generated page carries its CSS and JavaScript inline, loads no web font, image, script or stylesheet from elsewhere, and the render step refuses a colours file with anything in it but colours. The page makes no network request when opened.
+- Connectors: none needed. The scripts work offline. The skills may use an account, mailbox or drive you have already connected to Claude yourself, only for the figures the picture needs and for your My Atlas folder (above).
 - Your text and figures are processed by Claude and your model provider under their own terms, as the section above says.
 
 ## Files and access

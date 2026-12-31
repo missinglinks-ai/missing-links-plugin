@@ -617,8 +617,28 @@ class Contents(unittest.TestCase):
         self.assertIn('intuit-quickbooks', json.loads((PLUGIN / '.mcp.json').read_text())['mcpServers'], 'when it goes, these sentences go too')
         self.assertIn("The QuickBooks connector in this list is Intuit's older one, due to stop working in January 2027.", (PLUGIN / 'README.md').read_text())
         self.assertIn("is Intuit's older one, due to stop working in January 2027; the newer one comes with the Intuit QuickBooks plugin (United States only, read 30 Dec 2026). When the person names QuickBooks or has this connector connected, say so in one line "
-                      "before anything is connected.", (SKILL / 'SKILL.md').read_text())
+                      "before anything is connected, and offer the plugin now, or outside the United States offer to work from files they export from QuickBooks.", (SKILL / 'SKILL.md').read_text())
         self.assertIn('due to stop working in January 2027', json.loads((PLUGIN / DECLARED).read_text())['connectors']['intuit-quickbooks']['what'])
+
+    def test_a_photo_in_canva_is_never_replaced_by_an_upload(self):
+        for skill in ('canva-creator', 'social-content-engine'):
+            text = ' '.join((PLUGIN / 'skills' / skill / 'SKILL.md').read_text(encoding='utf-8').split())
+            self.assertIn('upload no file in its place', text, skill)
+            self.assertIn('uploaded only when they chose that file and said yes to sending it', text, skill)
+            self.assertNotIn('is uploaded from its file', text, skill)
+
+    def test_a_link_somebody_sends_is_not_the_copy_until_canva_says_so(self):
+        """The next step replaces the design's text and photos: only a design made after we asked, with its own ID and the name we gave, goes back."""
+        guides = [(PLUGIN / 'skills' / skill / 'reference/canva-api.md').read_text(encoding='utf-8') for skill in ('canva-creator', 'social-content-engine')]
+        self.assertEqual(*guides)
+        text = ' '.join(guides[0].partition('## Design copy (Free)')[2].partition('\n---\n')[0].split())
+        for words in ('A link the person sends is not the copy until Canva says so', 'only if all three hold: it was made after you asked (`created_at`)',
+                      "its `id` is not the original's and not another row's, and its title is the name you gave", 'give no link back, and ask for a fresh copy',
+                      'If you cannot read designs, give no link back either'):
+            self.assertIn(words, text)
+        self.assertLess(text.index('get confirmation of the one to copy'), text.index('ask for one copy per row'))
+        for skill in ('canva-creator', 'social-content-engine'):
+            self.assertIn('a link the owner sends is checked first', ' '.join((PLUGIN / 'skills' / skill / 'SKILL.md').read_text(encoding='utf-8').split()), skill)
 
 
 def usd(cell):
@@ -640,6 +660,11 @@ class TaxForms(unittest.TestCase):
 
     def part(self, rel, title):
         return self.read(rel).partition(f'\n{title}')[2].partition('\n---\n')[0].partition('\n### ')[0]
+
+    def test_a_missed_installment_is_not_asked_for_twice(self):
+        self.assertIn('(total annual liability − payments made − any catch-up shown on its own line) ÷ installments of that tax year still to come', self.read('SKILL.md'))
+        self.assertIn('minus payments already made and any catch-up, divided by the', self.read('reference/output-formats.md'))
+        self.assertIn('Take the catch-up out before you divide, or it is asked for twice.', self.read('reference/calculation-assumptions.md'))
 
     def test_the_limit_is_given_by_the_year_of_the_payment(self):
         skill = self.read('SKILL.md').partition('\n---\n')[2]

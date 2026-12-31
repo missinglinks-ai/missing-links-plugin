@@ -15,6 +15,8 @@ it: hand models drift, disagree with each other and cannot be checked.
 
 Ask at most one question at a time. The first reply fits a phone screen; detail on request.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/cash-forecast/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## 1. Check the plan
 
 The plan lives in the user's private working folder (ask once where). If there is none,
@@ -134,6 +136,34 @@ Example opening for the made-up bakery in the plugin's assets (engine run on 4 J
 > date. Cash runs out, not wealth: the bakery holds none to sell. If sales fall 15%, the
 > even-odds date moves to May 2027. Halving owner pay from March carries the bakery past
 > the three-year horizon on the plan case, at a cost to the household.
+
+## The page
+
+The forecast can also be one page to look at and to keep. Offer it when there is more than one pot or scenario to compare.
+
+**Draw it only when the person wants it there.** It is a new file beside the plan each time (`plan-1.html`, `plan-2.html`), and
+whoever can open the plan's folder can open it. So before each page look who can, also through a synced or a shared folder. Tell
+the person who that is, or that you cannot tell, and that the page shows their balances and the names in the plan. Then wait for
+their yes to this page. A yes to an earlier one does not count: others may have been let in since.
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/cash-forecast/scripts/cashplan.py" page --plan "<folder>/plan.json" --agreed
+```
+
+`--agreed` says that they were told and said yes, and without it nothing is drawn. The engine prints only the page's number. On
+Windows no page is drawn, because a new file there is open to everybody the folder lets in: give the forecast in words.
+
+One file, no script in it, nothing fetched: the answer in one sentence, a chain of what it rests on, how long each pot lasts in
+every scenario, what buys time, the next 13 weeks, what else the check noticed, how sure it is and what would make it real. The
+missing link in the chain is the bill that cannot be paid soon, or else the one input that would settle most. With the same plan,
+seed and runs its dates are those of `simulate`; quote the run id in the page's small print. Add `--tokens <their.css>` to draw it
+in the person's own colours; never write colours or styles by hand. Look at the page before you hand it over.
+
+The page shows their balances, and the names the plan gives its pots, accounts, income, bills, moves and cases (a line without a
+name goes by its id). Nothing else of the plan's words is on it: not its title, no note, no source, nothing the person said.
+Before it goes to somebody else, or into a folder that somebody else can open, go through its names and sums with the person: they
+decide. While an account in the plan waits for its owner's yes, no page is drawn: say how many wait, and answer in words. A plan
+that `check` refuses gives no page either, and the one sentence that says so names no line.
 
 ## When asked to act ("cut my burn", "cancel X", "move money to Y")
 

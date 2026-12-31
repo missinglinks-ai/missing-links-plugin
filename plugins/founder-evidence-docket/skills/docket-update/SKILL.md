@@ -9,20 +9,34 @@ This skill exists because dockets go stale quietly. A docket that is updated onc
 for months misses court steps; messages on a second number nobody sweeps are the usual cause. The update is
 short, done on a fixed rhythm, and covers every number; each sweep goes through `assets/sweep-checklist.md`.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/matter-docket/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## Limits (say them once, early)
 
 - Research record, not legal advice. Case status, orders, title, settlement, fees and anything sent
   to another party go to the lawyer.
-- Never state a limitation period, appeal window or filing deadline from your own knowledge, even
-  when asked "when is the deadline?", and never say when any period starts, runs or ends, or
-  whether one has started (not even "nothing runs until the main claim is decided"). A period
-  appears only as the lawyer's or the court's own written words, quoted with their source. The
-  "dates to check with counsel" table holds only the event date plus that period, graded `open`
-  until the lawyer confirms in writing. With no written period, the row says "ask counsel" and the
-  draft to the lawyer asks for it. Drafts never state a period either; the build refuses one that
+- The last day to file a return or a registration with a public office (a succession or inheritance-tax return,
+  registering a death or a property) is looked up, never left blank: on the office's own page or the country's
+  official law site, with the rule and the country only in the search, never a name, date, address or number of the
+  family; never from memory, a blog or a law firm's page. Check that the rule holds for the date of the event, and give
+  each day it can mean, the earliest first. Give the day, the office, its words, the link and the day you
+  read it, `inferred`, to be confirmed by the lawyer. No official page: "not known: ask the lawyer today".
+  In the record it goes on the missing list, marked `now`: "the lawyer's written word: is <day> the last day for
+  <the return>? (<office>'s page, read <day>)", or "the last day for <the return> is not known: ask the
+  lawyer"; no web address and nobody's name there.
+- Court periods are different, also when the paper goes to an office: everything that contests a decision, a claim or
+  somebody's application, or takes or gives up a right (an appeal, an objection, a caveat, refusing an inheritance).
+  Never state such a period from your own knowledge or a web page, even
+  when asked "when is the deadline?", and never say when such a period starts, runs or ends, or
+  whether one has started (not even "nothing runs until the main claim is decided"). It
+  appears only as the lawyer's or the court's own written words, quoted with their source; the date is the event date
+  plus that period, graded `open` until the lawyer confirms in writing. With no such word, the row says "ask counsel"
+  and the draft to the lawyer asks for it. When an office's letter in hand names a time to answer, quote its words with
+  its ID in the answer, and ask the lawyer today. Drafts never state a period either; the build refuses one that
   does. The same holds for any rate, percentage or other rule of law: quote it from an official copy
   or the lawyer's written word, with its source.
-- Nothing is sent, paid, filed or signed. Drafts only; the user sends them. If the user asks the
+- Nothing of theirs is sent, paid, filed or signed; the search for a filing day (the rule and the country, said in the
+  answer) is all that goes out. Drafts only; the user sends them. If the user asks the
   plugin to send, say it cannot and give the draft as a block they can copy.
 - Record a draft as `given to the user <date>`; it becomes `sent` only when the sent message
   appears in a fresh export or the user says so (then basis `user-stated`). Never write "asked" or
@@ -48,7 +62,9 @@ recognition and machine translation stay `inferred` until someone who knows the 
 1. **Read** the record (`docket.json`), everything new (several files per step) and `assets/sweep-checklist.md`,
    the list every sweep goes through.
 2. **Answer in the message itself, before any write or script.** First line: "Not legal advice;
-   title, case status and any deadline are for your lawyer." Then:
+   title, case status and any deadline are for your lawyer." Second line, when there is one: a last day to file with a
+   public office that has passed, falls within 90 days or is not known, or a decision or letter against the user with
+   nobody's word yet on how long there is to answer it ("ask your lawyer today"). Then:
    - **new evidence**: next free ID | what | date | from whom (channel, number ending) | basis |
      grade. Continue from the highest existing ID; never reuse or renumber;
    - **hearing-log rows** for each court event: case | court | event date | event | next date |
@@ -56,9 +72,10 @@ recognition and machine translation stay `inferred` until someone who knows the 
    - **dates to check with counsel**: only from a period the lawyer or court gave in writing, quoted
      ("21 days from today's order", C3, 2033-04-14), event date + period, `open`; otherwise "ask
      counsel";
+   - **last day to file with a public office**: the day, the office's words, the link and the day you read it, `inferred`;
    - **what changed** (line | grade before | grade after);
    - "Last swept: <date>" written out, which channels and numbers were covered and which were not,
-     and "Next check by: <date>" (before the nearest court or counsel date);
+     and "Next check by: <date>" (before the nearest court, counsel or filing date still ahead);
    - **how sure** the docket is now, before and after, by the rule below;
    - **what would make this real**: the top three papers, largest effect first, and a plain ask for
      those the user holds; then the unsent draft for the rest.
@@ -83,6 +100,9 @@ recognition and machine translation stay `inferred` until someone who knows the 
      lawyer --period-source "lawyer's written message C3, 2033-04-14"`. It refuses (exit 3) a
      period not given in writing by the lawyer or court and held in the record; that refusal is
      correct, do not work around it. Later: `confirm-date --row N --confirmed-by "letter D031"`;
+   - last day to file, read on the office's page: `add-gap --item "the lawyer's written word: is 2033-05-31 the last
+     day for the inheritance return? (tax office's page, read 2033-04-14)" --settled-by "the lawyer's letter or mail"
+     --who lawyer --priority now`. The link goes in your answer, never into the record;
    - edit the chronology, decisions and gaps over the change only (one write);
    - `mark-swept --swept YYYY-MM-DD --next-check-by YYYY-MM-DD`;
    - rebuild everything with ONE command: `make_docket.py <evidence> <work>/docket.json

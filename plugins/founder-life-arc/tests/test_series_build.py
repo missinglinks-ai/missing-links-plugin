@@ -114,6 +114,15 @@ class Series(Case):
         self.assertIn("a dated balance for Beta", g[1]["document"])  # current year: a dated balance, not a year-end statement
         self.assertEqual([x["rank"] for x in g], [1, 2])
 
+    def test_of_two_old_readings_the_one_that_moves_today_most_comes_first(self):
+        """They stood in the order of the lines, so the list could open with another line than the one named as moving today's figure most."""
+        rows = ROWS[:3] + [bal(2025, "a", 57, 60, 63, as_of="2025-01-05"), bal(2025, "b", 30, 30, 30, as_of="2025-11-20"), bal(2025, "c", 2, 10, 18, as_of="2025-01-05")]
+        code, out, err = self.build(rows)
+        self.assertEqual(code, 0, err)
+        # Alpha is 6 wide, Gamma 16: a new reading of Gamma settles more
+        self.assertEqual([x["line"] for x in out["gaps"] if x["effect"] == "Today:"], ["c", "a"])
+        self.assertEqual(out["confidence"]["today"]["moves_most"]["line"], "c")
+
     def test_open_line_comes_first_and_makes_it_low(self):
         meta = dict(META, lines=META["lines"] + [{"key": "d", "label": "Delta"}])
         code, out, _ = self.build(ROWS, meta)

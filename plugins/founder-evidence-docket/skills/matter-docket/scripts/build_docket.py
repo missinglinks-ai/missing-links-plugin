@@ -3,10 +3,10 @@
 
 Usage:
   python build_docket.py DOCKET_JSON OUT_HTML [--today 2033-03-31] [--stale-days 14] [--no-images]
-         [--evidence-dir DIR]
+         [--evidence-dir DIR] [--tokens YOUR_COLOURS.css]
 
-The page has inline CSS (light and dark), no scripts, no fonts or images fetched from anywhere:
-it makes no network request. Page images named in the record are embedded from your own folder.
+The page wears the shared Missing Links look (look.py), light and dark, with no scripts and no fonts or images
+fetched from anywhere: it makes no network request. Page images named in the record are embedded from your own folder.
 Print it to PDF with the browser's own Print command, or with the optional to_pdf.py.
 
 At the top it shows "last swept" and "next check by". When the last sweep is older than
@@ -79,6 +79,7 @@ import glob
 import hashlib
 import hmac
 import html
+import itertools
 import json
 import os
 import re
@@ -88,6 +89,9 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import look  # noqa: E402
 
 GRADES = {"confirmed", "inferred", "open"}
 BASES = ["record", "document", "message", "user-stated", "estimate"]
@@ -420,8 +424,7 @@ def sha12(v):
 
 
 def grade(g):
-    g = (g or "open").strip()
-    return f'<span class="g g-{E(g)}">{E(g)}</span>'
+    return chip((g or "open").strip(), "g")
 
 
 def parse_date(s, what):
@@ -955,43 +958,71 @@ def img_tag(path, base, alt):
 
 
 CSS = """
-:root{--bg:#fbfaf7;--fg:#1d1f23;--muted:#5d6470;--line:#d8d5cd;--head:#f1efe8;--accent:#1f6f5c;
---mean:#eef6f2;--corr:#fff6e5;--warnbg:#fdecea;--warnfg:#8a1f11;--chip:#ecebe6}
-@media (prefers-color-scheme: dark){:root{--bg:#15171a;--fg:#e7e5df;--muted:#a3a9b3;--line:#3a3d43;
---head:#22252a;--accent:#6fc8ad;--mean:#18302a;--corr:#3a2f17;--warnbg:#4a1b16;--warnfg:#ffd3cc;--chip:#2c2f35}}
-*{box-sizing:border-box}
-body{font:11pt/1.5 system-ui,'Segoe UI',Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0}
-main{max-width:1040px;margin:0 auto;padding:20px}
-h1{font-size:20pt;margin:.2em 0}
-h2{font-size:14pt;margin:1.6em 0 .4em;border-bottom:2px solid var(--accent);color:var(--accent);break-after:avoid}
-h3{font-size:12pt;margin:1.1em 0 .3em;break-after:avoid}
-.meta{color:var(--muted);font-size:9.5pt}
-.status{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}
-.status span{background:var(--chip);border-radius:6px;padding:3px 8px;font-size:9.5pt}
-.banner{background:var(--warnbg);color:var(--warnfg);border-radius:6px;padding:8px 12px;font-weight:600;margin:.6em 0}
-.notice{border-left:4px solid var(--accent);padding:6px 12px;margin:.6em 0;background:var(--head)}
-.wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:.4em 0}
-td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}
-th{background:var(--head)}
-.box{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;break-inside:avoid}
-.mean{background:var(--mean)}.corr{background:var(--corr)}
-.orig{max-width:100%;border:1px solid var(--line);margin:6px 0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 var(--font-text);color:var(--ink);background:var(--bg);margin:0;overflow-wrap:break-word}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;text-wrap:balance;break-after:avoid}
+h1{font-size:clamp(28px,5.5vw,42px);line-height:1.14;letter-spacing:-.015em;margin:0 0 8px}
+h2{font-size:24px;line-height:1.2;margin:40px 0 10px}
+h3{font-size:18px;line-height:1.35;margin:18px 0 6px}
+.meta{color:var(--ink2);font-size:14px}
+h3 .meta,h3 .ml-chip{font-family:var(--font-text)}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.status span{border:1px solid var(--rule);border-radius:10px;padding:4px 10px;font-size:14px}
+.banner{border:2px solid var(--c4);border-radius:14px;padding:10px 14px;font-weight:700;margin:10px 0}
+.notice{border-left:3px solid var(--ink2);padding:4px 14px;margin:20px 0;font-size:15px;color:var(--ink2)}
+.notice b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45;margin:8px 0}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top;text-align:left}
+th{border-bottom:2px solid var(--ink);vertical-align:bottom}
+td p{margin:0 0 8px}td p:last-child{margin:0}
+.kv td:first-child{width:9em;color:var(--ink2)}
+.box{border:1px solid var(--rule);border-radius:16px;padding:12px 16px;margin:12px 0;background:var(--card);break-inside:avoid}
+.box h3{margin-top:4px}
+.mean{border-left:4px solid var(--c3)}.corr{border-left:4px solid var(--gold)}
+.orig{max-width:100%;border:1px solid var(--rule);margin:8px 0}
 .rtl{direction:rtl;text-align:right}
-.g{font-size:8.5pt;padding:0 6px;border-radius:8px;white-space:nowrap;border:1px solid var(--line)}
-.lv{font-weight:700;padding:0 8px;border-radius:8px}.lv-high{background:#d9efe4;color:#14523f}.lv-medium{background:#fff0cc;color:#6b4a00}.lv-low{background:#f6d9d5;color:#7a2216}
-.conf{border-width:2px}
-.g-confirmed{background:#d9efe4;color:#14523f}.g-inferred{background:#fff0cc;color:#6b4a00}.g-open{background:#f6d9d5;color:#7a2216}
-code{font-size:8.5pt}
-@media print{body{background:#fff;color:#000}.sec{break-before:page}a{color:inherit}}
-@media (max-width:640px){main{padding:10px}td,th{padding:3px}}
+code{font-size:13px}
+@media (max-width:640px){table{font-size:15px}.box .ml-cards tr{background:none}}
+@media print{body{font-size:11pt}main{max-width:none;padding:0}table{font-size:9.5pt}h2{font-size:15pt}.sec{break-before:page}.conf{break-inside:auto}a{color:inherit}}
 """
+CHIPS = {"confirmed": "ok", "inferred": "warn", "open": "open", "high": "ok", "medium": "warn", "low": "open"}
+
+
+def chip(word, cls):
+    """A grade or a level, in the shared look's three chips."""
+    return f'<span class="{cls} {cls}-{E(word)} ml-chip {CHIPS.get(word, "open")}">{E(word)}</span>'
 
 
 def table(headers, rows):
-    h = "".join(f"<th>{E(x)}</th>" for x in headers)
-    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f'<div class="wrap"><table><tr>{h}</tr>{body}</table></div>'
+    """Cells arrive as safe markup. On a phone each row becomes a card, so nothing slides sideways; with no headers it is
+    a list of names and values."""
+    keys = [f' data-k="{E(x)}"' if x else "" for x in headers]
+    cell = lambda k, c: f'<td class="{look.fit(re.sub("<[^>]*>", "", c))}"{k}>' + (f"<div>{c}</div>" if c else "") + "</td>"  # noqa: E731
+    head = "<thead><tr>" + "".join(f"<th>{E(x)}</th>" for x in headers) + "</tr></thead>" if any(headers) else ""
+    body = "".join("<tr>" + "".join(cell(k, c) for k, c in itertools.zip_longest(keys, r, fillvalue="")) + "</tr>" for r in rows)
+    return f'<div class="ml-scroll"><table class="{"ml-cards" if head else "kv"}">{head}<tbody>{body}</tbody></table></div>'
+
+
+def rests_on(d, conf, ranked):
+    """The chain: what this file rests on. Its missing link is the paper that would move it most or, when none on the list
+    would move a line, the first one that is not here yet."""
+    parts = (("Papers", len(d.get("documents", [])), "listed"), ("Voice notes", len(d.get("voice", [])), "listed"),
+             ("Hearings", len(d.get("hearings", [])), "logged"),
+             ("Dates and decisions", conf["lines"], f'listed, {round(conf["weight_by_grade"]["confirmed"] * 100)}% confirmed'))
+    links = [{"t": t, "s": f"{n} {says}"} for t, n, says in parts if n]
+    most = conf["moves_most"]
+    missing = most or next((g["item"] for g in ranked if g.get("item") and g.get("grade") != "confirmed"), None)
+    if missing:
+        titles = {}  # a paper that is cited but not here is known by its number or, where no number says so, its file: the chain gives its title
+        for k in ("file", "id"):
+            for x in d.get("documents", []) + d.get("voice", []):
+                title = shown(x.get("title")) or (x.get("summary") and "Voice note: " + shown(x["summary"]))
+                if title and x.get(k):
+                    titles[str(x[k])] = title
+        links.append({"t": titles.get(str(missing)) or shown(missing), "missing": True,
+                      "s": "missing: it would settle the most" if most else "still missing"})
+    return look.chain(links) if len(links) > 1 else ""
 
 
 def source_ids(text):
@@ -1128,7 +1159,7 @@ def is_rtl(text):
     return any("\u0590" <= ch <= "\u08ff" for ch in t)
 
 
-def build(d, base, today, stale_days, images):
+def build(d, base, today, stale_days, images, theirs=None):
     m = d.get("meta", {})
     title = m.get("title") or "Docket"
     last = parse_date(m["last_swept"], "meta.last_swept") if m.get("last_swept") else None
@@ -1136,7 +1167,8 @@ def build(d, base, today, stale_days, images):
     H = [f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
          f'<meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<meta name="color-scheme" content="light dark"><title>{E(shown(title))}</title>'
-         f'<style>{CSS}</style></head><body><main>']
+         f'<style>{look.tokens(theirs)}{look.PARTS}{CSS}</style></head><body>'
+         + look.band("Affairs in Order", shown(m.get("as_of", today.isoformat())), mark=not theirs) + "<main>"]
     H.append(f"<h1>{E(shown(title))}</h1>")
     H.append(f'<p class="meta">Version of {E(shown(m.get("as_of", today.isoformat())))} · prepared for '
              f'{esc(m.get("prepared_for", "the family and their lawyer"))} · {esc(m.get("matter", ""))}</p>')
@@ -1175,7 +1207,8 @@ def build(d, base, today, stale_days, images):
     banners += warning_notes(d, today)
     H += [f'<div class="banner">{E(b)}</div>' for b in banners]
     conf = confidence(d, today, stale_days, base)
-    H.append(f'<div class="box conf"><b>How sure this is: <span class="lv lv-{conf["level"]}">{conf["level"]}</span></b>'
+    H.append(rests_on(d, conf, rank_gaps(d, base)))
+    H.append(f'<div class="box conf"><b>How sure this is: {chip(conf["level"], "lv")}</b>'
              f' &mdash; {E(shown(conf["reason"]))}.'
              + (f' The one paper that would move it most: <b>{E(shown(conf["moves_most"]))}</b>.' if conf["moves_most"] else "")
              + f'<p class="meta">Rule: {E(conf["rule"])} Only a paper counts as confirmed: what you say or rule '
@@ -1183,7 +1216,7 @@ def build(d, base, today, stale_days, images):
              f'means in law.</p>')
     if len(conf["per_matter"]) > 1 or "general" not in conf["per_matter"]:
         H.append(table(["Matter", "Level", "Lines", "Confirmed", "Inferred", "Open"],
-                       [[E(shown(k)), f'<span class="lv lv-{v["level"]}">{v["level"]}</span>', str(v["lines"]),
+                       [[E(shown(k)), chip(v["level"], "lv"), str(v["lines"]),
                          f'{round(v["confirmed"] * 100)}%', f'{round(v["inferred"] * 100)}%', f'{round(v["open"] * 100)}%']
                         for k, v in conf["per_matter"].items()]))
     H.append("</div>")
@@ -1260,13 +1293,13 @@ def build(d, base, today, stale_days, images):
     H.append('<h2 class="sec">Decisions and why</h2>')
     for a in d.get("decisions", []):
         H.append(f'<div class="box"><h3>{esc(a.get("id"))} · {esc(a.get("date"))} · {esc(a.get("title"))} '
-                 f'<span class="g">{esc(a.get("status"))}</span> {grade_cell(a)} '
+                 f'<span class="ml-chip">{esc(a.get("status"))}</span> {grade_cell(a)} '
                  f'<span class="meta">basis: {esc(a.get("basis") or "not recorded")}</span></h3>')
         rows = [[f"<b>{lab}</b>", esc(a.get(k))] for k, lab in
                 (("context", "Context"), ("decision", "Decision"), ("alternatives", "Alternatives"),
                  ("consequences", "Consequences"), ("decided_by", "Decided by"), ("evidence", "Evidence"),
                  ("open_questions", "Open questions"), ("skeptic", "Skeptic check (applied)")) if a.get(k)]
-        H.append(table(["", ""], rows).replace("<tr><th></th><th></th></tr>", ""))
+        H.append(table(["", ""], rows))
         H.append("</div>")
 
     docs = d.get("documents", [])
@@ -1363,7 +1396,7 @@ def build(d, base, today, stale_days, images):
         H.append("<h3>Earlier versions (kept)</h3>" + table(["Date", "File"], [[esc(v.get("date")), esc(v.get("file"))]
                                                                                 for v in d["versions"]]))
     H.append(f'<p class="meta">Built {E(today.isoformat())}. Self-contained page: no scripts, no fonts or '
-             f'images fetched from anywhere.</p></main></body></html>')
+             'images fetched from anywhere.</p>' + ("" if theirs else '<p class="ml-foot">Missing Links</p>') + "</main></body></html>")
     return "\n".join(H), banners, conf
 
 
@@ -1374,6 +1407,7 @@ def main(argv=None):
     ap.add_argument("--today", help="date to build as (YYYY-MM-DD); default: today")
     ap.add_argument("--stale-days", type=int, default=14)
     ap.add_argument("--no-images", action="store_true", help="leave page images out (smaller file)")
+    ap.add_argument("--tokens", help="your own colours: a CSS file that sets colours, nothing else (see look.py)")
     ap.add_argument("--evidence-dir", help="evidence folder to check cited papers in (wins over meta.evidence_dir)")
     a = ap.parse_args(argv)
     try:
@@ -1386,6 +1420,8 @@ def main(argv=None):
         today = parse_date(a.today, "--today") if a.today else dt.date.today()
         if a.stale_days < 0:
             raise BadInput("--stale-days must be 0 or more")
+        if a.tokens and os.path.exists(a.out_html) and os.path.samefile(a.tokens, a.out_html):
+            raise BadInput("the page would go into your colours file: give the page another name")
         checks(d)
         if not isinstance(d.get("meta", {}), dict):
             raise BadInput("meta must be an object")
@@ -1394,8 +1430,8 @@ def main(argv=None):
         d = apply_checks(d, os.path.dirname(os.path.abspath(a.docket_json)), flag)
         prime_engine(d)
         page, banners, conf = build(d, os.path.dirname(os.path.abspath(a.docket_json)), today, a.stale_days,
-                                    not a.no_images)
-    except (OSError, ValueError, BadInput) as exc:
+                                    not a.no_images, a.tokens)
+    except (OSError, ValueError, BadInput, look.BadInput) as exc:
         print(f"Bad input: {exc}", file=sys.stderr)
         return 2
     except Refused as exc:

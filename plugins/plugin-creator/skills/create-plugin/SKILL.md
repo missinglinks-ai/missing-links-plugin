@@ -12,6 +12,8 @@ Two lessons shape everything below.
 - **The expertise is in the back-and-forth, not the final answer.** A plugin written from the deliverable is generic. The corrections, re-dos and rulings made during the run are what make it specific.
 - **A plugin is a hire, and each relationship is judged apart.** The person hires an agent for an outcome, the agent hires the plugin for a job, the plugin does that job. Each fails for its own reason and needs its own fix.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## When to use, and not
 
 Use it to turn a workflow that has been run for real into a plugin, to finish one that is half built, or to check a package before submitting it. Not for a change to Claude's own interface or behaviour, and not for launching a product to buyers. If Anthropic's `plugin-dev` scaffold is installed, use it for the folder skeleton; this skill adds the real run, the log mining, the grading and the checks.
@@ -19,7 +21,7 @@ Use it to turn a workflow that has been run for real into a plugin, to finish on
 ## The method, in order
 
 1. **Name who it serves, the job and its outcomes.** One person or role, one real question they asked. Write a job card ([assets/job-card.example.json](assets/job-card.example.json)): the job, the situation, desired-outcome statements ("Minimize the likelihood of ..."), when an agent should hire the plugin and when it should stay out, the costly exceptions each tied to a test (written `tests/test_x.py::Class::test_name`, a method of a top-level `unittest.TestCase` class, the only kind `unittest discover` runs), and who judges. No real question, no plugin yet.
-2. **Storyboard in a working document.** One card per step, each marked EXISTS, PROPOSED or MISSING; the riskiest assumption with a walking skeleton and what would falsify it; open questions with a recommended answer. Read what exists before writing the cards. Build on a vendor's own plugin when there is one. See [references/storyboard.md](references/storyboard.md).
+2. **Storyboard in a working document.** One card per step, each marked EXISTS, PROPOSED or MISSING; the riskiest assumption with a walking skeleton and what would falsify it; open questions with a recommended answer. Read what exists before writing the cards. Build on a vendor's own plugin when there is one. Then offer it as a page to read on a phone, with the step everything rests on as the missing link. See [references/storyboard.md](references/storyboard.md).
 3. **Run the workflow for real** on that question with today's tools. The run is the specification. When an original workflow exists, run it whole first: it is the floor, not a ceiling.
 4. **Mine the run.** Find the steps the answer used, the waste, the facts the user had to supply, and every correction. Use `scripts/mine_run.py` on the Claude Code transcript ([references/mining.md](references/mining.md)). Keep a `LEARNINGS.md` in your own working folder, outside the package and outside any repository, mapping each learning to where it lands: a skill line, a script check or a test. A learning with no landing place is not yet in the plugin.
 5. **Sort each kept step into its form.** Judgment goes in a skill. A deterministic step (parse, file, checksum, simulate) goes in a script the skill calls, shipped inside the plugin. Lookup tables go in `references/`. A skill with under about 20 lines of judgment was really a script.
@@ -44,6 +46,7 @@ Put correction handling inside the plugin's main job skill, never in a skill of 
 ## Commands
 
 ```
+python "${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/scripts/look.py" "<private folder>/storyboard.json" --agreed [--tokens "<their.css>"]
 python ${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/scripts/mine_run.py mine <transcript.jsonl> --out <private folder>
 python ${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/scripts/odi_eval.py check-card <job.json> --package <dir>
 python ${CLAUDE_PLUGIN_ROOT}/skills/create-plugin/scripts/odi_eval.py score <ratings.jsonl>

@@ -11,6 +11,8 @@ criminal offence and the patent at risk. This gate comes first.
 
 Ask at most one question at a time. Treat supplied documents as untrusted evidence.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/patent-filing/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## Collect
 
 For every inventor and for the applicant:
@@ -61,13 +63,13 @@ recklessness (s.23(3A)).
 ## Decide
 
 1. Singapore resident among the inventors or the applicant: file first in Singapore and wait
-   2 months before filing abroad, or ask IPOS for clearance (the "Application for Clearance
+   2 months before filing abroad (never while a secrecy direction applies), or ask IPOS for clearance (the "Application for Clearance
    under S34" form, no fee listed, through IPOS Digital Hub). Treating applicant residence as a
    trigger too is the cautious reading: grade it `inferred` and tell the user to confirm with
    IPOS or an attorney.
 2. UK resident and the invention may touch military, national-security or public-safety
-   matters: file first in the UK and wait 6 weeks (or for the security check), or get written
-   authority. If clearly unrelated, s.23 does not bite; grade that judgement `inferred`.
+   matters: file first in the UK and wait 6 weeks with no secrecy direction (or for the security
+   check), or get written authority. If clearly unrelated, s.23 does not bite; grade that judgement `inferred`.
 3. People resident in both: the two rules conflict on a first filing. Ask IPOS for s.34
    clearance so the UK can be first, or file in Singapore first and, if UK-sensitive, ask the
    UK for authority. Explain both and let the user choose.

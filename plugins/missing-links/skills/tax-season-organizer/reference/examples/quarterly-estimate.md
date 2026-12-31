@@ -80,8 +80,8 @@ Less Q1 payment made: −USD 2,000
 Remaining:             USD 47,097 ÷ 3 quarters = **~USD 15,700 due by June 15, 2027**
 
 ### Safe harbor note
-To avoid underpayment penalty: ensure total 2027 payments ≥ 100% of your 2026
-tax (or 110% if 2026 AGI > USD 150,000). Ask your accountant for that figure.
+To avoid underpayment penalty: pay each installment's share by its date, toward 100% of your 2026
+tax (110% if 2026 AGI > USD 150,000, or USD 75,000 if married filing separately) or 90% of 2027's. Ask your accountant for the figure.
 
 ### Assumptions — review with your accountant
 - Federal bracket: a flat 22% with no standard deduction, so a rough figure only (effective rate may differ)

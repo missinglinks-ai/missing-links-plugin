@@ -1,0 +1,41 @@
+{
+ "tool": "Plugin Creator",
+ "meta": "4 January 2027",
+ "title": "A bookkeeper finds every double claim in a month before anyone is paid",
+ "lede": "A fictional example. The job: check a month of expense claims against a folder of receipts. It counts once a bookkeeper who has never seen the plugin has done it on a real past month.",
+ "chain": {
+  "links": [
+   {"t": "Read the claims sheet", "s": "exists: the spreadsheet skill"},
+   {"t": "Read the receipts", "s": "exists: photos and PDFs"},
+   {"t": "Match names spelled two ways", "s": "missing: nothing does this yet", "missing": true},
+   {"t": "Find a claim made twice", "s": "proposed: one script"},
+   {"t": "List claims with no receipt", "s": "proposed: one script"},
+   {"t": "Say what to query, and why", "s": "proposed: one skill"}
+  ],
+  "say": "If the names cannot be matched, the rest is not worth building."
+ },
+ "sections": [
+  {"t": "What already exists", "table": {"head": ["Step", "State", "Where it is, or what would fill it"], "rows": [
+   ["Read the claims sheet", "EXISTS", "The spreadsheet skill Claude already has"],
+   ["Read the receipts", "EXISTS", "Claude reads photos and PDFs"],
+   ["Match names spelled two ways", "MISSING", "A script that treats case, spacing and punctuation as the same, and a list of names that must not match"],
+   ["Find a claim made twice", "PROPOSED", "One script: same person, same amount, dates within three days"],
+   ["List claims with no receipt", "PROPOSED", "One script, with a test per costly exception"],
+   ["Say what to query, and why", "PROPOSED", "One skill, taken from the corrections in the real run"]]}},
+  {"t": "What it carries, and what stays at home", "list": [
+   "It carries the matching rules, the scripts and the wording of a query.",
+   "The claims, the receipts and every name stay in the bookkeeper's own folder."]},
+  {"t": "Open questions", "table": {"head": ["Question", "Recommended answer"], "rows": [
+   ["Should it write to the person who claimed?", "No. It leaves a draft; the bookkeeper sends it."],
+   ["What counts as the same claim?", "Same person, same amount, dates within three days."]]}},
+  {"t": "Slices", "table": {"head": ["Slice", "Proof", "How it could pass falsely"], "rows": [
+   ["Match names in one past month", "The script finds the double claims the bookkeeper found by hand, and no others", "The month held no double claim"],
+   ["List what lacks a receipt", "The list equals the one made by hand", "The receipts were renamed to fit"]]}}
+ ],
+ "sure": {"level": "low", "why": "Two of the six steps exist. The one everything rests on has not been tried on a real month."},
+ "real": [
+  {"what": "One real past month, with the double claims already known", "paper": "The claims sheet and its receipts, with names changed.", "moves": "It shows whether matching works before any skill is written."},
+  {"what": "The bookkeeper's own list of queries for that month", "paper": "The notes or messages sent at the time.", "moves": "It is what the plugin is judged against."}
+ ],
+ "note": "Written before anything is built. A storyboard changes as the run teaches; the last change is on 4 January 2027."
+}

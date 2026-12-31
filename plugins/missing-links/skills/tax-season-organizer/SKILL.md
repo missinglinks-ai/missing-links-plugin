@@ -14,7 +14,7 @@ description: >
   closed, now do the 1099s," "run the quarterly estimate off the closed
   numbers," or "just the contractor W-9 list."
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 8, 37, 124, 126, 157-158, 202), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 38, 40, 50, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 180), and a name alone no longer makes two entries one payee (lines 134), and lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 34, 167-169, 182, 200); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 8, 37, 124, 126, 157-158, 202), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 38, 40, 50, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 180), and a name alone no longer makes two entries one payee (lines 134), and lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 34, 68, 77, 93, 167-169, 182, 200); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Tax Season Organizer
 
@@ -66,7 +66,7 @@ If the intent is ambiguous, ask: "Are you looking at your estimated tax payment 
 
 ### 1. Pull YTD financials
 
-Use the connected ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books — peers, per `../../shared/connector-neutrality.md`) to pull a Profit & Loss report from January 1 of the current year through the last day of the most recently completed quarter. Capture:
+Use the connected ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books — peers, per `../../shared/connector-neutrality.md`) to pull a Profit & Loss report for the tax year of the installment asked about, from January 1 of that year through the last day of the most recently completed quarter in it. With no installment named, take the next one whose due date has not passed (the dates in [reference/calculation-assumptions.md](reference/calculation-assumptions.md), which move past weekends and holidays): the one due in January belongs to the year before, so pull that whole year, or, asked before that year has ended, through its last full month. Where no quarter of the year has ended yet, pull through its last full month, or ask for the figures where there is none, and say which period they cover. Capture:
 - **Gross revenue** (total income)
 - **Total expenses** (operating expenses, COGS, etc.)
 - **Net ordinary income** = revenue − expenses
@@ -75,7 +75,7 @@ If no ledger is connected, ask the user to upload a P&L as CSV or paste the key 
 
 ### 2. Ask about prior estimated payments
 
-Before calculating, ask: "How much have you already paid in estimated taxes so far this year?" If the user doesn't know, note that you'll calculate total liability — they can subtract payments themselves or check with their accountant.
+Before calculating, ask: "How much have you already paid in estimated taxes for that tax year?" and "Is federal income tax withheld from your pay, or from a spouse's on a joint return?" If the user doesn't know, note that you'll calculate total liability — they can subtract payments themselves or check with their accountant.
 
 ### 3. Calculate estimated liability
 
@@ -90,8 +90,8 @@ Short version, all six steps running on **annualized** net profit:
 2. **Adjusted net** = annualized net profit − (SE tax / 2)
 3. **Federal income tax** = apply the bracket rate appropriate to the user's business type and estimated annual income (default to 22% unless the user tells you their bracket; note this assumption explicitly)
 4. **Total annual liability** = federal income tax + SE tax
-5. **Quarterly payment** = (total annual liability − payments made) ÷ quarters still ahead
-6. **Safe harbor check** — note whether the user should verify against prior-year tax (100% of prior year, or 110% if AGI > USD 150k)
+5. **Quarterly payment** = (total annual liability − payments made − any catch-up shown on its own line) ÷ installments of that tax year still to come (from the September due date until the January one, that is one)
+6. **Safe harbor check** — note whether the user should verify against prior-year tax (100% of prior year, or 110% if prior-year AGI > USD 150k, USD 75k if married filing separately), judged installment by installment, a quarter by each due date, with tax withheld from pay counted in (the safe harbor rule in [reference/calculation-assumptions.md](reference/calculation-assumptions.md))
 
 **If a due date has already passed unpaid**, name it and show the catch-up on its own
 line, separate from the next payment. Penalty and interest go to the accountant — flag
@@ -178,8 +178,8 @@ have to answer it and the 1099-NEC is due January 31 (February 1, 2027 for 2026 
 
 - **Name the tax year in every output.** The brackets, wage base, and due dates in
   [reference/calculation-assumptions.md](reference/calculation-assumptions.md) are
-  **2026 and 2027 figures**. From January to April 2027, 2026 is the year just ended and
-  2027 the year of the coming payments: say which each figure belongs to. Preparing any
+  **2026 and 2027 figures**. From January to April 2027, 2026 is the year just ended, and
+  the installment due January 15, 2027 belongs to it; 2027 figures apply from the April 15, 2027 installment on. Say which year each figure belongs to. Preparing any
   other year: say so loudly before showing any number, then cite current figures from
   IRS.gov or ask the owner. **Never invent a bracket, a wage base, or a due date.**
 - **Not tax advice.** Open every deliverable with this: "Prepared for review by your accountant — not tax advice." Include it in the document header, not just in chat.

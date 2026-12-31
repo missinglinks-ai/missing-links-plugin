@@ -1,4 +1,4 @@
-<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 1, 4, 41); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 1, 4, 41, 55-56, 59); see NOTICES.md. -->
 # Worked Example: Retail Boutique Brief → Campaign (fictional example)
 
 **Business:** Bloom & Thread — women's clothing boutique, Charleston SC  
@@ -53,11 +53,11 @@ Claude: I found 3 square-post templates in your Canva library:
 Owner: The cream one, #1.
 
 Claude: Got it. I'll use "Boutique Square - Cream" for all feed posts.
-        Creating design shells now — I'll give you the links to fill in
-        the product photos and text in Canva, then come back so I can export.
+        Making a copy of it for each post now. Open each link, change
+        the photos and text in Canva, then tell me so I can export.
 ```
 
-*[Designs created; owner fills in Canva; returns design IDs]*
+*[Copies made; owner edits them in Canva and says they are done]*
 
 **Export output:**
 ```

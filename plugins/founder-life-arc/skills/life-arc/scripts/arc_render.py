@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """arc_render.py - render a person arc or a company arc as one self-contained, light-and-dark HTML page.
 
-    python arc_render.py series.json page.html [--tokens brand.css] [--forward forward.json]
+    python arc_render.py series.json page.html [--tokens their.css] [--forward forward.json]
 
 The input is the series JSON written by series_build.py (see the examples in ../assets). "kind" switches the sections:
   person   life on one line (places, family, work), the arc with ages from the birth month, eras, what it was made of,
@@ -11,8 +11,8 @@ The input is the series JSON written by series_build.py (see the examples in ../
   --forward (or a "forward" key in the input) adds "The way forward": the history to today, then the paths to the goal,
            all starting at today's point, the plan worked back from the goal, and the company's chart when given.
 
-The page carries its CSS and JS inline, uses no web font, no logo, no external file and makes no network request.
-Colours come only from the tokens file: the neutral one in ../assets, or the user's own brand tokens via --tokens.
+The page carries its CSS and JS inline, uses no web font, no external file and makes no network request.
+It wears the shared Missing Links look (look.py); with --tokens the user's own colours win, and the mark stays off.
 Exit codes: 0 ok, 2 bad input, 3 refused (a forward path does not start at today's point). Standard library only.
 """
 import argparse
@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))
 if __name__ == "__main__":
     sys.dont_write_bytecode = True  # nothing is written beside the scripts. Whoever loads this one keeps their own way
 import arc_forward  # noqa: E402
+import look  # noqa: E402
 from arc_forward import across, apart, ends, moment, shorten, width  # noqa: E402
 
 ASSETS = HERE.parent / "assets"
@@ -264,7 +265,7 @@ def chart_arc(d, S, phone=False):
             heads.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="{ring}" class="en"/><text x="{cx:.1f}" y="{cy + 4}" class="et" text-anchor="middle">{n}</text>')
             continue
         at, foot_y, _ = names[n - 1]; c.append(f'<line x1="{x:.1f}" x2="{max(x, L0):.1f}" y1="{top(o) - 6:.1f}" y2="{foot_y:.1f}" class="el"/><text x="{at:.1f}" y="{foot_y - 4:.1f}" class="et" text-anchor="middle">{esc(words)}</text>')
-    c += heads + [f'<text x="{x:.1f}" y="{H - B0 - caps - 13 * r}" class="cap fl" text-anchor="middle">{m}</text>' for x, r, m in foot]  # no line runs through a number
+    c += heads + [f'<text x="{x:.1f}" y="{H - B0 - caps - 13 * r}" class="cap" text-anchor="middle">{m}</text>' for x, r, m in foot]  # no line runs through a number
     xs = [X(o["year"]) for o in S]  # a year's box ends halfway to the next year there is, at most 17 from its point, and from 4 above the chart to 17 below: a tap finds the one that is nearest from left to right
     for x, before, after, o in zip(xs, [-math.inf] + xs, xs[1:] + [math.inf], S):
         left, right = max(x - 17, (before + x) / 2), min(x + 17, (x + after) / 2); lack = [] if o["known"] else [*(o["partial"] or {}).get("without", [])]  # five of them and no more: the table has them all
@@ -458,10 +459,44 @@ def forward_parts(d, S, raw):
     return person, comp, (cd or {}).get("company_arc", {}).get("label", "")
 
 
+def rests_on(d, last):
+    """The chain: what today's figure rests on, line by line. The missing link is the line that moves it most, as the
+    confidence block names it; once today's figure is settled, it is the first paper that the list of missing ones asks for."""
+    named = lambda x: [r for r in x if isinstance(r, dict) and isinstance(r.get("line"), str)] if isinstance(x, list) else []  # noqa: E731
+    names, cells = {ln["key"]: str(ln["label"] or ln["key"]) for ln in d["lines"]}, last["cells"]
+    hue = {ln["key"]: {"1": "c1", "2": "c0", "3": "c3", "4": "c2", "5": "ink"}.get(str(ln.get("colour", 1))) for ln in d["lines"]}  # as in the charts
+    today = (d.get("confidence") or {}).get("today") or {}
+    old = {s["line"]: str(s.get("why") or "").split(";")[0] for s in named(today.get("stale"))}  # "read 153 days ago", or that it has no date
+    top = today.get("moves_most")
+    most = next((k for k in cells if isinstance(top, dict) and k == top.get("line")), None)
+    gaps = [g for g in named(d.get("gaps")) if g["line"] in names and isinstance(g.get("document"), str) and g["document"]]
+    gap = next((g for g in gaps if not most or g["line"] == most and g.get("year") == last["year"]), None)  # an older paper says nothing about today
+    room = 6 if gap and not most else 7
+    size = lambda k: (k == most, abs(cells[k].get("mid") or 0))  # noqa: E731
+    keep, links = sorted(cells, key=size, reverse=True)[:room if len(cells) <= room else room - 1], []
+    for k in (k for k in cells if k in keep):
+        c = cells[k]
+        says = ["no figure"] if c["grade"] == "open" else [f'{c["mid"]:.2f}' if not 0 < abs(c["mid"]) < .005 else "under 0.01" if c["mid"] > 0 else "under 0.01 owed", c["grade"], *([old.get(k) or "read too long ago"] if c.get("stale") else [])]
+        links.append({"t": names.get(k, k), "s": ", ".join(says), "c": hue.get(k), "missing": k == most})
+    if len(cells) > len(keep):
+        links.append({"t": "The smaller lines", "s": f"{len(cells) - len(keep)} more, in the year table"})
+    paper = gap["document"] if gap else f"a dated figure for {names.get(most, most)}" if most else ""
+    here = paper.startswith("already in hand")
+    if gap and not most:
+        links.append({"t": names[gap["line"]] + (f' in {gap["year"]}' if gap.get("year") else ""), "missing": True,
+                      "s": "in hand, not read yet" if here else "no figure yet" if gap.get("tier") == 0 else "not on paper yet"})
+    if here:
+        paper = "The paper is " + paper.split("; read the ")[0]
+    elif paper:  # without what series_build.py puts in brackets, word for word; what the person wrote there stays
+        paper = "To settle it: " + re.sub(r" \((?:an agent's estimate, a survey, or the price paid|a statement, or a screenshot of the balance screen|"
+                                          r"statement, a screenshot of the balance screen, or the connected account|register\.py line --key [^()]* --opened YEAR)\)", "", paper)
+    return look.chain(links, paper and paper + ".") if len(links) > 1 else ""
+
+
 ODD, LIKE = (AttributeError, LookupError, TypeError), {"series": [{"year": 2023, "net": None, "partial": {"net": 0, "without": ["Cash"]}, "lines": {"cash": {"mid": 0, "grade": "open"}}}, {"year": 2024, "lines": {"cash": {"mid": 1.5, "grade": "confirmed"}}}], "lines": [{"key": "cash", "label": "Cash"}], "forward": {"goal": {"year": 2034, "m": 5}, "paths": [{"id": "course", "points": [{"y": 2024, "p50": 1.5}, {"y": 2034, "p50": 3}]}]}, "phases": [{"from": 2020, "to": 2024.5, "label": "First job"}], "events": [{"t": 2024.5, "label": "First sale"}], "lanes": [{"key": "work", "label": "Work", "bars": [{"from": 2020, "to": 2024.5, "label": "First job"}]}], "dots": [{"t": 2022.5, "label": "New office", "lane": "work"}], "ahead": [{"t": 2030, "label": "A sale", "lane": "work"}], "today_mix": {"mixed": True, "liquid": 1.5, "liquid_lines": ["Cash"], "illiquid": 2, "illiquid_lines": ["Shares"]}, "conflicts": [{"year": 2024, "line": "cash", "kept": {"mid": 1.5, "grade": "confirmed", "basis": "record", "source": "a statement"}, "other": {"mid": 1.7, "grade": "inferred", "basis": "memory", "source": "a talk"}, "difference": 0.2}], "skipped_rows": [{"row": 3, "why": "no date"}], "change": {"today_net": [1.4, 1.5], "confidence": ["low", "medium"], "gaps": [3, 2]}, "eras": [{"from": 2020, "to": 2024, "name": "First job", "what": "Saving"}], "funding": [{"when": "2024-03", "what": "Seed", "kind": "grant", "m": 0.5}], "funding_totals": {"grant": 0.5}, "monthly": [{"month": "2024-03", "burn": 20, "revenue": 5}], "spending": {"months": 3, "run_rate_a_month": 4000, "one_off_total": 900, "by_category": [{"category": "Rent", "a_month": 1500}]}, "next_ten": {"horizons": [{"at": "2027", "likely": "A sale", "guess": "A move"}], "carry": ["Saving"]}, "gaps": [{"effect": "Large", "what": "Shares", "document": "A contract", "handover": "Upload it", "changes": "The total"}], "confidence": {"today": {"level": "low", "reason": "one line is open"}, "history": {"level": "low", "reason": "few papers"}}, "checks": [{"check": "SUMS", "result": "ok"}], "sources": ["a statement"]}  # what Python stops with at a wrong entry, and what each part of a history must be like, for the sentence below: together they draw a page
 
 
-def build(d, tokens_css, forward_raw=None):
+def build(d, tokens_css, forward_raw=None, theirs=None):
     """The page. Where Python stops at something in the file, it is drawn again with fewer of the parts in LIKE, by halves, until the one that it stops at is found. The sentence names that part and what it must be like, and nothing of what the file has there."""
     def stops(n):  # whether it does with the first n of them alone
         try:
@@ -469,14 +504,14 @@ def build(d, tokens_css, forward_raw=None):
         except (Exception, SystemExit) as e:
             return isinstance(e, ODD)
     try:
-        return page(d if isinstance(d, dict) else {}, tokens_css, forward_raw)
+        return page(d if isinstance(d, dict) else {}, tokens_css, forward_raw, theirs)
     except ODD as e:
         plan = d.get("forward") if forward_raw is None else forward_raw; whole = {**d, "forward": {**plan, None: 0} if isinstance(plan, dict) else plan}
         part = [*LIKE][bisect.bisect_left(range(len(LIKE) - 1), True, key=lambda n: stops(n + 1))]
         raise BadInput(f'"{part}" cannot be read as it stands; it must be like {json.dumps(LIKE[part])}' + ', with the keys that the years have in their "lines", each once' * (part == "lines")) from e
 
 
-def page(d, tokens_css, forward_raw=None):
+def page(d, tokens_css, forward_raw=None, theirs=None):
     for k in ("kind", "title", "unit", "as_of", "lines", "series"):
         if k not in d:
             raise BadInput(f"input is missing {k}")
@@ -521,6 +556,7 @@ def page(d, tokens_css, forward_raw=None):
             f'<div class="d">{esc(u)} \u00b7 {now_d}</div></div>{sure}'
             f'<div class="kpi"><div class="k">Peak</div>{pk}</div>'
             f'<div class="kpi"><div class="k">Low</div>{lw}</div></section>')
+    answer, kpis = kpis + rests_on(d, last), ""
     if len(K) < len(S):
         kpis += (f'<p class="stale-note"><b>Years without a total:</b> {", ".join(str(o["year"]) for o in S if not o["known"])}. '
                  'A line had no figure, so these years are shown as not known and never count as a peak or a low.</p>')
@@ -560,7 +596,7 @@ def page(d, tokens_css, forward_raw=None):
 
     if d["kind"] == "person":
         add("life", "Life on one line", "places, family, work; faded after today; check every place and date", screens(lambda phone: chart_life(d, S, now, phone)) if d.get("lanes") else "")
-    leg = '<span class="lg"><i class="k1"></i>' + esc(d.get("curve_label", "Net worth")) + ' (band = low to high)</span>'
+    leg = '<span class="lg"><i class="sw-nl"></i>' + esc(d.get("curve_label", "Net worth")) + ' (band = low to high)</span>'
     if any(o["memo"] for o in S):
         leg += f'<span class="lg"><i class="sw-bl"></i>{esc(d.get("memo_label", "memo"))}</span>'
     leg += '<span class="lg"><i class="sw-open"></i>a year resting on memory, interpolation or an open figure</span>'
@@ -647,26 +683,18 @@ def page(d, tokens_css, forward_raw=None):
     stamp = " \u00b7 ".join(esc(f"{k} {d[k]}") for k in ("run_id", "generated_at") if d.get(k))
     foot = ('<p class="foot">' + " \u00b7 ".join(esc(s) for s in d.get("sources", [])) + "</p>"
             + (f'<p class="foot">Checks: {chk}</p>' if chk else "") + (f'<p class="foot">{stamp}</p>' if stamp else ""))
-    body = (f'<header class="topbar"><b>{esc(d["title"])}</b><div class="actions"><button class="btn btn-outline" id="theme">Light / dark</button></div></header>'
-            f'<main class="main"><h1 class="page">{esc(d["title"])}</h1><p class="sub">{esc(d.get("subtitle", ""))}</p>'
-            f'<nav class="tabs">{"".join(tabs)}</nav>{kpis}{"".join(parts)}{foot}</main>')
+    band = look.band("Life Arc" if d["kind"] == "person" else "Company Arc", d["as_of"], not theirs)
+    if "dark" in tokens_css:  # colours of theirs without a set for the night give a page that stays light: no switch
+        band = band.replace("</header>", '<button class="btn btn-outline" id="theme">Light / dark</button></header>')
+    body = (band + f'<main class="main"><h1 class="page">{esc(d["title"])}</h1><p class="sub">{esc(d.get("subtitle", ""))}</p>'
+            f'{answer}<nav class="tabs">{"".join(tabs)}</nav>{kpis}{"".join(parts)}{foot}'
+            + ("" if theirs else '<p class="ml-foot">Missing Links</p>') + "</main>")
     if half := re.search('[\ud800-\udfff]', body):  # looked for here, so that the check of a plan finds it too, and before the page that was there is emptied
         raise BadInput(f"a text holds half of a character, {half[0]!r}, as where an emoji was cut in two, and no page can show that; correct it first")
-    css = (ASSETS / "arc.css").read_text(encoding="utf-8")
+    css = "".join((ASSETS / name).read_text(encoding="utf-8") for name in ("tokens.css", "arc.css"))
     js = (ASSETS / "arc.js").read_text(encoding="utf-8")
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{esc(d["title"])}</title><style>{tokens_css}\n{css}</style>'
-            '<script>(function(){if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark");})();</script>'
-            f'</head><body>{body}<div class="tip" id="tip"></div><script>{js}</script></body></html>')
-
-
-def check_tokens(css):
-    """The tokens file may only set variables; anything that would load from elsewhere is refused."""
-    low = css.lower()
-    for bad in ("@import", "url(", "http:", "https:", "<"):
-        if bad in low:
-            raise BadInput(f"the tokens file contains {bad!r}; only CSS variables are allowed (no imports, fonts or images)")
-    return css
+            f'<title>{esc(d["title"])}</title><style>{tokens_css}\n{look.PARTS}\n{css}</style></head><body>{body}<div class="tip" id="tip"></div><script>{js}</script></body></html>')
 
 
 def main(argv=None):
@@ -674,17 +702,16 @@ def main(argv=None):
                                              "Exit 0 ok, 2 bad input, 3 refused (forward plan not anchored at today).")
     ap.add_argument("series", help="series JSON from series_build.py")
     ap.add_argument("out", help="HTML file to write")
-    ap.add_argument("--tokens", help="your own brand tokens CSS (same variable names as assets/tokens-neutral.css)")
+    ap.add_argument("--tokens", help="your own colours: a CSS file that sets colours, nothing else (see look.py)")
     ap.add_argument("--forward", help="forward-plan JSON (goal, paths, plan, company_arc, milestones, payout)")
     a = ap.parse_args(argv)
     try:
         d = json.loads(Path(a.series).read_text(encoding="utf-8"), parse_float=arc_forward.Typed)  # it can hold the plan as well
-        tokens = check_tokens(Path(a.tokens or ASSETS / "tokens-neutral.css").read_text(encoding="utf-8"))
         fwd = json.loads(Path(a.forward).read_text(encoding="utf-8"), parse_float=arc_forward.Typed) if a.forward else None
         if a.forward and not isinstance(fwd, dict):  # of null the page would take the plan that this file is there to replace
             raise BadInput("the forward file is not a JSON object")
-        doc = build(d, tokens, fwd)
-    except (BadInput, OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
+        doc = build(d, look.tokens(a.tokens), fwd, a.tokens)
+    except (BadInput, look.BadInput, OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
         print(json.dumps({"error": f"{type(e).__name__}: {e}"}), file=sys.stderr)
         return 2
     except SystemExit as e:

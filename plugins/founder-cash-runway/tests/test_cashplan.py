@@ -106,6 +106,25 @@ class KnownAnswers(unittest.TestCase):
         cash, _, _, _ = cashplan.opening(plan)
         self.assertEqual(cash["home"], Decimal("13000"))
 
+    def test_a_pot_named_all_is_refused_by_every_answer(self):
+        """The answers call every pot together "all". A pot of that name sent the engine round in circles."""
+        plan = tiny_plan()
+        plan["pots"][0]["id"] = plan["accounts"][0]["pot"] = plan["recurring"][0]["pot"] = "all"
+        path = self.f.write("plan.json", plan)
+        for command in ("check", "position", "project", "simulate", "wealth"):
+            code, out = run([command, "--plan", path, "--today", TODAY])
+            self.assertEqual(code, 3, command)
+            self.assertIn("RESERVED_POT", [x["code"] for x in out["findings"]], command)
+
+    def test_a_figure_with_thirty_noughts_is_refused_in_plain_words(self):
+        plan = tiny_plan()
+        plan["accounts"][0]["balance"] = "1" + "0" * 30
+        path = self.f.write("plan.json", plan)
+        for command in ("position", "project", "simulate"):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(cashplan.main([command, "--plan", path, "--today", TODAY]), 2, command)
+            self.assertIn("looks like a slip of the keys", err.getvalue(), command)
+
     def test_move_between_own_pots_keeps_combined_cash(self):
         # A company pays 1,000 a month to the household: each pot moves, the combined total does not.
         doc = tiny_plan()

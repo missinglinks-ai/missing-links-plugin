@@ -13,10 +13,16 @@ Turn a job you already did with Claude into a plugin other people can install, t
 
 Every answer ends with how sure it is and the documents that would sharpen it, most useful first.
 
+## One look, one folder
+
+**The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
+
+**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+
 ## What it runs, reads and sends
 
-- **Local scripts, all in `skills/create-plugin/scripts/`.** Three, plain Python 3.10 or later that imports only the
-  standard library: `mine_run.py`, `odi_eval.py` and `plugin_preflight.py`. None of them imports a network module or
+- **Local scripts, all in `skills/create-plugin/scripts/`.** Four, plain Python 3.10 or later that imports only the
+  standard library: `mine_run.py`, `odi_eval.py`, `plugin_preflight.py` and `look.py`. None of them imports a network module or
   installs anything, and no hooks, commands or scheduled tasks are included.
 - **`mine_run.py mine`** reads the one transcript file you name and writes `mine.json` and `mine.md` into the
   `--out` folder you name, with owner-only permissions (files 600; a folder it creates gets 700). It never writes
@@ -28,6 +34,12 @@ Every answer ends with how sure it is and the documents that would sharpen it, m
   repository: the reports hold your own words.
 - **`odi_eval.py`** reads the job card, the plugin folder's test files and, if you pass one, a ratings file, and prints
   its result. It writes nothing.
+- **`look.py`** reads the storyboard file you name and, if you pass one, your colours file, and puts the storyboard as one HTML
+  page beside it, as a new file, once it is told with `--agreed` that you said yes to it. It never writes over a file, and it
+  prints the page's number and nothing else. On Windows it makes no page: a new file there is open to everybody the folder lets in. The page has no script and fetches nothing when opened.
+  Claude keeps the storyboard and its pages in the private folder of the job, until you share one. Whoever can open that
+  folder can open the page. So before each page Claude looks who can, tells you who that is, or that it cannot tell, and waits for
+  your yes.
 - **`plugin_preflight.py`** reads the plugin folder you name (never through a symlinked manifest). It starts
   processes in three cases, two only when you ask and one by default: with `--run-tests` it runs the package's own tests with
   `python -B -I -m unittest discover` in a temporary copy, with a reduced environment (`PATH`, `HOME`, `TMPDIR`) and no
@@ -35,9 +47,10 @@ Every answer ends with how sure it is and the documents that would sharpen it, m
   with your rights; by default, unless you pass `--no-validate`, it runs `claude plugin validate` (plain, then `--strict`) if the
   `claude` command is on your path; and each `--also` command you give it runs in the repository folder you name, with
   your rights. Without `--run-tests` the report says the tests were not run. The `claude` command and anything you pass
-  to `--also` may use the network; the three scripts themselves make no network calls and no use of a connector.
+  to `--also` may use the network; the four scripts themselves make no network calls and no use of a connector.
 - **The skill** has Claude keep a `LEARNINGS.md` in your own working folder, outside the plugin and any repository. It
-  reads only the folders you name, and changes to the plugin itself stay inside the plugin folder. It never pushes or tags
+  reads only the folders you name and, if you have one, your My Atlas folder (above), and changes to the plugin itself stay
+  inside the plugin folder. It never pushes or tags
   a repository for you, never messages anyone, and never sends, pays, files or changes anything outside the locations above; the person who owns the
   repository opens the pull request. No connected service is needed. Where Claude can start helper agents, it may start
   one per comparison arm, with the same limits.
@@ -63,3 +76,4 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 - 0.1.5: the licence changed from a single-user licence to the Functional Source License 1.1 (FSL-1.1-ALv2), with the `LICENSE` file replaced; the manifest's `license` field was changed and `repository` and `keywords` were added, and its homepage now names the public repository; the README has a new "What it runs, reads and sends" section written from the scripts, and an Install section; internal issue and pull request numbers were removed from these notes; the hygiene test leaves the one approved copyright line of `LICENSE` out of the private-name check, with tests for that. No script behaviour changed.
 - 0.1.6: the preflight reads a skill's `name` and `description` the way YAML reads them, and refuses an alias or a value that is not text; a bad rating is named with its line in the ratings file, and a card with a field of the wrong type is named by that field; a rule given in passing, such as "never overwrite one", is now caught by the miner's correction cues; a character the screen cannot show is printed as its escape.
 - 0.1.7: a report that was written well no longer ends as failed when an older copy cannot be removed; you get a warning that names the file. Asynchronous tests count as tests when a card is checked.
+- 0.1.8: a storyboard can be drawn as one page, in the Missing Links look, as a new file beside it, once you want it there (not on Windows), and a made-up one to start from comes with the skill. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". The plugin has an icon of its own, and its listing names where to ask for help and the privacy page.

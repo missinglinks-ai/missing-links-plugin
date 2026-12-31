@@ -260,7 +260,7 @@ gray placeholders because the URLs expired before render.
 Either let the native Cowork carousel render the tool result automatically,
 or export each design via `POST /exports` and embed the **permanent** export
 URL. As a final fallback, link to the design's permanent edit URL
-(`https://www.canva.com/d/{design_id}`). Never re-embed `design.canva.ai`
+(`edit_url`, as Canva returned it). Never re-embed `design.canva.ai`
 URLs.
 
 ---

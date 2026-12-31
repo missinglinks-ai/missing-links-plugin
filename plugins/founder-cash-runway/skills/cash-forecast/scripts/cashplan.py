@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """cashplan: one small engine for cash position, forecast, runway and burn against plan.
 
-Subcommands: check, position, project, simulate, wealth, sharpen, status, record,
-baseline, actuals, variance (the last three in burn.py; confidence and the register in
-confidence.py).
+Subcommands: check, position, project, simulate, page, wealth, sharpen, status, record,
+baseline, actuals, variance (the last three in burn.py; the page in runway_page.py; confidence
+and the register in confidence.py).
 Standard library only. Money is Decimal. Dates are ISO. Output is JSON on stdout; add
 --table for a readable table on stderr. Exit codes: 0 ok, 2 bad input, 3 refused by a check.
-No network, no credentials; the only files written are those named by --out and --register.
+`page --agreed` puts an HTML page beside the plan, as a new file, and prints its number, or 2 and one sentence on stderr (always on Windows).
+No network, no credentials; the only other files written are those named by --out and --register.
+`intake` also files the document it is given, and writes the reading into the plan.
 The plan file format is documented in skills/cash-plan-setup/references/plan-schema.md.
 """
 from __future__ import annotations
@@ -27,7 +29,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.9"
+VERSION = "0.1.10"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -40,7 +42,7 @@ TIERS = ("day", "week", "longer")
 EVERY_MONTHS = {"month": 1, "quarter": 3, "year": 12}
 WITHIN = (6, 12, 24, 36)
 SHORT_SOON_DAYS = 45  # a pot short within this many days is a survival matter: it leads the answer
-ACCOUNT_REFUSALS = {"DUPLICATE_ID", "UNKNOWN_POT", "FUTURE_AS_OF", "MISSING_SOURCE",
+ACCOUNT_REFUSALS = {"DUPLICATE_ID", "UNKNOWN_POT", "RESERVED_POT", "FUTURE_AS_OF", "MISSING_SOURCE",
                     "BAD_GRADE", "FX_RATE_MISSING", "SIGN_CONVENTION", "BAD_BASIS", "BAD_CONSENT"}
 # A rate note counts only as a real day plus a source: "2027-01-15 (name of the rate table)".
 RATE_DAY_LEN = 10
@@ -108,6 +110,8 @@ def money(value, where: str) -> Decimal:
         raise BadInput(f"{where}: not a number: {value!r}") from None
     if not out.is_finite():
         raise BadInput(f"{where}: not a finite number")
+    if abs(out) >= 10 ** 15:
+        raise BadInput(f"{where}: more than a thousand million million, which looks like a slip of the keys: {value!r}")
     return out
 
 
@@ -283,6 +287,8 @@ def check(plan: Plan) -> list:
 
     if not plan.pots:
         out.append(finding("UNKNOWN_POT", "pots", "declare at least one pot", True))
+    if "all" in plan.pots:
+        out.append(finding("RESERVED_POT", "all", "the answers use the word all for every pot together: give this pot another id", True))
     for acc in plan.held:
         out.append(finding("NEEDS_CONSENT", str(acc.get("id")),
                            "this money belongs to another person: it is left out of every total and forecast "
@@ -1001,11 +1007,12 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
 
-    def common(name, help_text):
-        p = sub.add_parser(name, help=help_text, description=help_text)
+    def common(name, help_text, table=True):
+        p = sub.add_parser(name, help=help_text, description=help_text, allow_abbrev=name != "page")  # the yes before a page is typed whole
         p.add_argument("--plan", required=True, help="the plan file (cash-plan/1 JSON)")
         p.add_argument("--today", default=dt.date.today().isoformat(), help="date of read, ISO (default: today)")
-        p.add_argument("--table", action="store_true", help="also print a readable table on stderr")
+        if table:
+            p.add_argument("--table", action="store_true", help="also print a readable table on stderr")
         return p
 
     common("check", "Validate the plan: refusals (exit 3) and warnings")
@@ -1020,6 +1027,13 @@ def main(argv=None) -> int:
     p.add_argument("--scenario", default=None)
     p.add_argument("--previous", help="an earlier simulate output, to report which dates moved")
     p.add_argument("--out", help="also write the JSON here")
+    p = common("page", "The forecast as one page (HTML): how long each pot lasts, what buys time, the next 13 weeks", table=False)
+    p.add_argument("--runs", type=int, default=RUNS)
+    p.add_argument("--seed", type=int, default=SEED)
+    p.add_argument("--tokens", help="the person's own colours: a CSS file that sets colours, nothing else")
+    p.add_argument("--agreed", action="store_true", help="the person was told who can open the plan's folder, and so the page, or that it cannot be told, and said yes to this page")
+    if (sys.argv[1:] if argv is None else argv)[:1] == ["page"]:  # others may read along, and argparse would say back what was typed
+        p.error = ap.error = lambda _: ap.exit(2, json.dumps({"engine": "cashplan", "error": "no page is drawn: that is not how `page` goes, and `page --help` shows it"}) + "\n")
     common("wealth", "Wealth apart from cash, and whether cash or wealth runs out")
     p = common("baseline", "Freeze the plan case on the day the plan starts")
     p.add_argument("--out", required=True, help="where to write the baseline JSON")
@@ -1066,6 +1080,9 @@ def main(argv=None) -> int:
         except (BadInput, KeyError, ValueError, TypeError, AttributeError, OSError, OverflowError) as exc:
             print(json.dumps({"engine": "cashplan", "error": f"bad input: {exc}"}), file=sys.stderr)
             return 2
+    if args.command == "page":
+        import runway_page
+        return runway_page.run(args)
     if args.command == "rollforward":
         try:
             result, findings, code, used = rollforward.run(args)

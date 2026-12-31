@@ -16,7 +16,7 @@ description: >
   for a full quarter. One handoff: a finished, approved campaign brief goes
   to canva-creator; this skill owns the standing operation.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135), and lines on Canva plans, limits and image size are edited (upstream lines 50, 61-62, 77, 147); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135), and lines on Canva plans, limits and image size are edited (upstream lines 50, 61-62, 66, 69, 71, 77, 91, 147); see NOTICES.md. -->
 
 # Social Content Engine
 
@@ -65,11 +65,13 @@ Canva's limits are per step (exports: 20 a minute). This runs about
 
 Above 30 total designs, recommend single-candidate mode up front. Lock whichever value the owner picks for the whole session.
 
+With no template to fill (Free, or no brand template with data fields that suits), there is one copy per row and no candidates to choose from: budget one design per row.
+
 ## Step 5 — Inventory every image slot, one slot at a time
 
-For Canva rows only. Read `reference/canva-api.md` for the endpoints. List each image slot in the template individually by name, never rolled up as "product images." A carousel with five slots and one photo silently renders four stock landscapes and looks finished until the owner opens it.
+For Canva rows only. Read `reference/canva-api.md` for the endpoints. Settle the template first: it says whether one can be filled in. List each image slot in the template individually by name, never rolled up as "product images." A carousel with five slots and one photo silently renders four stock landscapes and looks finished until the owner opens it.
 
-Build a gap table with one row per slot per design, upload any missing photo, poll the upload job to success, and record the returned asset ID. That ID is the only value an autofill image field accepts — a file path, a URL, a job ID, or an empty string all render the placeholder instead.
+Build a gap table with one row per slot per design. A photo the owner says is in Canva is found there (`search-folders`, then `list-folder-items` for images); if it cannot be found, ask them, and upload no file in its place. A file from their disk is uploaded only when they chose that file and said yes to sending it. Upload a photo Canva does not hold, poll the upload job to success, and record the returned asset ID. That ID is the only value an autofill image field accepts — a file path, a URL, a job ID, or an empty string all render the placeholder instead.
 
 When the template has more slots than the brief has photos, stop and ask whether to reuse one photo, get more photos, or pick a simpler template. No generation calls until the owner picks.
 
@@ -89,7 +91,7 @@ Present the row's candidates as one group so they render as a carousel, and let 
 
 ## Step 7 — Repurpose instead of regenerating
 
-One approved asset should feed several placements: a square feed post, a story crop, a short-form cover, a LinkedIn variant, a newsletter block. Resize and re-crop the approved design rather than generating a new one — it costs a fraction of the quota and keeps the campaign consistent. The repurposing matrix is in `reference/calendar.md`. Caption length changes per channel; the message does not.
+One approved asset should feed several placements: a square feed post, a story crop, a short-form cover, a LinkedIn variant, a newsletter block. Resize and re-crop the approved design rather than generating a new one — it costs a fraction of the quota and keeps the campaign consistent. The repurposing matrix is in `reference/calendar.md`. Caption length changes per channel; the message does not. Resizing in Canva needs Pro or above (https://www.canva.dev/docs/apps/mcp/tools/resize-design/, read 30 Dec 2026): on Free, the owner makes each other size themselves, or the post keeps one size.
 
 ## Step 8 — Write the copy in the owner's voice
 
@@ -145,7 +147,7 @@ One line on what is drafted and staged, then the single most relevant next step 
 - **Do not retry past the second quota error.** Stop and ask.
 - **Do not present a design you have not looked at.**
 - **Do not regenerate a whole row when one candidate fails.**
-- **Do not auto-pick a template, on any plan.** Confirm the choice. With no brand template with data fields that fits (the Free plan has none), use the owner's own designs (Design copy in `reference/canva-api.md`).
+- **Do not auto-pick a template, on any plan.** Confirm the choice. With no brand template with data fields that fits (the Free plan has none), copy one of the owner's own designs, which the owner then edits in Canva (Design copy in `reference/canva-api.md`; a link the owner sends is checked first, step 4).
 - **Do not invent a price, a discount, or a product claim.**
 
 ## Reference files

@@ -75,6 +75,7 @@ What goes in each part:
 - **Steps.** Three to five, each marked as the person's or as Claude's in this chat (drafting, checking sums, writing the next card). Anything sent, spent, published, signed or connected is the person's.
 - **Done when.** The outcome, measured, with a number and a date: "two Saturdays running with stock left at closing", not "better stock control". Made is not done.
 - **Check on.** A date agreed with the person, when the done-when can be judged. Tell them to bring the card back on that date and say what happened. Nothing comes back by itself.
+- **Advice line.** Only when the goal or a choice on the card is about investing, borrowing, insurance or a pension, or turns on law, tax or someone's health, print this as the card's last line, under Forecast, word for word: `Note: help with thinking, not financial, legal, tax or medical advice. Ask a qualified person before acting on it.` Every other card leaves it out, also one that only counts costs.
 - **Forecast.** The count out of ten for the option they picked, printed on the card. It is fixed once printed: if the person changes the pick, write a new card with a new forecast, and say that the first one is replaced.
 
 ## Rules for the whole card

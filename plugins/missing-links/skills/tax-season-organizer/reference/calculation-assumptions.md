@@ -1,12 +1,12 @@
-<!-- Changed by Missing Links: lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 1, 6-8, 10, 13, 36, 63, 65-73, 120, 122-127, 142); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines on the tax years, their figures, the safe harbor, the business income deduction and how far back MYOB reports are edited (upstream lines 1, 6-8, 10, 13, 36, 63, 65-73, 120, 122-127, 142, 157-158, 169); see NOTICES.md. -->
 # Tax Calculation Assumptions — figures are for the 2026 and 2027 tax years
 
 This file documents the math and assumptions used in quarterly estimated tax calculations.
 Always surface these assumptions in the output so the accountant can adjust.
 
 > **Every bracket, wage base, and due date below is a 2026 or a 2027 figure.** The math
-> does not go stale; the numbers do. From January to April 2027, use 2026 for the year
-> just ended and 2027 for the coming payments. Before using any number from this file,
+> does not go stale; the numbers do. From January to April 2027, use 2026 up to the
+> installment due January 15, 2027, and 2027 from the April 15, 2027 installment on. Before using any number from this file,
 > check it against the tax year the owner is actually asking about.
 >
 > **If the tax year in question is neither 2026 nor 2027:** do not quietly reuse these figures and
@@ -159,16 +159,29 @@ Handle it in three parts:
    are computed per quarter on Form 2210 and depend on prior-year figures this skill
    does not have. Flag that it applies; never estimate the amount.
 
-The remaining-quarters division only covers quarters still ahead. If none are left,
+Take the catch-up out before you divide, or it is asked for twice. With USD 40,000 for the year and
+nothing paid, asked in May: USD 10,000 is late, and USD 30,000 ÷ 3 = USD 10,000 is the June payment.
+
+The remaining-quarters division counts the installments of that tax year whose due date is still ahead: after
+the September one there is one left, the one in January. If none are left,
 say the balance is due with the return and note the filing deadline.
 
 ---
 
 ## Safe harbor rule
 
-To avoid underpayment penalties, total estimated payments must be at least the lesser of:
-- **100%** of prior year tax liability (or **110%** if prior year AGI exceeded USD 150,000)
+To avoid underpayment penalties, estimated payments and tax withheld from pay together must be at least the lesser of:
+- **100%** of prior year tax liability (or **110%** if prior year AGI exceeded USD 150,000, or USD 75,000 if married filing separately)
 - **90%** of current year tax liability
+
+It is judged installment by installment, for most people a quarter of that amount by each due date:
+paying enough by year end does not remove a penalty on an earlier one. Withheld tax counts as paid a
+quarter on each due date unless the taxpayer shows otherwise
+(https://www.irs.gov/instructions/i2210, read 31 Dec 2026).
+
+The estimate does not take withholding off. Where tax is withheld from the owner's pay, or from a
+spouse's on a joint return, say that less may be due than the amount shown, and that the accountant
+has to set it off, since part of it covers the tax on those wages.
 
 Always note this in output. The user's accountant should confirm prior-year tax figures.
 
@@ -178,7 +191,7 @@ Always note this in output. The user's accountant should confirm prior-year tax 
 
 Always list these exclusions in every output:
 - State and local income taxes
-- QBI deduction (Section 199A — can reduce federal tax by up to 20%)
+- QBI deduction (Section 199A — a deduction of up to 20% of qualified business income, with limits; not a 20% cut in tax)
 - Home office deduction
 - Vehicle deductions
 - Depreciation / Section 179

@@ -7,6 +7,8 @@ description: "Required before you explain where a company's money came from or d
 
 One curve for one company: net assets at each year-end, the money that came in split by where it came from, the monthly burn and revenue, and the pivots as phases. Ask at most one clarifying question at a time. Keep the first answer useful on a phone: funding by source, burn now, how sure, and the top documents that would sharpen it.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/life-arc/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## Before you start
 
 - Ask once for a working folder on the founder's own computer or drive (one folder per company). Everything private stays there. Nothing private goes into the plugin folder; nothing leaves their machine unless they send it.

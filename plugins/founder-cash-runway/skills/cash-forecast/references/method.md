@@ -1,9 +1,10 @@
 # How the engine computes each number
 
-`cashplan.py` is the entry point; `burn.py` (baseline, actuals, variance) and
-`confidence.py` (confidence, sharpen, record, status) sit beside it. Standard library only. Money is exact decimal arithmetic. Every
-output carries `run_id`, `inputs_sha256` (a hash of the files read) and `generated_at`.
-Exit codes: 0 ok, 2 the input cannot be read, 3 a check refused the input.
+`cashplan.py` is the entry point; `burn.py` (baseline, actuals, variance), `confidence.py`
+(confidence, sharpen, record, status) and `runway_page.py` (page) sit beside it. Standard library only. Money is exact decimal arithmetic. Every
+JSON output carries `run_id`, `inputs_sha256` (a hash of the files read) and `generated_at`; the page prints
+the run id, the seed, the number of runs and the day the plan was read.
+Exit codes: 0 ok, 2 the input cannot be read, 3 a check refused the input (`page` ends with 2 for both).
 
 ## Subcommands
 
@@ -13,6 +14,7 @@ Exit codes: 0 ok, 2 the input cannot be read, 3 a check refused the input.
 | `position` | plan | Account table, cash by pot, wealth apart, buffer tiers |
 | `project` | plan | 13-week dated ledger, monthly totals, month-end cash, plan-case first-short month |
 | `simulate` | plan, optional previous run | Per scenario and pot: odds of going short, first-short percentiles, year-end cash, levers ranked, dates moved since the previous run |
+| `page` | plan, `--agreed`, optional file with the person's colours | The forecast as one HTML page beside the plan, a new file each time (`plan-1.html`); in place of the JSON its number is printed. `--agreed` says that the person was told who can open that folder, or that it cannot be told, and said yes to this page; without it none is drawn, and on Windows none either. On it: the dates `simulate` gives for the same seed and runs, the next 13 weeks, and the run id in its small print. No page while an account has `consent: "pending"`, or for a plan that `check` refuses: one sentence on stderr says so and names no line (exit code 2) |
 | `wealth` | plan | Wealth accounts net of sale costs; whether cash or wealth runs out |
 | `sharpen` | plan | Confidence, and every inferred, open or stale input ranked by how far it moves a runs-out date |
 | `status` | plan, optional register | The mirror: each reading's age against its limit, confidence, top of the sharpen list |
@@ -22,7 +24,7 @@ Exit codes: 0 ok, 2 the input cannot be read, 3 a check refused the input.
 | `actuals` | plan, spending CSV | Actual spending by month, pot and class; own moves excluded |
 | `variance` | plan, baseline, spending CSV | Planned against actual per line and class; on or off target; re-forecast and how the dates moved |
 
-Add `--table` for a readable table on stderr; `--today` sets the date of read (default today).
+Add `--table` (not with `page`) for a readable table on stderr; `--today` sets the date of read (default today).
 
 ## The walk
 

@@ -10,7 +10,8 @@ document.querySelectorAll('[data-tip]').forEach(el => {
 });
 tip.addEventListener(by + 'leave', hide); addEventListener('resize', shut); let tapped, under; // what the middle of a finger meets, or the tip where it meets nothing while that is open: the browser takes some taps for one on a mark beside it
 document.addEventListener(by + 'down', e => { const at = (document.elementFromPoint(e.clientX, e.clientY) || document.body).closest('[data-tip], .tip'); under = at || tip.style.display === 'block' && tip; if (!at || at !== tip && kind(e) !== 'mouse') shut(); }); // a finger on another mark may go on to scroll the page, and that is no tap
-document.getElementById('theme').onclick = () => {
+const theme = document.getElementById('theme'); // not on a page whose colours have no set for the night
+if (theme) theme.onclick = () => {
   const r = document.documentElement;
   const cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   r.dataset.theme = cur === 'dark' ? 'light' : 'dark';

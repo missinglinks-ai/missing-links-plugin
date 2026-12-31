@@ -1,13 +1,14 @@
-/* Arc page layout and components; tokens only (var(--...)). Pair with tokens-neutral.css or a brand kit. */
+/* Arc page layout and components; tokens only (var(--...)), named in tokens.css. The colours, top band and chain come from scripts/look.py.
+   Every word is in fg1 or fg2 and stands on bg or surface, never on a tint or in a colour: those are the pairs that look.py checks a person's colours for. */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg1);font-family:var(--font-inter)}
-.topbar{display:flex;align-items:center;gap:var(--space-4);padding:0 var(--space-6);height:56px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:2}
-.topbar .actions{margin-left:auto;display:flex;gap:var(--space-2);align-items:center}
 .btn{height:32px;padding:0 var(--space-3);border-radius:var(--radius);font:500 13px/1 var(--font-inter);display:inline-flex;align-items:center;cursor:pointer;transition:background var(--motion-std)}
-.btn-outline{background:var(--surface);color:var(--fg1);border:1px solid var(--border)} .btn-outline:hover{background:var(--surface-2)}
-.main{max-width:1080px;margin:0 auto;padding:var(--space-6) var(--space-8) var(--space-16)}
+.btn-outline{background:transparent;color:var(--band-ink);border:1px solid var(--band-ink2)} .btn-outline:hover{border-color:var(--band-ink)}
+.ml-band .btn{flex:none;white-space:nowrap}
+@media (max-width:480px){.ml-band span:not(:last-child){display:none} .ml-band .btn{margin-left:auto}} /* a phone has no room for the date beside the switch */
+.main{max-width:1080px;margin:0 auto;padding:var(--space-8) var(--space-8) var(--space-16)}
 .crumbs{font:400 12px/1 var(--font-inter);color:var(--fg2);margin-bottom:var(--space-2)}
-h1.page{font:700 24px/1.2 var(--font-inter);letter-spacing:-0.01em;margin:0 0 var(--space-1)}
+h1.page{font:400 clamp(28px,5.5vw,42px)/1.14 var(--font-display);letter-spacing:-0.015em;margin:0 0 var(--space-2)}
 .sub{color:var(--fg2);font:400 14px/1.55 var(--font-inter);margin:0 0 var(--space-6);max-width:860px}
 .sub b{color:var(--fg1)}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:var(--space-6);flex-wrap:wrap}
@@ -17,20 +18,18 @@ h1.page{font:700 24px/1.2 var(--font-inter);letter-spacing:-0.01em;margin:0 0 va
 @media (max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr)} .main{padding:var(--space-4)}}
 .kpi{min-width:0;padding:14px var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
 .kpi .k{font:500 12px/1.2 var(--font-inter);color:var(--fg2);margin-bottom:6px}
-.kpi .v{font:700 24px/1.1 var(--font-inter);color:var(--fg1);letter-spacing:-0.01em}
+.kpi .v{font:400 28px/1.1 var(--font-display);color:var(--fg1)}
 .kpi .d{font:500 12px/1.3 var(--font-inter);margin-top:6px;color:var(--fg2)}
-.kpi .d.up{color:var(--success)} .kpi .d.down{color:var(--destructive)}
-.kpi.hero{background:var(--brand-gradient);border-color:transparent}
-.kpi.hero .k,.kpi.hero .v,.kpi.hero .d{color:var(--primary-foreground)}
-[data-theme="dark"] .kpi.hero .k,[data-theme="dark"] .kpi.hero .v,[data-theme="dark"] .kpi.hero .d{color:var(--fg1)}
+@media screen{.kpi.hero{background:var(--brand-gradient);border-color:transparent} /* not on paper: a printer leaves the dark ground out, and light letters with it */
+.kpi.hero .k,.kpi.hero .v,.kpi.hero .d{color:var(--primary-foreground)}}
 .panel{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);overflow:hidden;margin-bottom:var(--space-6)}
 .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border)}
-.panel-head h3{margin:0;font:600 15px/1.3 var(--font-inter);color:var(--fg1)}
+.panel-head h3{margin:0;font:400 20px/1.2 var(--font-display);color:var(--fg1)}
 .panel-head .hint{font:400 12px/1.4 var(--font-inter);color:var(--fg2)}
 .panel-body{padding:var(--space-4)}
 .panel-body p,.panel-body li{font:400 14px/1.55 var(--font-inter);color:var(--fg2)}
 .panel-body b{color:var(--fg1)}
-.chart{width:100%;height:auto;display:block}
+.chart{width:100%;height:auto;display:block} .chart text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round} /* in a chart a word can lie on a bar or a phase: it brings its own ground */
 .gl{stroke:var(--border);stroke-width:1} .g0{stroke:var(--fg3)}
 .ax{fill:var(--fg2);font:400 11px var(--font-inter)} .ax3{fill:var(--fg3)} .cap{fill:var(--fg3);font:500 11px var(--font-inter)}
 .ph0{fill:var(--bg)} .ph1{fill:var(--surface-2)} .ph2{fill:var(--accent);opacity:.55}
@@ -41,14 +40,13 @@ h1.page{font:700 24px/1.2 var(--font-inter);letter-spacing:-0.01em;margin:0 0 va
 .hit{fill:transparent;cursor:crosshair} .band,.nl,.bl,.gl,.el,.today,.brn,.rev{pointer-events:none} /* a pointer goes through the curves to the names and the months under them */
 .k1{fill:var(--chart-1);background:var(--chart-1)} .k2{fill:var(--chart-2);background:var(--chart-2)} .k3{fill:var(--chart-3);background:var(--chart-3)}
 .k4{fill:var(--chart-4);background:var(--chart-4)} .k5{fill:var(--chart-5);background:var(--chart-5)}
-.lg{display:inline-flex;align-items:center;gap:6px;margin:0 var(--space-4) var(--space-2) 0;font:500 12px/1.4 var(--font-inter);color:var(--fg2)}
+.lg{display:inline-flex;vertical-align:middle;align-items:center;gap:6px;margin:0 var(--space-4) var(--space-2) 0;font:500 12px/1.4 var(--font-inter);color:var(--fg2)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:var(--radius-sm)}
 table{width:100%;border-collapse:collapse;font:400 13px/1.45 var(--font-inter)}
-th{text-align:left;font:500 12px/1.2 var(--font-inter);color:var(--fg2);background:var(--surface-2);padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border)}
+th{text-align:left;font:500 12px/1.2 var(--font-inter);color:var(--fg2);padding:var(--space-2) var(--space-3);border-bottom:2px solid var(--fg1)}
 td{padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border);color:var(--fg1);vertical-align:top}
-tbody tr:hover td{background:var(--surface-2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.badge{display:inline-flex;align-items:center;height:20px;padding:0 var(--space-2);border-radius:999px;font:500 11px/1 var(--font-inter);background:var(--accent);color:var(--accent-foreground)}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 var(--space-2);border-radius:999px;font:500 11px/1 var(--font-inter);border:1px solid var(--border)}
 .scroll{overflow-x:auto}
 ol.q li{margin-bottom:var(--space-2)}
 .foot{font:400 12px/1.5 var(--font-inter);color:var(--fg3);margin-top:var(--space-4)}
@@ -79,7 +77,7 @@ td.blank{min-width:90px;border-left:1px dashed var(--border)}
 
 /* Open or soft years on the arc, and swatches */
 .nd-open{fill:var(--surface);stroke:var(--primary);stroke-width:2}
-.lg i.sw-open{background:var(--surface);border:2px solid var(--primary);border-radius:50%}
+.lg i.sw-nl{background:var(--primary)} .lg i.sw-open{background:var(--surface);border:2px solid var(--primary);border-radius:50%}
 .lg i.sw-bl{background:transparent;height:0;width:16px;border-top:2px dashed var(--chart-3);border-radius:0}
 .legend{margin-top:var(--space-2)} .legend .lg{display:flex;margin:0 0 var(--space-1) 0}
 
@@ -91,8 +89,8 @@ td.blank{min-width:90px;border-left:1px dashed var(--border)}
 .la .fr{fill:none;stroke:var(--chart-4);stroke-width:2.2;stroke-dasharray:7 4}
 .la .fc{fill:none;stroke:var(--chart-2);stroke-width:2.5} .la .fca{fill:color-mix(in srgb,var(--chart-2) 16%,transparent)}
 .la .fb{fill:none;stroke:var(--chart-3);stroke-width:2.5} .la .fba{fill:color-mix(in srgb,var(--chart-3) 16%,transparent)}
-.la .goal{fill:var(--warning)} .la .frt{fill:var(--chart-4)} .la .fct{fill:var(--chart-2)} .la .fbt{fill:var(--chart-3)}
-.la .gt{fill:var(--fg1);font-weight:600} .la .pl{font-weight:600}
+.la .goal{fill:var(--warning)}
+.la .gt,.la .frt,.la .fct,.la .fbt{fill:var(--fg1);font-weight:600} .la .pl{font-weight:600}
 .la .fcd{fill:var(--chart-2)} .la .fbd{fill:var(--chart-3)} .la .k5d{fill:var(--chart-5)}
 .la text{font-family:var(--font-inter)}
 .lg i.sw-fr{background:transparent;height:0;width:16px;border-top:2px dashed var(--chart-4);border-radius:0}
@@ -104,11 +102,9 @@ td.blank{min-width:90px;border-left:1px dashed var(--border)}
 /* confidence and the sharpen list */
 .kpi.sure .v{font-size:1.6rem}
 .kpi.sure .d{font-size:.78rem;line-height:1.35;color:var(--fg2)}
-.sure-high .v{color:var(--success)}
-.sure-medium .v{color:var(--warning)}
-.sure-low .v{color:var(--destructive)}
-.stale-note{margin:.4rem 0 1rem;padding:.5rem .75rem;border-left:3px solid var(--warning);background:var(--surface-2);color:var(--fg1);font-size:.9rem}
-td.stale{color:var(--warning);font-weight:600}
+.sure-high{border-left:4px solid var(--success)} .sure-medium{border-left:4px solid var(--warning)} .sure-low{border-left:4px solid var(--destructive)}
+.stale-note{margin:.4rem 0 1rem;padding:.5rem .75rem;border-left:3px solid var(--warning);background:var(--surface);color:var(--fg1);font-size:.9rem}
+td.stale{font-weight:600;text-decoration:underline 2px var(--warning);text-underline-offset:3px}
 table.sharpen td{vertical-align:top;font-size:.88rem}
 table.sharpen td:nth-child(2){min-width:14rem}
 
@@ -120,7 +116,7 @@ table.sharpen td:nth-child(2){min-width:14rem}
 @media screen{@container (max-width:608px){.panel-head{flex-direction:column;gap:2px}}} /* a window of 640 without the margins, as under "phone" below */
 .narrow .chart{max-width:420px;margin:0 auto} .narrow details{margin-bottom:var(--space-3)}
 .narrow .ax,.narrow .cap,.narrow .et,.narrow .lt,.narrow .dl{font-size:12px} .narrow .lane-l{font-size:12.5px}
-.en{fill:var(--surface);stroke:var(--fg3);stroke-width:1.2} .fl{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round} .narrow .et{fill:var(--fg1);font-weight:600}
+.en{fill:var(--surface);stroke:var(--fg3);stroke-width:1.2} .narrow .et{fill:var(--fg1);font-weight:600}
 ul.keys{list-style:none;margin:var(--space-2) 0 var(--space-3);padding:0;display:grid;gap:4px var(--space-4);grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))} ul.keys li{font:400 13px/1.45 var(--font-inter);color:var(--fg2);overflow-wrap:anywhere}
 .panel-body ul.keys li{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:8px} ul.keys b{min-width:18px} .lg{overflow-wrap:anywhere} .lg b{overflow-wrap:normal} .lg i{flex:none}
 
@@ -133,6 +129,7 @@ ul.keys{list-style:none;margin:var(--space-2) 0 var(--space-3);padding:0;display
  table.sharpen tr{border:1px solid var(--border);border-radius:var(--radius,8px);margin:0 0 .6rem;padding:.4rem .6rem}
  table.sharpen td{border:0;padding:.15rem 0;min-width:0}
  table.sharpen td:nth-child(2){min-width:0}
+ table.sharpen td.num{float:left;width:auto;margin-right:10px;padding:0;font:400 20px/1.2 var(--font-display)}
  table.sharpen td:nth-child(3)::before{content:"Settled by: ";font-weight:600}
  table.sharpen td:nth-child(4)::before{content:"Hand it over: ";font-weight:600}
  table.sharpen td:nth-child(5)::before{content:"Changes: ";font-weight:600}

@@ -62,6 +62,8 @@ The taps give a first guess at the kind of missing link. Say it as a guess, neve
 
 Add "What you want, in your own words (optional)". Ask what number would show they got it; that becomes the first goal in `me.md`.
 
+**No goal after the rounds** (skipped, declined, or "just get it done"): ask one question, "What is the one thing you want to get done?", and name the first link toward the answer. If they skip that too, take the goal from what they have already said, call it a guess, and still give one first link and one useful answer to what they asked. Setup never ends on a blank card.
+
 ## Round 4 · Your radar (tap topics) · decided
 
 "Your radar looks for the link that is missing. Each morning, at most three finds. It runs only after your yes."
@@ -86,7 +88,7 @@ Replace the old "copy, paste" step: show one card with the ten lines, where the 
    - Look-back, weekly: what was decided, what got done, what is next.
 3. **First link.** Find one missing link from what they shared. Offer radar only on request when supported, with each search separately approved. Otherwise continue in text.
 4. **Reports**: when something breaks, offer a draft in chat; its delivery follows `report.md`.
-5. **What it costs**, said once, at the moment it matters, never as a sales line. Nothing: Missing Links is free for good. While the page is open: new releases and kept in step (each fix on their yes). If it cannot be opened: nothing is deleted or locked; updates stop and the setup drifts.
+5. **What it costs**, said once, at the moment it matters, never as a sales line. Nothing today. Nothing of yours is ever locked. While the page is open: new releases and kept in step (each fix on their yes). If it cannot be opened: nothing is deleted or locked; updates stop and the setup drifts.
 6. **Coming soon, said once when they meet the gap it fills:** the Atlas app (Lens, Money, Health). "Not ready yet. No date and no price." Ask what they would need from it. "Don't mention it" stops both.
 
 ## What stays yours (say this before round 1; in setup, after its Start step)

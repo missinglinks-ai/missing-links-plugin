@@ -1,8 +1,8 @@
-<!-- Changed by Missing Links: lines on Canva plans, limits and image size are edited (upstream lines 4, 11-13, 26-27, 33, 49, 72, 74, 81, 109, 162, 169-170, 176-177, 185); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines on Canva plans, uploads, limits and image size are edited (upstream lines 4, 11-13, 26-27, 29, 33, 37, 43, 49, 72, 74, 76-83, 89-90, 92, 95-102, 104, 106, 109, 147, 162, 169-170, 176-177, 185, 206); see NOTICES.md. -->
 # Canva Connect API Reference
 
 Base URL: `https://api.canva.com/rest/v1`  
-Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:content:write`, `asset:read`, `asset:write`, `brandtemplate:content:read` (Pro, Teams or Enterprise).
+Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:content:write`, `design:meta:read`, `asset:read`, `asset:write`; for brand templates (Pro, Teams or Enterprise) `brandtemplate:meta:read` to list them and `brandtemplate:content:read` to read their fields.
 
 ---
 
@@ -27,7 +27,7 @@ Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:co
 | Brand templates (read) | — | ✓ | ✓ | ✓ |
 | Autofill brand templates | — | ✓ | ✓ | ✓ |
 | Asset upload (brand kit) | — | — | — | ✓ |
-| Asset upload (user) | — | ✓ | ✓ | ✓ |
+| Asset upload (user) | ✓ | ✓ | ✓ | ✓ |
 
 ---
 
@@ -35,13 +35,15 @@ Auth: Bearer token (OAuth 2.0). Scopes needed: `design:content:read`, `design:co
 
 **List brand templates:**
 ```
-GET /brand-templates?query={keyword}&ownership=organization
+GET /brand-templates?query={keyword}&dataset=non_empty
 ```
 Response fields of interest:
 - `id` — pass this to autofill
 - `title` — human-readable name
 - `thumbnail.url` — preview image
-- `dataset[].label` — autofill field labels (e.g., "Headline", "ProductName")
+
+**Read a template's fields:** `GET /brand-templates/{id}/dataset`. The keys of `dataset` are
+the autofill field names (e.g., "Headline", "ProductName"); each gives its type.
 
 Filter by `title` contains the asset type keyword (e.g., "square post", "story", "email header").
 
@@ -74,42 +76,53 @@ includes `result.design.id` — use this for export.
 
 ## Design copy (Free)
 
-There is no direct "copy template" endpoint for Free users. Workflow:
+For a Free account, or when no brand template with data fields suits. The Canva connector's
+`copy-design` copies a design on all plans and leaves the original as it is
+(https://www.canva.dev/docs/apps/mcp/tools/copy-design/, read 30 Dec 2026).
 
-1. `GET /designs?ownership=any&query={template name}` — list designs by name
-2. Show top 3 to user; get confirmation
-3. `POST /designs` with `asset_type` to create a blank design of the right
-   dimensions, then describe what the user needs to update manually in Canva.
-
-Free-plan asset generation is semi-manual: Claude creates the design shell and
-populates what the API allows; the user applies brand-specific edits in Canva
-and returns the design ID for export.
+1. Find the person's own designs: `search-designs`, or `GET /designs?ownership=owned&query={design name}`.
+   The connector's search names no ownership filter, so have them confirm the design is their own.
+2. Show the top 3; get confirmation of the one to copy. Without `copy-design`, say so **before** they
+   pick: they will make each copy in Canva themselves, with one click. `POST /designs` with a size makes
+   a blank design, never a copy; its copy option (`type: "design"`) is a preview that may change, so do
+   not rely on it.
+3. One copy per calendar row, never the original. With `copy-design`: pass the design ID, and in
+   `page_numbers` only the pages the post uses. The answer holds the new design's `id` and its edit link:
+   give that link back.
+4. Without it, ask for one copy per row, each with a name you give, and note the time you ask. **A link
+   the person sends is not the copy until Canva says so.** Read the design with `get-design`, or
+   `GET /designs/{id}` (a short link first through `resolve-shortlink`;
+   https://www.canva.dev/docs/apps/mcp/tools/get-design/, read 31 Dec 2026). It is the copy only if all
+   three hold: it was made after you asked (`created_at`), its `id` is not the original's and not another
+   row's, and its title is the name you gave. If one fails, it is a design they already had: say which row
+   it is, give no link back, and ask for a fresh copy, because the next step replaces its text and photos.
+   If you cannot read designs, give no link back either: ask them to open the copy they just made.
+5. The person changes the text and photos in Canva and says when done. Then export.
 
 ---
 
 ## Asset upload
 
-Use when the brief references product photos stored on the user's Desktop or
-file system.
+Use for a product photo on the owner's disk that they chose and said yes to sending. A photo
+already in Canva is found there (`search-folders`, then `list-folder-items` for images;
+https://www.canva.dev/docs/apps/mcp/tools/list-folder-items/, read 31 Dec 2026), never uploaded
+again from a file.
 
-**Step 1 — Initialize upload:**
+One request: the body is the file itself and the name goes in a header
+(https://www.canva.dev/docs/apps/rest-apis/reference/assets/create-asset-upload-job/, read 30 Dec 2026).
+
 ```
 POST /asset-uploads
-{ "name_base64": "<base64(filename)>", "types": ["image/jpeg"] }
-```
-Response: `{ "job": { "id": "<job_id>" }, "upload_url": "<presigned_s3_url>" }` 
-
-**Step 2 — Upload file:**
-```
-PUT <upload_url>
-Content-Type: image/jpeg
+Content-Type: application/octet-stream
+Asset-Upload-Metadata: {"name_base64": "<base64(filename)>"}
 Body: <raw file bytes>
 ```
+Response: `{ "job": { "id": "<job_id>", "status": "in_progress" } }`
 
-**Step 3 — Poll until ready:**
+**Then poll until ready:**
 `GET /asset-uploads/{job_id}` → wait for `status == "success"` → capture `asset.id`.
 
-Image files must be smaller than 50 MB. Supported types: `image/jpeg`, `image/png`, `image/webp`.
+Images: smaller than 50 MB (SVG smaller than 3 MB); JPEG, PNG, HEIC, TIFF, SVG, and single-frame GIF or WebP. Videos: smaller than 500 MB; M4V, MKV, MP4, MPEG, QuickTime and WebM (https://www.canva.dev/docs/apps/rest-apis/reference/assets/, read 30 Dec 2026).
 
 ---
 
@@ -146,8 +159,12 @@ direct REST):
 |------|---------|---------|
 | Permanent preview URL | `export-design` | Permanent download URL (safe to embed) |
 | Per-page thumbnail (more stable than autofill response, not permanent) | `get-design-thumbnail` | Page thumbnail URL |
-| Design metadata only | `get-design` | Title, owner, page count, thumbnail |
-| Upload from owner's machine | `upload-asset-from-url` | `asset_id` (one URL per call) |
+| Design metadata only | `get-design` | ID, title, owner, when it was made, page count, thumbnail |
+| Upload from owner's machine | `create-upload-url`, then one POST of the file's bytes to the address it returns | `mediaId` of an image, `videoId` of a video |
+| Upload from a public web address | `upload-asset-from-url` | `asset_id` (one URL per call) |
+| Find designs | `search-designs` | Design IDs and titles |
+| Copy a design (all plans) | `copy-design` | The new design and its edit link |
+| Brand templates and their fields (Pro and above) | `search-brand-templates`, `get-brand-template-dataset` | Templates; field names |
 
 **Format guidance by channel:**
 
@@ -171,8 +188,8 @@ designs or brand templates 100, read an autofill or export job 120, read an uplo
 Polling cadence should be 3-5 seconds; faster polling burns quota without
 speeding up completion.
 
-**Safe ceiling:** ~15 designs per minute leaves headroom under the 20
-exports a minute, the tightest limit on this path.
+**Safe ceiling:** ~12 designs per minute. Each user may also export only 75 times in 5 minutes
+(500 in 24 hours), so this leaves 15 of those for retries.
 
 **Recommended pacing (used by Stage 3):**
 
@@ -208,6 +225,6 @@ generation_time ≈ (total_designs / 6) minutes
 |------|---------|-----------|
 | `PERMISSION_DENIED` | Scope missing or wrong tier | Check tier; ask user to reconnect Canva with correct scopes |
 | `DESIGN_NOT_FOUND` | Wrong design ID | Re-list designs and confirm ID |
-| `AUTOFILL_FIELD_NOT_FOUND` | Template field name mismatch | Call `GET /brand-templates/{id}` and re-read `dataset[].label` |
+| `AUTOFILL_FIELD_NOT_FOUND` | Template field name mismatch | Call `GET /brand-templates/{id}/dataset` and re-read its keys |
 | `RATE_LIMIT_EXCEEDED` | Too many requests | First hit: wait 60s, retry once. Second hit: stop and ask owner (see Rate limits above) |
 | `JOB_FAILED` | Async job failed | Check `job.error.message`; common cause is oversized asset |

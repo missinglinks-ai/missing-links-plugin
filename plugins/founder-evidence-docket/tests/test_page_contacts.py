@@ -174,7 +174,7 @@ class PageContacts(t.Page):
             r, page = self.build(self.docket(bad))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(page.count(figures), in_the_table)      # in the case of the hearing, not in its court or event
-            self.assertEqual(page.count(f"<td>{bad}</td>"), in_the_table)
+            self.assertEqual(page.count(f"><div>{bad}</div></td>"), in_the_table)
             self.assertGreater(page.count("holds a phone number"), 12)
             d = self.paper(bad, bad)
             d["documents"][0].update(title=bad, meaning=bad, note=bad, uncertain=[bad], key_facts=[{"fact": bad, "where": bad, "grade": "open"}],
@@ -294,7 +294,7 @@ class PageContacts(t.Page):
         page = self.check(d, ("holds a phone number",))
         for ok in ("Suit 44/2033", "Court HC-118", "Mention, 30/03/2033 14:30", "44", "CS-2033-044",
                    "Writ WP/2403/2031 &lt;A &amp; B&gt;, with CS-2033-045 at 14:30"):
-            self.assertIn(f"<td>{ok}</td>", page)
+            self.assertIn(f"><div>{ok}</div></td>", page)
         for bad in ("Suit of 30.03." + "2033", "CS-2033-044 of 30.03." + "2033", "CS-2033-044 " + "555", "TEL-" + "2033-044", "HC-MA-512-" + "2031",
                     "Call " + PHONE, ["CS-2033-" + "044"]):
             d["hearings"] = [self.hearing(case=bad)]
@@ -330,7 +330,7 @@ class PageContacts(t.Page):
         d["documents"][0]["pages"] = 0
         r, page = self.build(d)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("<td>0</td>", page)
+        self.assertIn('data-k="Pages"><div>0</div></td>', page)
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@
 
 Usage:
   python make_docket.py EVIDENCE_DIR DOCKET_JSON OUT_DIR --date-order dmy|mdy|ymd
-                        [--today 2033-04-20] [--stale-days 14]
+                        [--today 2033-04-20] [--stale-days 14] [--tokens THEIR_COLOURS.css]
 
 What it does, each step on its own (one failing step never stops the others):
   1. register: fingerprints every file under EVIDENCE_DIR into OUT_DIR/register.json. IDs already
@@ -76,12 +76,19 @@ def main(argv=None):
     ap.add_argument("--date-order", required=True, choices=["dmy", "mdy", "ymd"])
     ap.add_argument("--today", help="date to build as (YYYY-MM-DD); default: today")
     ap.add_argument("--stale-days", type=int, default=14)
+    ap.add_argument("--tokens", help="the person's own colours for the page: a CSS file that sets colours, nothing else (see look.py)")
     a = ap.parse_args(argv)
     try:
         today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     except ValueError:
         print(f"--today must be YYYY-MM-DD, got {a.today!r}", file=sys.stderr)
         return 2
+    if a.tokens:  # before anything is written or moved: a colours file that is refused leaves the folder as it was
+        try:
+            load("look").tokens(a.tokens)
+        except (OSError, ValueError) as exc:
+            print(f"Bad input: {exc}", file=sys.stderr)
+            return 2
     try:
         os.makedirs(os.path.join(a.out_dir, "chats"), exist_ok=True)
     except OSError as exc:
@@ -125,7 +132,8 @@ def main(argv=None):
             moved.append(os.path.basename(old))
     code, out, err = call(load("build_docket"), [a.docket_json, page, "--today", today.isoformat(),
                                                  "--stale-days", str(a.stale_days),
-                                                 "--evidence-dir", os.path.abspath(a.evidence_dir)])
+                                                 "--evidence-dir", os.path.abspath(a.evidence_dir),
+                                                 *(["--tokens", a.tokens] if a.tokens else [])])
     summary["steps"]["page"] = {"exit": code, "file": page if code == 0 else None, "earlier_moved": moved}
     built = json.loads(out) if code == 0 else {}
 

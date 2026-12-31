@@ -2,13 +2,13 @@
 name: tax-prep
 description: Prepares tax materials as a two-link chain — month-end-prep confirms the books are closed and reconciled first, then tax-season-organizer calculates the quarterly estimated payment or builds the year-end 1099-NEC list and accountant packet from those closed numbers. Requires a ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books); uses Gusto when connected, else CSV upload. US federal tax math; a non-US business gets the closed-books packet. Prep material for a CPA, never tax advice, nothing filed. Trigger on "quarterly taxes," "estimated tax payment," "how much should I set aside," "1099s," "1099-NEC," "W-9s," "year-end tax prep," "get my books ready for my accountant," any phrasing that suggests a tax deadline is coming, or a question about net profit or YTD income that sounds like worry about a tax bill. An owner who says the period's books are already closed routes to tax-season-organizer directly.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 3), and a line is edited to ask who was paid only for the 1099 list of a US business, also where MYOB is the only ledger (lines 14); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 3), and a line is edited to ask who was paid only for the 1099 list of a US business, also where MYOB is the only ledger (lines 14), and a line on the period the quarterly estimate needs is edited (upstream line 29); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 Run the tax chain. Books first, then tax materials. The dependency is not optional — an estimate calculated on unreconciled books is a number the owner will send to the IRS.
 
 Parse arguments:
 - `--mode` (default: infer from the date — Oct through Jan defaults to `both`, otherwise `quarterly`) — `quarterly`, `1099`, or `both`
-- `--year` (default: current year)
+- `--year` (default: the tax year of the payment or the forms asked about; in January that is the year before)
 
 **Framing:** open every deliverable with "Prepared for review by your accountant — not tax advice."
 
@@ -27,7 +27,7 @@ If `--mode` was not given, state the inferred mode in one line and let the owner
 
 ## Step 1 — Books first (month-end-prep)
 
-Run `month-end-prep` over the periods the tax work depends on: year-to-date through the last completed quarter for `quarterly`, the full tax year for `1099`.
+Run `month-end-prep` over the periods the tax work depends on: the period that step 1 of Path 1 in `tax-season-organizer` names for `quarterly`, the full tax year for `1099`. A month that has not ended is read as it stands and named as open, never closed.
 
 **Verify before you re-close.** Check whether each month in scope is already closed — reconciled, no open flagged items, packet produced.
 

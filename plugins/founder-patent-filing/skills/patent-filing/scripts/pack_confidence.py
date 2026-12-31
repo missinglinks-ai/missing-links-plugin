@@ -46,11 +46,19 @@ The rule (stated, never by feel):
 
   --as-of DATE      the date to judge freshness on (default: today, UTC). Use it for repeatable runs.
   --before FILE     an earlier output of this script; adds a "moved" block (level before and
-                    after, gaps closed, gaps new) for showing what a new paper changed.
+                    after, gaps closed, gaps new) for showing what a new paper changed. The page says it in words.
   --claim CLAIM     filed:uk or filed:sg (repeatable): the filing claim being made; see cap b.
   --min-level LVL   exit 3 if the level is below LVL (use high as the gate before freezing).
+  --page            draw the answer as one page (HTML) for the person instead, beside REGISTER as a new file (register-1.html),
+                    and print its number and no JSON (on Windows none is drawn). It takes --agreed. On it: what the filing rests on, the one missing
+                    thing first, and every item with its state and its day. It is in this plugin's own words: no text of the
+                    register is on it, and an item that is not in assets/register.json is counted, not named. An error then
+                    goes to stderr. It is a status page: never part of the filing pack.
+  --agreed          the person was told who can open REGISTER's folder, and so the page, or that it cannot be told, and said yes
+                    to this page.
+  --tokens FILE     the person's own colours for that page: a CSS file that sets colours, nothing else.
 
-Standard library only. No network. Writes nothing.
+Standard library only. No network. Writes nothing but the page.
 Exit codes: 0 ok, 2 bad input (including a checked date after the as-of date), 3 level below
 --min-level.
 """
@@ -60,6 +68,7 @@ import hashlib
 import json
 import pathlib
 import sys
+import zlib
 
 GRADES = ("confirmed", "inferred", "open")
 BASES = ("live", "document", "official-page", "ledger", "user-stated", "estimate")
@@ -284,6 +293,7 @@ def assess(items, as_of, conditions=None, claims=None):
         "level": level,
         "filing_status": status,
         "reason": reason,
+        "caps": caps,
         "rule": ("required items: any open -> low; any inferred -> medium; else high; "
                  "low when there is no dated evidence or a claimed filing lacks that office's own receipt"),
         "weight_by_grade": weight,
@@ -294,29 +304,175 @@ def assess(items, as_of, conditions=None, claims=None):
     return confidence, ranked
 
 
+KIND_NAMES = {"pack": "What goes in the pack", "office_fact": "The office's fees and rules",
+              "user_step": "Your own sign-in", "filing_receipt": "The office's receipt"}
+BASIS_NAMES = {"live": "a live reading", "document": "a document", "official-page": "the office's own page",
+               "ledger": "an earlier record", "user-stated": "your word", "estimate": "worked out here"}
+
+
+WORDS = ("id", "label", "settles_with", "hand_over", "changes")  # what a page takes from an item of the list this plugin ships with
+OUR_WORDS = 0xE30E5E78  # zlib.crc32 of these words, as they ship: it shows that they were changed
+
+
+def own_words():
+    """The list this plugin ships with, by id: what the page calls an item, how to settle it, and what it changes. Refused once somebody
+    has written other words into it: they may be the person's own, and a page shows only this plugin's."""
+    ours = json.loads((pathlib.Path(__file__).resolve().parent.parent / "assets" / "register.json").read_text(encoding="utf-8"))["items"]
+    if zlib.crc32(json.dumps([[it[k] for k in WORDS] for it in ours]).encode()) != OUR_WORDS:
+        raise BadInput("the list in the plugin's own folder (assets/register.json) has other words in it than it came with. "
+                       "Keep your register in a folder of your own, and install the plugin again")
+    return {it["id"]: it for it in ours}
+
+
+def the_look():
+    """look.py, which lies beside this file and draws every plugin page. Without a page nobody needs it."""
+    sys.dont_write_bytecode = True  # never leave compiled files in the plugin folder
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # python -I leaves this folder off the path
+    import look
+    return look
+
+
+def draw(out, data, claims, register, agreed, tokens=None):
+    """The answer in `out` as one page, in the look every plugin page has (look.py). The page may be read by somebody else, so it
+    has none of the register's own text: an item of this plugin's list goes by the words of that list, any other is only counted."""
+    look = the_look()
+    as_of, conf, ranked = parse_date(out["as_of"], "as-of"), out["confidence"], out["what_would_make_this_real"]
+    claimed = {c.split(":")[1] for c in claims}
+    rows = [{"item": it, "grade": g, "note": note, "required": is_required(it, data.get("conditions") or {})}
+            for it in data["items"] for g, note in [effective(it, as_of)]]
+    needed = [r for r in rows if r["required"] and in_scope(r, claimed)]
+    spare = [r for r in rows if not (r["required"] and in_scope(r, claimed))]
+    # a gap that is no item of the register was made in assess(), so its words are ours too
+    ours = {**{g["id"]: g for g in ranked if g["id"] not in {it["id"] for it in data["items"]}}, **own_words()}
+    named = [g for g in ranked if g["id"] in ours][:5]
+    kinds = [k for k in KIND_NAMES if any(r["item"].get("kind") == k for r in needed)]
+    done = [r for r in needed if r["grade"] == "confirmed"]
+    status, left, rest = conf["filing_status"], len(needed) - len(done), ""
+    # an office's own receipt says filed whether or not the claim was made: never ask someone to submit and pay twice
+    filed = [(OFFICE_NAMES[o], s) for o, s in status.items() if s["status"] == "established"]
+    unseen = [OFFICE_NAMES[o] for o, s in status.items() if o in claimed and s["status"] != "established"]
+    said = []  # one office's receipt never hides that the other one's is missing
+    if filed:
+        said.append("Filed at %s." % " and ".join(
+            "%s on %s" % (n, look.day(s["filing_date"])) for n, s in filed))
+    if unseen:
+        said.append("Not shown as filed yet at %s: the office's own receipt is missing or not complete." % " and ".join(unseen))
+    if said:
+        title = " ".join(said)
+    elif conf["level"] == "high" and needed:
+        title = "Every needed item in the register is confirmed."
+        rest = "Not on this page: the 24-rule grade of your text. File only when that grade says ready to lodge."
+    elif left:
+        title = "Not ready to file yet: %d of %d needed items %s not confirmed." % (left, len(needed), "is" if left == 1 else "are")
+    elif needed:
+        title = "Not ready to file yet: no dated paper or office fact backs the list."
+    else:
+        title = "Nothing that is needed is on the list yet." if spare else "Nothing is on the list yet."
+    of_kind = lambda k, some: [r for r in some if r["item"].get("kind") == k]  # noqa: E731
+    links = [{"t": KIND_NAMES[k], "s": "%d of %d confirmed" % (len(of_kind(k, done)), len(of_kind(k, needed)))} for k in kinds]
+    top, say = ranked[0] if ranked and conf["level"] != "high" else None, ""  # a ready pack has no missing link, only what could be firmer
+    if top:
+        why, first = top["why"], ours.get(top["id"], {"label": "An item of your own", "settles_with": ""})
+        links.append({"t": first["label"], "s": why if why.startswith("missing") else "missing: " + why, "missing": True})
+        say = "To settle it: %s." % first["settles_with"] if 0 < len(first["settles_with"]) <= 140 else ""
+
+    def lines(tails):
+        """One line for each (id, what is said of it). Items of the person's own are counted at the end."""
+        own = sum(i not in ours for i, _ in tails)
+        return [ours[i]["label"] + (": " + tail if tail else "") for i, tail in tails if i in ours] + (["%d of your own" % own] if own else [])
+
+    def rests(r, state=""):
+        """An item's id and what it rests on; `state` names its grade where the heading above it does not."""
+        it = r["item"]
+        return it["id"], ", ".join(x for x in (state, r["note"] if r["grade"] == "open" else BASIS_NAMES.get(it.get("basis"), ""),
+                                               it.get("checked") and look.day(it["checked"])) if x)
+    lists = [{"t": name, "list": lines([rests(r) for r in needed if r["grade"] == grade])} for grade, name in (
+        ("open", "Still open"), ("inferred", "Said or worked out, not shown on paper yet"), ("confirmed", "Confirmed"))]
+    if "moved" in out:
+        moved = out["moved"]
+        was, now = moved["level_before"], moved["level_after"]
+        lists.insert(0, {"t": "Since the check before", "list": ["The level was %s, %s" % (was, "as now" if was == now else "now it is " + now)] + [
+            "%s: %s" % (word, x) for word, ids in (("Off the list", moved["gaps_closed"]), ("New on the list", moved["gaps_new"]))
+            for x in lines([(i, "") for i in ids])]})
+    lists.append({"t": "Also in the register, not counted above",
+                  "list": lines([rests(r, "said or worked out" if r["grade"] == "inferred" else r["grade"]) for r in spare])})
+    sure = "%d of %d needed items confirmed, %d said or worked out, %d open." % (
+        len(done), len(needed), conf["counts"]["inferred"], conf["counts"]["open"]) if needed else ""
+    seen = data.get("attorney_reviewed_on")
+    try:
+        seen = None if seen in (None, "") else datetime.date.fromisoformat(seen)
+        if seen and seen > as_of:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise BadInput("attorney_reviewed_on has to be a day, YYYY-MM-DD, and not after the as-of date") from None
+    sure += " Held at low: %s." % "; ".join(conf["caps"]) if conf["caps"] else ""
+    apart = "The 24-rule grade of your text is not counted here%s." % ("" if conf["level"] == "low" else " and can hold this lower")
+    apart += " Reviewed by an attorney on %s, by your own record. What changed since is not reviewed." % look.day(seen) if seen else (
+        " Not reviewed by an attorney, as far as this register shows.")
+    how_sure = needed or conf["level"] != "high"  # with nothing needed there is nothing to be sure of
+    look.show(look.page({
+        "tool": "Patent Filing", "meta": look.day(as_of), "title": title,
+        "lede": "Next: %s." % (first["label"][:1].lower() + first["label"][1:] if first["label"][1:2].islower() else first["label"]) if top else rest,
+        "chain": {"links": links, "say": say} if len(links) > 1 else None,
+        "tiles": [{"k": "Confirmed", "v": len(done), "d": "of %d needed" % len(needed)},
+                  {"k": "Said or worked out", "v": conf["counts"]["inferred"], "d": "a paper settles it"},
+                  {"k": "Open", "v": conf["counts"]["open"], "d": "not known yet, or read too long ago"}] if needed else [],
+        "sections": [x for x in lists if x["list"]], "sure": {"level": conf["level"], "why": ("%s %s" % (sure, apart)).strip()} if how_sure else None,
+        "real": [{"what": "%s: %s" % (o["label"][:1].upper() + o["label"][1:], g["why"]), "paper": "Settled by: %s." % o["settles_with"],
+                  "how": "To hand it over: %s." % o["hand_over"], "moves": "It changes: %s." % o["changes"]} for g in named for o in [ours[g["id"]]]],
+        "note": ("" if how_sure else apart + " ") + (
+                    "The list above ends after %d of %d: ask for the rest. " % (len(named), len(ranked)) if 0 < len(named) < len(ranked) else "")
+                + ("What you added to the list yourself is counted here and named in the register. " if any(it["id"] not in ours for it in data["items"]) else "")
+                + "From check %s. The age of each reading was counted to %s. This page is no part of the "
+                "filing pack. Signing in, submitting and paying are your own steps. This is not legal advice."
+                % (out["run_id"], look.day(as_of)),
+    }, tokens), register, agreed)
+
+
+def fail(text, page, e=None):
+    """Say what is wrong: where every answer goes, or on stderr when a page was asked for. Others may read along there, so what an error says
+    in its own words stays out: it can hold the name of an item, or where a file lies. Returns the exit code."""
+    if e is not None:
+        text += ": the same command without --page says what is wrong with it" if page else ": %s" % e
+    print(json.dumps({"error": text}), file=sys.stderr if page else sys.stdout)
+    return 2
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    page = any(x.startswith("--p") for x in (sys.argv[1:] if argv is None else argv))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=not page)  # a yes is typed whole
     ap.add_argument("register")
     ap.add_argument("--as-of")
     ap.add_argument("--before")
     ap.add_argument("--claim", action="append", default=[])
     ap.add_argument("--min-level", choices=LEVELS)
+    ap.add_argument("--page", action="store_true")
+    ap.add_argument("--agreed", action="store_true")
+    ap.add_argument("--tokens")
+    if page:  # see fail(): argparse would say back what was typed
+        ap.error = lambda _: ap.exit(fail("that is not how this command goes, and --help shows it", True))
     a = ap.parse_args(argv)
+    if (a.tokens is not None or a.agreed) and not a.page:
+        return fail("--tokens and --agreed are for the page, so they go with --page", a.page)
+    if a.page:  # first: where no page may go, not a word of the register is read for one
+        look = the_look()
+        try:
+            look.place(a.register, a.agreed)
+        except look.BadInput as e:
+            return fail("the page was not drawn: %s" % e, True)
 
     p = pathlib.Path(a.register)
-    if not p.is_file():
-        print(json.dumps({"error": "register not found"}))
-        return 2
-    raw = p.read_bytes()
     try:
+        if not p.is_file():
+            return fail("register not found", a.page)
+        raw = p.read_bytes()
         data = json.loads(raw.decode("utf-8"))
         items = data["items"]
         as_of = parse_date(a.as_of, "--as-of") if a.as_of else datetime.datetime.now(datetime.timezone.utc).date()
         confidence, ranked = assess(items, as_of, data.get("conditions"),
                                      list(data.get("claims") or []) + a.claim)
-    except (ValueError, KeyError, TypeError) as e:
-        print(json.dumps({"error": "bad register: %s" % e}))
-        return 2
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return fail("bad register", a.page, e)
     digest = hashlib.sha256(raw).hexdigest()
     out = {
         "run_id": "conf-" + digest[:12],
@@ -329,14 +485,25 @@ def main(argv=None):
     if a.before:
         try:
             prev = json.loads(pathlib.Path(a.before).read_text(encoding="utf-8"))
-            pids = {g["id"] for g in prev["what_would_make_this_real"]}
-        except (OSError, ValueError, KeyError) as e:
-            print(json.dumps({"error": "bad --before file: %s" % e}))
-            return 2
+            pids, was = {g["id"] for g in prev["what_would_make_this_real"]}, prev["confidence"]["level"]
+            if not isinstance(prev["what_would_make_this_real"], list):
+                raise ValueError("its gaps are not a list")
+            if was not in LEVELS:
+                raise ValueError("its level is not low, medium or high")
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            return fail("bad --before file", a.page, e)
         nids = {g["id"] for g in ranked}
-        out["moved"] = {"level_before": prev["confidence"]["level"], "level_after": confidence["level"],
-                        "gaps_closed": sorted(pids - nids), "gaps_new": sorted(nids - pids)}
-    print(json.dumps(out, indent=1))
+        out["moved"] = {"level_before": was, "level_after": confidence["level"],
+                        "gaps_closed": sorted(pids - nids, key=str), "gaps_new": sorted(nids - pids, key=str)}
+    if a.page:
+        try:
+            draw(out, data, list(data.get("claims") or []) + a.claim, a.register, a.agreed, a.tokens)
+        except OSError:
+            return fail("the page was not drawn: the file with the colours or this plugin's own list cannot be read", a.page)
+        except (ValueError, KeyError, TypeError, AttributeError) as e:  # only a refusal of our own says why: see fail()
+            return fail("the page was not drawn: %s" % (e if type(e).__name__ == "BadInput" else "something in the register does not fit it"), a.page)
+    else:
+        print(json.dumps(out, indent=1))
     if a.min_level and LEVELS.index(confidence["level"]) < LEVELS.index(a.min_level):
         return 3
     return 0

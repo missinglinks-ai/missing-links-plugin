@@ -357,7 +357,7 @@ Each inventor must:
 
 | Deadline | Date | Action Required |
 |----------|------|-----------------|
-| Foreign filing license | Filing + 6 months | Foreign applications allowed |
+| Foreign filing license | Filing + 6 months | Before then, an invention made in the US needs a license to be filed abroad |
 | PCT/Paris Convention | Filing + 12 months | International priority claims |
 | First office action | ~Filing + 20 months | Respond within 3 months |
 | Maintenance fees | Years 3.5, 7.5, 11.5 | Pay to maintain patent |

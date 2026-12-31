@@ -73,7 +73,7 @@ ILLIQUID_WORDS = ("home", "flat", "house", "property", "apartment", "land", "mor
 LIQUID_WORDS = ("cash", "bank", "current", "saving", "deposit", "broker", "fund", "isa", "stock", "share", "card", "credit", "wallet")
 SOURCE_KINDS = ("grant", "outside", "founder", "revenue")
 Q = Decimal("0.0001")
-VERSION = "0.1.9"
+VERSION = "0.1.10"
 
 
 class BadInput(Exception):
@@ -634,9 +634,10 @@ def build(meta, rows, fx_table, birth_override=None, generated_at=None, inputs_s
     h_sh = shares_of(all_cells)
     h_open = len(open_cells)
     moves = None
+    pull = lambda k, c: (c["grade"] == "open", c["high"] - c["low"], abs(c["mid"]), k)  # noqa: E731
     cand = [(k, c) for k, c in t_cells if c["grade"] != "confirmed" or k in stale_keys]
     if cand:
-        k, c = max(cand, key=lambda kc: (kc[1]["grade"] == "open", kc[1]["high"] - kc[1]["low"], abs(kc[1]["mid"]), kc[0]))
+        k, c = max(cand, key=lambda kc: pull(*kc))
         moves = {"line": k, "label": label[k], "band": num(c["high"] - c["low"], scale),
                  "why": "open" if c["grade"] == "open" else ("stale or undated" if k in stale_keys else f"{c['basis']}")}
     confidence = {
@@ -676,7 +677,7 @@ def build(meta, rows, fx_table, birth_override=None, generated_at=None, inputs_s
                                                              f"(register.py line --key {k} --opened YEAR)",
                             "handover": hand[1] if hand else how,
                             "changes": "unknown size: an open figure could be anything"})
-    for s_ in stale:  # tier 1: today's figure rests on an old or undated reading
+    for s_ in sorted(stale, key=lambda s: pull(s["line"], per_line[s["line"]][as_y]), reverse=True):  # tier 1: today's figure rests on an old or undated reading
         k = s_["line"]
         c = per_line[k][as_y]
         sharpen.append({"tier": 1, "line": k, "year": as_y, "moves": num(c["high"] - c["low"], scale),

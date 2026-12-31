@@ -1,6 +1,6 @@
 # Affairs in Order
 
-Release: plugin 0.2.1
+Release: plugin 0.2.2
 
 For the person left to untangle someone's affairs from bits and pieces: voice notes, one-page
 screenshots, photos of papers, old chats. It builds one docket you can hand to a lawyer or a
@@ -39,6 +39,12 @@ Two skills: **matter-docket** (the first build) and **docket-update** (keeping i
    lawyer sent this." Give it every chat export, including any second number a helper uses and every number or phone of
    your own that you used for the matter.
 
+## Example prompts
+
+- "Someone has died and I have to untangle their affairs. Build me a docket from these: what each paper says and means, what happened in order, and what is missing."
+- "Update the docket. The lawyer sent this."
+- "Which missing paper would make this docket surest, and who do I ask for it? Draft the request and leave it unsent."
+
 ## Work offline, keep control
 
 Ask Claude to keep everything in a folder on storage you own; that is the canonical copy. With
@@ -57,8 +63,9 @@ A small ledger script adds up money owed and banked from your own CSV. Templates
 What runs, sends and fetches: the scripts read only the folders you name and write only to your
 working folder; none sends anything or opens the network. The optional helpers use software already
 on your computer (a local speech model, a PDF library, an installed browser for printing). During an
-update Claude also reads any mail or drive you have connected to it, to find new papers. Nothing is
-sent anywhere by the plugin.
+update Claude also reads any mail or drive you have connected to it, to find new papers. To find the last
+day to file with a public office, Claude searches the web and opens that office's page: the search service
+sees the rule and the country, never a name or a detail of the family. The scripts themselves send nothing.
 Where your Claude surface can start helper agents, Claude may hand each one a role brief from
 `skills/matter-docket/references/roles.md`, with the same limits.
 
@@ -66,10 +73,15 @@ Where your Claude surface can start helper agents, Claude may hand each one a ro
 
 - **This is a research record, not legal advice.** Title, ownership, case status, court orders,
   settlement, fees and anything sent to another party are for your lawyer.
-- **It never tells you a limitation period, appeal window or filing deadline from its own
-  knowledge.** A date in "dates to check with counsel" is the event date plus a period your own
-  lawyer gave, with that source shown, and stays open until your lawyer confirms it in writing.
-- **Nothing is sent, paid, filed or signed by the plugin.** Requests are drafts you send yourself.
+- **It never tells you a limitation period or appeal window from its own knowledge.** A date in
+  "dates to check with counsel" is the event date plus a period your own lawyer or the court gave, with
+  that source shown, and stays open until your lawyer confirms it in writing.
+- **The last day to file a return or a registration with a public office is different.** Claude looks
+  it up on that office's own page or the country's official law site and tells you the day, the page's
+  words, the link and the day it was read. The page for your lawyer lists it as waiting for the lawyer's
+  written word.
+- **Nothing of yours is sent, paid, filed or signed by the plugin.** The one thing that goes out is
+  the search for a filing day: the rule and the country. Requests are drafts you send yourself.
 - **Identity papers are listed, never reproduced;** numbers show the last four digits.
 - Speech recognition and machine translation make mistakes. Their readings stay "inferred" until a
   person who reads the language checks them. A higher confidence in a reading is never advice on
@@ -82,15 +94,28 @@ Claude and any model provider you use process what you give them under their own
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send passwords or card numbers.
 
+## One look, one folder
+
+**The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
+
+**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+
 ## What it runs, reads and sends
 
 - **Needs no connector.** Nothing in the package calls a connector. During an update, Claude looks at a mail
   or drive connection only if you have already connected one yourself (`skills/docket-update/SKILL.md`, "in the
-  working folder and any connected mail or drive first"); without one, it asks you for the papers.
-- **Local scripts, all in `skills/*/scripts/`.** Eight commands are plain Python that uses only the standard library:
+  working folder and any connected mail or drive first"); without one, it asks you for the papers. The same holds
+  for the look for your My Atlas folder (above).
+- **Local scripts, all in `skills/*/scripts/`.** Nine commands are plain Python that uses only the standard library:
   `build_docket.py`, `make_docket.py`, `inventory_dedupe.py`, `parse_chat_export.py`, `people_papers.py`, `hearing_log.py`,
-  `where_it_stands.py` and `payment_ledger.py` (`safe_files.py` is a helper of two of them). They read the files in the folder you name (chat exports,
-  papers, the docket record, your CSV files) and write to your working folder: the docket page, `build-summary.json`,
+  `where_it_stands.py`, `payment_ledger.py` and `look.py` (`safe_files.py` is a helper of two of them). `look.py` gives the page
+  its look and, run by itself, draws a page from a JSON file you name, word for word, and puts it beside that file as a
+  new one, only with `--agreed`, which says that you were told who can open that folder, and so the page, and said yes (on
+  Windows it makes none): what keeps numbers and names off the shared page is in `build_docket.py`.
+  The commands read the files in the folder you name (chat exports,
+  papers, the docket record, your CSV files, your own colours if you give a file with them) and,
+  apart from `look.py` run by itself, write to your working folder:
+  the docket page, `build-summary.json`,
   the evidence register, the chat tables, the hearing and ask log, the private page of where each gap stands, the ledger totals, and,
   in the private folder you name, the people file and its page. None of them imports a
   network module (`urllib`, `http`, `requests` and `socket` appear in none of them), installs anything or schedules anything.
@@ -100,17 +125,18 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
   `to_pdf.py` needs `playwright` and an installed browser, opens only the local file you give it and aborts every
   request that is not a `file:` address (line 48); `render_pages.py` needs `PyMuPDF` (`import fitz`, line 38).
 - **The docket page** has inline styles, no scripts, no fonts, no images fetched and no CDN or other link. Page
-  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 954).
+  images you ask for are embedded from your own folder as `data:` text (`build_docket.py` line 957). On paper, and in
+  a PDF made by printing it, the coloured top band with the mark stays off.
 - **Network:** no script fetches from or sends to any address. The processes the package can start are two: the
-  local detection engine below (`subprocess.run`, `build_docket.py` line 331), and, only if you run the optional
+  local detection engine below (`subprocess.run`, `build_docket.py` line 335), and, only if you run the optional
   `to_pdf.py`, the browser that `playwright` launches (`to_pdf.py` line 46), which is limited to local `file:` addresses (line 48).
 - **The detection engine (optional).** It masks the private details it detects in the page, but for what the built-in screen below shows on purpose: a date, a number with its year that stands by itself, the 64-character fingerprint of a file, and, in the places the next two points name, a row of real dates or court numbers that the engine took for a phone number (30.03.2033 14:30, CS-2033-044). It does not promise to catch every one (some phone-like text, for example, can stay visible), so read the page before you share it. `build_docket.py` looks for a
   folder named by the environment setting `DOCKET_DISCLOSURE_ENGINE`, then for a `vendor/sensitive-data-detectors`
-  folder inside an already installed plugin under `~/.claude*/plugins/cache` (`_engine_dir`, line 201). This package
+  folder inside an already installed plugin under `~/.claude*/plugins/cache` (`_engine_dir`, line 205). This package
   does not download, install or contain it. It is used only when Node 20 or newer is on your path and the folder's
-  SHA-256 digest matches a known release (`_TRUSTED_ENGINES`, line 155). The code is copied into a private temporary
+  SHA-256 digest matches a known release (`_TRUSTED_ENGINES`, line 159). The code is copied into a private temporary
   folder, re-checked, run with `node detect_spans.mjs` for at most 10 seconds with only start-up settings of the
-  environment (`_node_env`, line 307), and the folder is deleted afterwards (`prime_engine`, line 315). The text
+  environment (`_node_env`, line 311), and the folder is deleted afterwards (`prime_engine`, line 319). The text
   goes to that local process on standard input (`detect_spans.mjs` imports only `node:path` and `node:url` and opens no connection). The engine's own code is not part of this package. When Node or the engine is absent,
   the digest does not match or anything goes wrong, the built-in screen is used instead.
 - **The built-in screen.** On the page it withholds a whole text that holds an email address or what reads as a phone
@@ -133,7 +159,7 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
   places only: in a paper's own words, where it counts like a real date does, and in the case of a hearing, when the
   row it stands in there has no plus sign and no figures but such numbers and perhaps clock times. It has to stand by
   itself: one of 40 codes in capitals that courts in England and Wales, India and Oklahoma, the DIFC Courts in Dubai,
-  the UK Supreme Court and the Privy Council put in front of their numbers (`_COURTS`, `build_docket.py` line 1026),
+  the UK Supreme Court and the Privy Council put in front of their numbers (`_COURTS`, `build_docket.py` line 1057),
   then a year from 1900 to 2099 and a number of up to six figures, in either order, joined by dashes or slashes
   (CS-2033-044, CO/3941/2018). So a phone number that is written exactly like that prints there as well (WP-2033-0441).
   What is written in any other way goes by the point above. TEL-2033-0441, HC-MA-512-2031, cs-2033-044 and UKSC
@@ -148,6 +174,10 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE. Do not send 
 In the Claude app: Customize, Plugins, add the marketplace `missinglinks-ai/missing-links-plugin`, choose
 Affairs in Order. In Claude Code: `/plugin marketplace add missinglinks-ai/missing-links-plugin`, then
 `/plugin install founder-evidence-docket@missing-links`.
+
+## What changed in 0.2.2
+
+- 0.2.2: the page wears the Missing Links look and opens with a chain of what the file rests on, the paper that would settle the most drawn as the missing link. On a phone every row of a table becomes a card, so no table slides sideways, and `--tokens` draws the page in your own colours. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". The plugin has an icon of its own, its listing names where to ask for help and the privacy page, and this page gives three things to say to Claude first. This page says what `look.py` does when you run it by itself, and that it shows a file word for word. The last day to file with a public office, such as the return on an inheritance or a registration, is no longer left blank. Claude reads the office's own page or the country's law site and gives you the day with the page's words, the link and the day it was read, for your lawyer to confirm. The search holds the rule and the country, and nothing about the family. A court's period still comes only from the written words of the lawyer, the court or the office. A sheet your lawyer sent is filled as it is laid out, in a copy.
 
 ## What changed in 0.2.1
 

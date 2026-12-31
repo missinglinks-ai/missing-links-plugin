@@ -128,9 +128,10 @@ Read the docs, build the connector, discover at test time that the token endpoin
 ### Good
 
 ```
-One thing before I build: ServiceTrade lists API access under its Premium
-plan, not Select (its pricing page, 30 Dec 2026), so confirm it with them.
-Which plan are you on?
+One thing before I build: ServiceTrade's pricing page (30 Dec 2026) lists
+API access under Premium for fire protection, and "support for custom
+integrations" under Premium for commercial and mechanical service. Neither is
+Select, so confirm it with them. Which plan are you on?
 ```
 
 ---

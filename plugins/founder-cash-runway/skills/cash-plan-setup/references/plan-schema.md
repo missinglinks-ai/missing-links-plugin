@@ -149,7 +149,7 @@ own entities or accounts, are moves and are excluded from spending.
 
 ## Refusal and warning codes
 
-Refusals (exit 3; fix the plan first): DUPLICATE_ID, UNKNOWN_POT, UNMAPPED_LINE,
+Refusals (exit 3; fix the plan first): DUPLICATE_ID, UNKNOWN_POT, RESERVED_POT (no pot may have the id `all`), UNMAPPED_LINE,
 MISSING_SOURCE, BAD_GRADE, BAD_KIND, BAD_TIER, BAD_EVERY, BAD_DIRECTION, BAD_WINDOW,
 BAD_LIKELIHOOD, SIGN_CONVENTION, FX_RATE_MISSING, FUTURE_AS_OF, UNKNOWN_BALANCE,
 PAST_DUE_DATED, PAST_DUE_INFLOW, INTERNAL_AS_INFLOW, UNKNOWN_TARGET, BAD_BASIS, BAD_CONSENT, BAD_SIGNED and BAD_PAID (`signed` and `paid` must be the JSON

@@ -13,6 +13,8 @@ checked later.
 Ask at most one question at a time. The first reply must fit a phone screen; put detail
 below it or offer it on request.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/cash-forecast/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## 1. Find the plan
 
 Look for the plan file in the user's private working folder (ask once where it is). If

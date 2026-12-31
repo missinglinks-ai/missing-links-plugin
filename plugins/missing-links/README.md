@@ -13,6 +13,11 @@ Install it one of two ways. Both give you the released plugin: a new version rea
 - **Claude app (claude.ai, desktop, Cowork):** Customize > Plugins > Add > Add marketplace, enter `missinglinks-ai/missing-links-plugin`, connect GitHub if it asks, then add **Missing Links**. Or, if you were sent a zip: Customize > Plugins > Add > Upload plugin, and choose the zip.
 - **Claude Code:** `/plugin marketplace add missinglinks-ai/missing-links-plugin`, then `/plugin install missing-links@missing-links`. Without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first.
 
+If Claude says a connector gave no tools, add it by hand on claude.ai in a browser or on a computer, not in the phone app: Customize > Connectors > Add custom connector, then start a new chat, on your phone too if you like. The addresses:
+
+- Missing Links: `https://mcp.missinglinks.ai/mcp`
+- Exa Decisions (optional): `https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa&login`
+
 Then:
 
 1. Tell Claude what you want, what you tried and where progress stopped. You can start in chat without connecting anything.
@@ -35,7 +40,7 @@ After that, just bring any decision, choice or stuck goal to Claude. The method 
 
 ## What it costs
 
-Nothing. Missing Links is free for good, and nothing of yours is locked. The Atlas desktop app described further down is a separate product with its own licence.
+Nothing today. Nothing of yours is ever locked. The Atlas desktop app described further down is a separate product with its own licence.
 
 ## What's included: connectors, skills, commands, hooks
 
@@ -126,10 +131,25 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 ## Troubleshooting
 
 - **"Set up Missing Links" does nothing.** Check that the plugin is added and switched on (Customize > Plugins), then start a new chat.
-- **The Missing Links connector shows no tools.** Open the plugin's Connectors tab and sign in. The method still works from your record without it.
+- **The Missing Links connector shows no tools.** Open the plugin's Connectors tab and sign in; if there are still none, add it by hand (see "How to use it"). The method still works from your record without it.
 - **A page looks plain.** The two typefaces come from Google Fonts. Where they cannot load, the page uses your device's own and everything else works.
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
+
+## What changed in 0.3.9 (31 Dec 2026)
+
+- The five plugins that install beside this one now share one look and one folder rule. Their pages wear the colours of the Missing Links pages and open with a chain that shows what the answer rests on. Before the first question Claude looks for a folder named My Atlas among the files of the chat and in a drive you have connected, and it leaves every note there as it is. Each of the five still installs and works by itself.
+- Each plugin's own README says what else changed in it: founder-cash-runway 0.1.10, founder-life-arc 0.1.10, founder-evidence-docket 0.2.2, founder-patent-filing 0.2.10 and plugin-creator 0.1.8.
+- Each of the six plugins has an icon of its own.
+- The icon of Missing Links is its own mark: three links, the middle one broken.
+- Three sentences follow the official pages again: the rule on qualified business income takes up to 20% of that income off, not 20% off the tax; the higher safe harbour starts at USD 75,000 for a married person who files separately; and ServiceTrade lists access for other programs under Premium for fire protection.
+- With the connector there, a new chat looks at the calls you kept and says first which one is overdue or comes next, with its date.
+- Setup looks whether the connector gave its tools. If not, it says in one line what to add and where, and goes on without them. When you skip the questions, you still leave with a first missing link and one useful answer.
+- The radar gets its search when a call is kept, and you see the exact words first. A link without one is named as not watched.
+- Canva: without a template to fill in, Claude copies your own design, one copy for each row, and leaves the original as it is. A photo you say is in Canva already is looked for in your own folders, and a file from your computer goes there only when you chose it and said yes. A free account can upload too.
+- Estimated US tax: the instalment due on 15 January 2027 is worked out as part of 2026, tax already withheld is asked for and counts, and an instalment you missed is shown apart and asked for once.
+- Setup offers Intuit's newer QuickBooks plugin to a business in the United States now. Elsewhere it works from files exported from QuickBooks.
+- What it costs is said in the same words in every place: "Nothing today. Nothing of yours is ever locked." The README, the start page and the onboarding promised more than that before.
 
 ## What changed in 0.3.8 (31 Dec 2026)
 
@@ -189,7 +209,7 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 ## What changed in 0.2.15 (19 Dec 2026)
 
 - The directory edition, the one made for Claude's plugin directory, now says throughout that a record is kept only in your own storage: its README, its setup and its declared setup no longer offer the hosted Missing Links service, which is in the marketplace edition.
-- Feedback has one rule in both editions, in `report.md`: after the word check, and only on your yes to the exact words, the route and, for email, the subject, a report goes to Missing Links support by the first route that applies; a yes for one route never sends by another; an email link only opens a draft in your mail app and you press Send yourself. The hosted connector's own report sending is switched off on the server today, so the delivery rule in `report.md` skips that route.
+- Feedback has one rule in both editions, in `report.md`: after the word check, and only on your yes to the exact words, the route and, for email, the subject, a report goes to Missing Links support by the first route that applies; a yes for one route never sends by another; an email link only opens a draft in your mail app and you press Send yourself. The hosted connector's own report sending was switched off on the server at that release; it has been on since 25 December 2026, and the delivery rule in `report.md` takes that route first.
 - The worked examples in the directory edition ask a question before each file or row they write, and wait for its yes.
 
 ## What changed in 0.2.14 (18 Dec 2026)
@@ -291,4 +311,4 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.8, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.9, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.

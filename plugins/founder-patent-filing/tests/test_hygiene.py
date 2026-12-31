@@ -31,6 +31,8 @@ EMAIL_OK = {"example.com", "example.org", "ipo.gov.uk", "ipos.gov.sg"}
 BRAND = re.compile("missing" + r"\s*" + "links", re.I)
 BRAND_OK = {".claude-plugin/plugin.json", "LICENSE", "README.md"}
 BRAND_MAIL = "missing" + "links.ai"  # the support mailbox, allowed only where the brand is
+# Two files are the family's own, copied in whole, and may name it.
+CARRIED_FILES = {"skills/patent-filing/scripts/look.py", "skills/patent-filing/references/one-folder.md"}
 
 
 def shipped():
@@ -88,7 +90,7 @@ class Hygiene(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_brand_only_where_allowed(self):
-        hits = [rel for _, rel, text in shipped() if rel not in BRAND_OK and BRAND.search(text)]
+        hits = [rel for _, rel, text in shipped() if rel not in BRAND_OK | CARRIED_FILES and BRAND.search(text)]
         self.assertEqual(hits, [])
 
     def test_no_private_names(self):

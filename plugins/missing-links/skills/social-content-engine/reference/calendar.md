@@ -1,3 +1,4 @@
+<!-- Changed by Missing Links: a line on the Canva plan needed for resizing is added (upstream line 95); see NOTICES.md. -->
 # The standing calendar
 
 The calendar is what makes this a content operation rather than a one-off
@@ -93,6 +94,8 @@ job photos.
 One approved design feeds several placements. Resize the approved asset rather
 than generating a new one — it costs a fraction of the quota and keeps the
 campaign visually consistent.
+Resizing in Canva needs Pro or above (https://www.canva.dev/docs/apps/mcp/tools/resize-design/, read 30 Dec
+2026): on Free, the owner makes each other size themselves, or the post keeps one size.
 
 | Source asset | Repurposes into | Size | Caption change |
 |---|---|---|---|

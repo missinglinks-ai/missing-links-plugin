@@ -10,20 +10,41 @@ record they can hand to a lawyer or a relative: every paper with its original, i
 what it states; what happened in order, each line with its evidence; the decisions and why; what is
 missing and who can get it. Keep their words: say "affairs", "papers", "the property", "your lawyer".
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/matter-docket/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## Limits (say them once, early, in one or two lines)
 
 - This is a research record, not legal advice. Title, ownership, case status, orders, settlement,
   fees and anything sent to another party go to a lawyer.
-- Never state a limitation period, appeal window or filing deadline from your own knowledge, even
-  if asked directly, and never say when any period starts, runs or ends, or whether one has started.
-  A period appears only as the lawyer's or the court's own words, quoted, with their source. A date
-  for counsel is the event date plus that period, and stays `open` until the lawyer confirms in
-  writing. If no lawyer or court has given a period in writing, the row says "ask counsel".
+- **The last day to file a return or a registration with a public office is looked up, never left blank:** a
+  succession or inheritance-tax return after a death, registering a death or a property. Open the office's
+  own page, or the country's official law site, now. Search with the rule and the country only, never a name,
+  date, address or number of the family. Check that the rule holds for the date of the event. Give the day it
+  means here, the office, its words, the link and the day you read it, `inferred`, "to be confirmed by your
+  lawyer". If the page leaves a choice, give each day it can mean, the earliest first, and say if that one has
+  passed. Never from memory, a blog or a law firm's page. No official page: "not known: ask the lawyer today".
+  Add that this is the day for that filing only, and that the lawyer should say today whether a shorter time
+  runs for anything else, such as refusing the inheritance. In the record it goes on the missing list, marked
+  `now`: "the lawyer's written word: is <day> the last day for <the return>? (<office>'s page, read <day>)", or
+  "the last day for <the return> is not known: ask the lawyer"; no web address and nobody's name there.
+- **Court periods are different, also when the paper goes to an office:** everything that contests a decision,
+  a claim or somebody's application, or takes or gives up a right (an appeal, an objection, a caveat, refusing
+  an inheritance). Never state such a period from your own knowledge or a web page, even if asked directly, and
+  never say when such a period starts, runs or ends, or whether one has started. It appears only as the lawyer's or the
+  court's own words, quoted, with their source. A date for counsel is the event date plus that period, and stays
+  `open` until the lawyer confirms in writing. If neither gives one, the row says "ask counsel" and the second
+  line of the answer says to ask the lawyer today. When an office's letter in hand names a time to answer, quote
+  its words with its ID in the answer and say the same.
   This holds in drafts to helpers too: a draft asks the lawyer for the period and never tells anyone
   one ("a cheque goes stale after six months" is a period). The same holds for any rate, fee
   percentage, yearly increase or other rule of law: quote it from an official copy the user supplied
   or the lawyer's written word, with its source; a secondary website is not a source.
-- Nothing is sent, paid, filed or signed. Requests to helpers are drafts the user sends.
+- **A sheet the lawyer or an office sent is filled as it is laid out,** in a copy. A copy filled
+  earlier stays: if they want the same name, keep the old one beside it with its date. The docket's own tables
+  come as well when they want a docket. A cell
+  you must leave blank and the family could know (a wedding day, who holds a paper) is a question in
+  the same answer, all of them in one list. A blank with no question beside it is a fault.
+- Nothing of theirs is sent, paid, filed or signed; the search above (the rule and the country, said in the answer) is all that goes out. Requests to helpers are drafts the user sends.
 - A draft says only what the user has decided. When you recommend a change to their plan (a new
   party, a different structure, a different ask, a step they ruled out), put it beside the draft as
   a proposal and leave the draft on what they last decided. Rewrite the draft only after they
@@ -67,8 +88,11 @@ it states nothing about today"). What it means in law is for the lawyer, and the
 2. **Answer from what you read, in the message itself, before any file is written or any script
    runs.** In this order:
    - first line: "Not legal advice; title, case status and any deadline are for your lawyer.";
-   - second line, only if the evidence shows someone about to pay, sign, file or agree something on
-     the user's behalf, or a date within 14 days: say it, with its evidence ID;
+   - second line, only if there is one of these: someone about to pay, sign, file or agree something on
+     the user's behalf; a date within 14 days; a last day to file with a public office that has passed, falls
+     within 90 days or is not known; a decision or letter against the user with nobody's word yet on how long
+     there is to answer it ("ask your lawyer today"). One short line for each, passed days first, then the
+     nearest, with its evidence ID or the office's page;
    - **evidence register**: ID | what it is | date | from whom (channel, number ending) | grade;
    - **chronology**: date | who | what | evidence IDs | basis | grade, sorted by date;
    - **the papers**: one Original | Translation | What it states table per paper (short extracts);
@@ -88,7 +112,9 @@ it states nothing about today"). What it means in law is for the lawyer, and the
    (no `cd`, `&&` or pipes):
    `python ${CLAUDE_PLUGIN_ROOT}/skills/matter-docket/scripts/make_docket.py <evidence> <work>/docket.json <work>/docket --date-order dmy --today YYYY-MM-DD`.
    It creates its folders and builds the register (append-only IDs), a table per chat export, and
-   the dated page; one failed step never stops the others. Exit 0 built, 2 bad input, 3 refused
+   the dated page; one failed step never stops the others. Add `--tokens <their.css>` to draw the
+   page in the person's own colours; a colours file it cannot use is refused before anything is
+   written. Exit 0 built, 2 bad input, 3 refused
    (it prints why: fix the record, never the check).
 4. **Last step, always: the answer to the user**, even if a script failed or a write was refused.
    It stands alone (the reader may see only this message): the tables from step 2, updated with
@@ -222,8 +248,9 @@ with what you have and take the rest through docket-update.
 ## What the docket page contains
 
 Title, version date, last swept, next check by, banners (stale sweep, next check passed, a date to
-check with counsel already passed); how sure it is (level, reason, per matter); the
-not-legal-advice notice; summary; what changed; court events; dates to check with counsel;
+check with counsel already passed); a chain of what the file rests on (papers, voice notes, hearings,
+dates and decisions), with the paper that would settle the most drawn as the missing link; how sure
+it is (level, reason, per matter); the not-legal-advice notice; summary; what changed; court events; dates to check with counsel;
 chronology with basis; decisions; evidence register; the papers (original | translation | what it
 states, key facts, corrections); voice notes; what would make this real (ranked) and unsent drafts;
 who is who and every channel swept; standing rulings; goals; identity papers (listed only);

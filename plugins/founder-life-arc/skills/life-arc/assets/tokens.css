@@ -1,0 +1,15 @@
+/* The names arc.css uses, given their values from the shared Missing Links look, which scripts/look.py puts on the page before
+   this file. For your own colours pass a colours file with --tokens (look.py says how it is written). */
+:root{
+  --font-inter:var(--font-text);
+  --surface:var(--card); --surface-2:var(--wash);
+  --fg1:var(--ink); --fg2:var(--ink2); --fg3:var(--fg2); --border:var(--rule);
+  --primary:var(--ink); --primary-foreground:var(--band-ink);
+  --accent:var(--wash);
+  --success:var(--ok); --destructive:var(--c4); --warning:var(--gold);
+  --chart-1:var(--c1); --chart-2:var(--c0); --chart-3:var(--c3); --chart-4:var(--c2); --chart-5:var(--ink);
+  --brand-gradient:var(--band);
+  --radius:10px; --radius-sm:4px; --radius-md:16px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-16:64px;
+  --motion-std:160ms ease;
+}

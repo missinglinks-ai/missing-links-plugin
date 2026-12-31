@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.9
+Release: plugin 0.1.10
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -59,13 +59,24 @@ It keeps every statement you upload, checksummed, and updates the balance from i
 rolls the last confirmed balance forward from a CSV of them, de-duplicated by reference,
 amount and day, and marks the result as inferred (notices leave out card spending).
 
+## One look, one folder
+
+**The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
+
+**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+
 ## What it runs, reads and sends
 
-- **Runs** one Python script, the engine, with the standard library only; no network calls.
+- **Runs** one Python program, the engine (`cashplan.py` and the files beside it; `runway_page.py` and `look.py`
+  draw its page), with the standard library only; no network calls.
 - **Reads** the files you name and, where you have connected a mail or file source, searches
-  connected sources for bank statements before asking you for them (read only).
-- **Writes** only inside your private folder: the plan, the reading register, `documents/`
-  and the run files you name.
+  connected sources for bank statements before asking you for them (read only), and for your
+  My Atlas folder (above).
+- **Writes** only inside your private folder: the plan, the reading register, `documents/`,
+  the run files you name and, beside the plan, your forecast as a page, a new file each time. Whoever can open that folder can
+  open the page. So before each page Claude looks who can, tells you who that is, or that it cannot tell, and waits for your yes. It
+  fetches nothing when you open it. It shows names, sums and days from the plan and none of its notes. None is drawn on Windows, or while an account in
+  the plan waits for its owner's yes.
 - **Schedules** a re-run only when you agree. Where your Claude surface can run scheduled
   tasks, it may offer once to schedule a weekly or monthly re-run of the check and forecast,
   and it sets one up only after your yes.
@@ -76,7 +87,8 @@ amount and day, and marks the result as inferred (notices leave out card spendin
 
 The plan, balances and exports stay in the private folder you choose; nothing is written
 into the plugin folder. The engine uses the Python standard library only, reads only the
-files you name, makes no network calls and writes only the file named by `--out`; `record` also writes the
+files you name and, beside the plan, the list of the statements you filed (`documents/index.jsonl`), makes no network calls and writes
+only the file named by `--out`; `page` puts its page beside the plan; `record` also writes the
 updated plan and appends to the reading register in your folder, and `intake` also files documents and their index there. The plugin prices a move; you make it. It moves no money, cancels nothing and sends
 nothing, even when a banking or mail tool is connected. Claude
 and any model provider you use process what you share under their own terms.
@@ -88,6 +100,10 @@ only as good as the dated records behind them; every answer says which rows are 
 ## Files and access
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
+
+## What changed in 0.1.10
+
+- 0.1.10: the forecast can be drawn as one page, in the Missing Links look: the answer in a sentence, a chain of what it rests on, how long each pot lasts in every scenario, what buys time, the next 13 weeks, how sure it is and what would make it real. You still get the answer in words first. The page is a new file beside your plan. Before each one Claude looks who can open it there, tells you, and waits for your yes. None is drawn on Windows, or while an account in the plan waits for its owner's yes. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". The plugin has an icon of its own, and its listing names where to ask for help and the privacy page. A pot named "all" is refused with a sentence, because the answers use that word for every pot together. So is a figure of a thousand million million or more, which is a slip of the keys.
 
 ## What changed in 0.1.9
 

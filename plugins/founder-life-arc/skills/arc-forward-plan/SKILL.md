@@ -7,6 +7,8 @@ description: "Plan the way from today's net worth to a goal the person names: mi
 
 The plan starts at today's point on the person's arc, never at a made-up starting value, and works back from a goal they name. Ask at most one clarifying question at a time. Keep the first answer useful on a phone: the goal, the gap between required and on-course at the goal year, the next milestone, how sure, and the top items that would sharpen it.
 
+**Their one folder first.** Before your first question, read `${CLAUDE_PLUGIN_ROOT}/skills/life-arc/references/one-folder.md` and do what it says. It tells how to find the person's own My Atlas folder and what to take from it. No such folder, or no way to reach it: carry on without it, and do not bring it up.
+
 ## Before you start
 
 - Today's point comes from the life arc. If there is no `series.json` in the person's working folder, run the life-arc skill first (at least today's balances). The history anchors the plan.

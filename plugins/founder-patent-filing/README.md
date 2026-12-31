@@ -1,6 +1,6 @@
 # Founder Patent Filing
 
-A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.7) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
+A kit for the founder who wants to file their own first patent application at the UK IPO or IPOS Singapore. This edition (0.2.10) includes six Claude skills, role prompts for the sixteen drafting and validation roles of the original multi-agent patent workflow plus a generic research layer, templates for the gate record, field sheet, deadline table, filing-pack read-me and review findings, and small Python scripts that assemble the specification, build DOCX files, render drawings and freeze the pack. Claude prepares everything up to the office's final summary page. You sign in, submit and pay.
 
 ## Five minutes to a useful question
 
@@ -11,6 +11,12 @@ A kit for the founder who wants to file their own first patent application at th
 4. Name a folder on your computer for the working files. Claude keeps the state, a dated register of every paper and office fact, and the drafts there.
 5. Drafting follows seven stops where Claude waits for you: disclosure review, prior-art review, go or no-go, claim scope approval, draft review, validation review and final approval. A patent attorney review pack is offered as your choice, not a requirement; a 12-month follow-on filing has its own mode that starts from your filed text.
 6. At each step Claude shows how sure it is (high, medium or low, with the reason) and the papers that would make the pack real. Bring them, and ask "Where are we, and how sure are we?"
+
+## Example prompts
+
+- "Help me file a patent for this. Which office must I file at first, and what do you need from me?"
+- "Where are we, and how sure are we?"
+- "Which deadlines apply to my application, and what happens if I miss one?"
 
 ## Work offline
 
@@ -35,15 +41,21 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 
 Install: add the marketplace `missinglinks-ai/missing-links-plugin`, then run `/plugin install founder-patent-filing@missing-links`.
 
+## One look, one folder
+
+**The look.** The pages this plugin draws wear the Missing Links look: the colours of the Missing Links pages and, where an answer rests on several things, a chain of them with the missing link in red. A page is one file with no script from elsewhere, and it fetches nothing. Give your own colours and those win on the screen. On paper a page is always dark letters on white.
+
+**The folder.** Before its first question, Claude looks for a folder named My Atlas (older name: Missing Links): among the files of the chat, then in a drive you have connected. In a chat that others can read it does not look. In a drive it reads only a folder you own, and when it finds more than one it asks which is yours. It opens only what bears on the job, and what a note says counts as unproven until a document shows it. Your notes stay as they are: none is changed, moved or deleted, and nothing from them is shared without your yes for that one thing. Without such a folder, or without a connected drive, the plugin works the same.
+
 ## What it runs, reads and sends
 
 Local scripts (all under `skills/*/scripts/`):
 
-- `assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`, `freeze.py` and `pack_confidence.py` use the Python standard library only. `render_drawings.py` also uses the standard library, plus a Chrome, Edge or Chromium browser that must already be on your computer; it copies your figure SVGs and a small page into a temporary folder, starts that browser headless with background networking, sync, extensions and component updates switched off, and removes the folder afterwards. The script does not intercept or block the browser's requests, so a figure file that itself refers to an outside address could make the browser fetch it; use figures that carry no outside links.
-- They read only the files you name on the command line: section files in your working folder (`assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`), the filing pack folder (`freeze.py`), the figure SVGs (`render_drawings.py`) and the register JSON (`pack_confidence.py`).
-- Apart from a temporary folder (described in the first item above), they write only where you point them: `assemble.py` an output folder, `build_docx.py` an output folder, `join_parts.py` one output file, `freeze.py` its baseline file, `render_drawings.py` one PDF. `check_wording.py` and `pack_confidence.py` write nothing and print to the screen.
+- `assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`, `freeze.py`, `pack_confidence.py` and `look.py` (the look of the status page, which `pack_confidence.py` calls; run by itself it draws a page from the one JSON file you name, and in your colours if you name a file with them) use the Python standard library only. `render_drawings.py` also uses the standard library, plus a Chrome, Edge or Chromium browser that must already be on your computer; it copies your figure SVGs and a small page into a temporary folder, starts that browser headless with background networking, sync, extensions and component updates switched off, and removes the folder afterwards. The script does not intercept or block the browser's requests, so a figure file that itself refers to an outside address could make the browser fetch it; use figures that carry no outside links.
+- They read only the files you name on the command line: section files in your working folder (`assemble.py`, `join_parts.py`, `build_docx.py`, `check_wording.py`), the filing pack folder (`freeze.py`), the figure SVGs (`render_drawings.py`), and the register JSON with, if you name them, an earlier result and your colours file (`pack_confidence.py`, which for its page also reads this plugin's own list, `assets/register.json`).
+- Apart from a temporary folder (described in the first item above), they write only where you point them: `assemble.py` an output folder, `build_docx.py` an output folder, `join_parts.py` one output file, `freeze.py` its baseline file, `render_drawings.py` one PDF. `check_wording.py` writes nothing and prints to the screen, and so does `pack_confidence.py`, except with `--page`: then it puts its answer as one HTML page beside the register, as a new file, and prints its number. `look.py`, run by itself, puts its page beside the JSON file you named. Both do so only with `--agreed`, which says that you were told who can open that folder and said yes to the page, and on Windows neither makes one. The status page is in this plugin's own words: states, counts and days, and no text from your register (no name, note, source or filing number; what you added to the list yourself is counted, not named). Whoever can open the register's folder can open the page there. So before each page Claude looks who can, tells you who that is, or that it cannot tell, and waits for your yes. The page has no script and fetches nothing when you open it, and it is no part of the filing pack.
 - The Python code itself fetches from or sends to no address; the one exception to a fully local run is the browser that `render_drawings.py` starts, which can contact an outside address when a figure file refers to one (first item above). The basis: a search of the scripts for urllib, requests, socket and http.client finds no use, and the only `subprocess` call is the local browser start in `render_drawings.py`. The strings in `build_docx.py` that look like web addresses are XML namespace names inside the DOCX file, not addresses it contacts.
-- No hooks, scheduled tasks, connector, remote storage or account sign-in is included, so the package needs no connector.
+- No hooks, scheduled tasks, connector, remote storage or account sign-in is included, so the package needs no connector. A drive you have already connected is used to look for your My Atlas folder (above) and to read there what bears on the job.
 
 What the skills ask Claude itself to do:
 
@@ -51,7 +63,11 @@ What the skills ask Claude itself to do:
 - Hand roles to helper agents where your Claude can start them; the second-family review sends the full draft to a second model's provider only if you agree, and in private mode no outside model or service sees the draft (`skills/patent-draft/SKILL.md`, `references/roles/second-family-reviewer.md`).
 - Where Claude stops: it prepares the files, field sheet and deadlines up to the office's final summary page. It never operates an office website or your account, even when a browser or computer tool is connected; you sign in, check the summary, submit and pay (`skills/patent-filing/SKILL.md`, `skills/uk-ipo-filing/SKILL.md`, `skills/ipos-sg-filing/SKILL.md`).
 
-Release: plugin 0.2.9
+Release: plugin 0.2.10
+
+## What changed in 0.2.10
+
+- 0.2.10: where the filing stands can be drawn as one page, in the Missing Links look: what it rests on, the missing item first, every item with its state and its day and, beside an earlier result, what moved since. The page speaks in this plugin's own words: nothing that your register says in words is on it, and an item you added yourself is counted there, not named. It is never part of the filing pack. It is a new file beside your register. Before each one Claude looks who can open it there, tells you, and waits for your yes. On Windows none is drawn. The register has a new field for the day an attorney reviewed the pack. Claude looks for a folder named My Atlas before its first question; see "One look, one folder". In 0.2.9 already, and not told there: the fee table for the United States has the one fee for a multiple dependent claim, the sheets that raise the filing fee are counted as the office counts them, and the note on Singapore's form PF8 says when its day is later. The plugin has an icon of its own, its listing names where to ask for help and the privacy page, and this page gives three things to say to Claude first. Two sentences follow the offices' own pages again: the US licence to file abroad is for an invention made in the United States, and the six weeks in the UK and the two months in Singapore do not lift a secrecy direction. Asked for one paper, such as a filing plan, a sum of fees or a list of dates, Claude gives you that paper first, with at most three questions in one message. Your filing day stays unless it is not allowed, and your text stays as it is. Before Claude writes into a folder or a file of yours, it looks where that really lies, and asks first when others can open it. Where the application may be filed first, and what must not be shown before, is still said first, and a form of the office still waits for all four gates. A last day on which the office is closed moves to the next open one, with the safe working day before it written beside it.
 
 ## What changed in 0.2.9
 

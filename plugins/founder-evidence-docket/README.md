@@ -1,6 +1,6 @@
 # Affairs in Order
 
-Release: plugin 0.2.4
+Release: plugin 0.2.5
 
 For the person left to untangle someone's affairs from bits and pieces: voice notes, one-page
 screenshots, photos of papers, old chats. It builds one docket you can hand to a lawyer or a
@@ -175,6 +175,10 @@ In the Claude app: Customize, Plugins, add the marketplace `missinglinks-ai/miss
 Affairs in Order. In Claude Code: `/plugin marketplace add missinglinks-ai/missing-links-plugin`, then
 `/plugin install founder-evidence-docket@missing-links`.
 
+## What changed in 0.2.5
+
+- 0.2.5: the last line of this page now says what the feedback page says about your taps: it counts them, not who you are.
+
 ## What changed in 0.2.4
 
 - 0.2.4: this page ends with a link where you can say, in three taps, whether the plugin helped.
@@ -240,4 +244,4 @@ Affairs in Order. In Claude Code: `/plugin marketplace add missinglinks-ai/missi
   instrument, provision, quote, source and version; `payment_ledger.py` adds up what is owed and banked and
   supplies no rate; a proposal to backdate a paper or pay an official informally is flagged, never arranged.
 
-Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin
+Tell us with three taps whether it helped (that page says it counts the taps, not who you are): https://start.missinglinks.ai/done#plugin

@@ -171,7 +171,8 @@ class Page:
                  {"t": "Money going out", "s": count(len(goes), "bill") + f", {'on its' if len(goes) == 1 else 'each on its'} own date" if goes else "no bill in the plan"}]
         for _, bill, by, gap in self.soon():
             links.append({"t": f"{bill}, {by}", "s": f"missing: {gap}", "missing": True})
-            return {"links": links, "say": f"{gap} more by {by} would cover it."}
+            # bills go first on a day: money is in time only before that day, and on the day itself nothing new is
+            return {"links": links} | ({} if by == day(plan.today) else {"say": f"{gap} more before {by} would cover that bill."})
         top = conf["moves_answer_most"]
         if not top:
             return {"links": links}
@@ -208,32 +209,50 @@ class Page:
         return f'<section class="run"><h2>How long it lasts</h2>{out}</section>' if out else ""
 
     def levers(self) -> list:
-        rows = []
+        rows, plan = [], self.plan
+        first = cp.walk(plan, cp.events_for(cp.compile_scenario(plan, plan.scenarios[0]), plan))["first_cash"]  # the day each pot is short
         for v in self.sim["levers_ranked"]:
             after = v["first_short_after"]  # a move can also be what makes a pot run short, such as a sale that ends an income
             buys = (f"nothing: {self.pot(v['pot'])} " + ("does not run short" if after == "never" else f"runs short in {month(after)} because of it")
                     if v["days_bought"] is None
                     else f"lasts past {self.end}" if v["beyond_horizon"] else f"{v['days_bought']} days")
+            if v["first_short_sooner_on"]:  # never a number of days below zero; within one month, the day
+                buys = f"{self.pot(v['pot'])} runs short sooner, " + (f"in {month(after)}" if after < v["first_short_before"] else f"on {day(v['first_short_sooner_on'])}")
             if v["signed"] is False:
                 buys, hypo, signed_short = "0 days until signed", v["days_bought_if_signed"], v["first_short_if_signed"]
                 if v["first_short_before"] == "never" and signed_short != "never":  # signing is what would make it run short
                     buys += f"; once signed, {self.pot(v['pot'])} runs short in {month(signed_short)} because of it"
                 elif hypo:
                     buys += (f"; lasts past {self.end} once it is" if signed_short == "never" else f"; {hypo} days once it is") if hypo > 0 else f"; once signed, {self.pot(v['pot'])} runs short sooner, in {month(signed_short)}"
+                elif v["lands_after_short_if_signed"]:
+                    short, lands = v["lands_after_short_if_signed"]
+                    buys += f"; {'as planned ' if v['plan_date_too_late'] else ''}too late for the first short day: {self.pot(v['pot'])} runs short on {day(short)}, and this money comes in on {day(lands)}"
+            move = next((m for m in self.plan.levers if str(m.get("id")) == str(v["lever"])), {})
+            line = self.rows.get(str(move.get("target")), {})
+            bill_day = first.get(line.get("pot", v["pot"]))  # of the pot the cut's line is in: a cut need not name a pot
             days = [d for d in (v["act_by"], v["decide_by"]) if d]  # the day it was planned for, and the last one on which it still comes in time
             by = "too late: it needed deciding by " + day(v["decide_by"]) if v["too_late"] else day(min(days)) if days else ""
+            if v["plan_date_too_late"]:  # the start day is no use on the plan's own date, so say what it is for
+                short, planned = map(day, v["plan_date_too_late"])
+                by += (f", to take effect by {short}; the plan has it from {planned}" if v["signed"] is None
+                       else f", to be in before {short}; the plan has it on {planned}")
+            elif v["signed"] is None and not v["too_late"] and bill_day and v["effective_from"] > bill_day.isoformat():
+                by = "it would take effect after the first short day"  # its day would read as in time
             moved = v["other_pots_moved"].items()  # "never" sorts after every month
             more = [f"{self.pot(q)} then lasts {'past ' + self.end if b == 'never' else 'to ' + month(b)}" for q, (a, b) in moved if a < b]
             buys = "; ".join(more if more and v["days_bought"] is None and after == "never" else [buys, *more])
-            costs = [f"{self.pot(q)} then runs short in {month(b)}" for q, (a, b) in moved if b < a]
-            costs += [f"once signed, {self.pot(q)} then runs short in {month(b)}" for q, (a, b) in v["other_pots_moved_if_signed"].items() if b < a]
-            move = next((m for m in self.plan.levers if str(m.get("id")) == str(v["lever"])), {})
-            line, left = self.rows.get(str(move.get("target")), {}), Decimal(str(move.get("scale", 0)))
+            sooner = v["other_pots_sooner"]  # by the day: two days in one month are one month
+            costs = [f"{self.pot(q)} then runs short " + (f"in {month(b)}" if b < a else f"sooner, on {day(sooner[q])}") for q, (a, b) in moved if q in sooner]
+            sooner = v["other_pots_sooner_if_signed"]
+            costs += [f"once signed, {self.pot(q)} then runs short " + (f"in {month(b)}" if b < a else f"sooner, on {day(sooner[q])}")
+                      for q, (a, b) in v["other_pots_moved_if_signed"].items() if q in sooner]
+            left = Decimal(str(move.get("scale", 0)))
             if line.get("to_pot") is not None and left < 1:  # what one pot no longer sends, the other one no longer gets
                 pct = round(100 * (1 - left))  # a rounded 0 or 100 would say nothing changes, or that nothing is left
                 less = "nothing more" if not left else "less than 1% less" if pct == 0 else "more than 99% less" if pct == 100 else f"{pct}% less"
                 costs.insert(0, f"{self.pot(line['to_pot'])} gets {less} from {self.lines[str(line['id'])]}")
-            costs += [f"ends {self.lines.get(str(x), 'a line that is not in the plan')}" for x in v["income_lost_lines"]]
+            for key, says in (("income_lost_lines", "ends"), ("income_lost_lines_if_signed", "once signed, ends")):
+                costs += [f"{says} {self.lines.get(str(x), 'a line that is not in the plan')}" for x in v[key]]
             rows.append([v["name"], buys, by, "; ".join(costs) or "nothing in another pot"])
         return rows
 

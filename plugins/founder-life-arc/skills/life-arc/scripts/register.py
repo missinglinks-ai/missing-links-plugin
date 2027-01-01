@@ -44,7 +44,7 @@ BASES = ("live", "record", "ledger", "user-stated", "estimate", "interpolated")
 ALIASES = {"memory": "user-stated"}
 CONFIRMING = ("live", "record", "ledger")
 VALUATIONS = ("market", "appraisal", "offer", "book", "cost", "statement")
-VERSION = "0.1.12"
+VERSION = "0.1.13"
 
 
 class BadInput(Exception):

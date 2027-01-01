@@ -34,7 +34,8 @@ Add `--table` (not with `page`) for a readable table on stderr; `--today` sets t
 2. **Events**: every occurrence of every recurring line and every dated obligation from the
    date of read to the horizon end, plus inflows. A move to another of your pots is one
    event: one pot falls, the other rises, the total is unchanged.
-3. **Order**: by date; on the same day, money out before money in (the cautious order).
+3. **Order**: by date; on the same day, bills and moves between your own pots before other money in (the cautious order). A move
+   and a bill of one day go in the order of their ids, so a move can be in before a bill of that day.
 4. **Short**: the first date a pot's cash falls below its `floor`. "Wealth runs out" is the
    first date cash plus wealth falls below it.
 5. **Month end**: positive cash earns its pot's weighted `yield_annual / 12`; wealth grows by
@@ -64,11 +65,17 @@ not short within the horizon.
 Each lever is applied to the base plan case on its own. "Days bought" is the change in the
 pot's first-short date; a lever that carries the pot past the horizon is marked so. Other
 pots whose date moves are listed, because a cut in one pot can be a cost in another.
+A pot that a move makes short sooner is listed with that day, also within the same month (`other_pots_sooner`). A move can
+also make its own pot short sooner, such as a signed sale that ends an income: `first_short_sooner_on` gives that day, and it
+is said in words, never as a number of days below zero.
 A lever that brings money in (an `inflow` or a `sell`) follows the same signed-only rule as an inflow:
 only `signed: true` (the JSON boolean, backed by a signed document) counts, so an unsigned one buys 0 days
 and its effect if signed is shown apart as `days_bought_if_signed`, with the month its own pot would then run short
 (`first_short_if_signed`) and the other pots whose date would move (`other_pots_moved_if_signed`): say both, because signing
-can be what makes a pot run short. An unsigned sale also ends no income.
+can be what makes a pot run short. A pot that signing would make short sooner is listed with that day, also within the
+same month (`other_pots_sooner_if_signed`). Money that comes in on or after the day its own pot first runs short does not
+move that day, though it may cover later ones: `lands_after_short_if_signed` gives that day and the day the money comes in. An unsigned sale ends no income;
+the lines it would end once signed are `income_lost_lines_if_signed`.
 
 ## Burn against plan
 

@@ -81,5 +81,6 @@ Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 - 0.1.9: when you have a My Atlas folder and an older one named Missing Links as well, Claude reads My Atlas and no longer asks which one is yours.
 - 0.1.10: the storyboard guide and the skill now say the same: the link drawn as missing is always one of the steps marked MISSING.
 - 0.1.11: this page ends with a link where you can say, in three taps, whether the plugin helped.
+- 0.1.12: the last line of this page now says what the feedback page says about your taps: it counts them, not who you are.
 
-Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin
+Tell us with three taps whether it helped (that page says it counts the taps, not who you are): https://start.missinglinks.ai/done#plugin

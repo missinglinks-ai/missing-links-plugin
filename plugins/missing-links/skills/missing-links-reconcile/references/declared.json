@@ -1,8 +1,8 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.3.13",
- "made": "2027-01-01",
+ "version": "0.3.16",
+ "made": "2027-01-02",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
   {
@@ -719,6 +719,9 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell, and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. 0.3.11 retires the reports folder and the start page's morning-check step that read its receipts.",
  "changes": [
+  "0.3.16: founder-cash-runway 0.1.16 asks for the money before the day of a shortfall, not by it, and leaves that line out on the day itself; for a cut without a lead time that would take effect after the first short day of the pot its line is in, the page gives no start day and says so; its notes and instructions say less where they said more than the plugin does",
+  "0.3.15: founder-cash-runway 0.1.15 gives the last day to start a sale or other money coming in as one day earlier, so that the money is in before the first short day, counts the notice of a cut in its last day, says, for money coming in with a lead time, or a cut with a lead time that names the pot its line is in, that can still be started in time, what the start day is for when the date in the plan is too late, and draws the page also when a date in the plan is written another way",
+  "0.3.14: founder-cash-runway 0.1.14, for money not signed yet, says when signing would make another account run short sooner even within the same month, names the income a sale would end, and says when the money comes too late for the first short day, and for a signed sale or a cut too says when another account runs short sooner within the same month, and says in words, not as days below zero, when its own account does; the brand page is named with its date from the first step and a person with only the older folder Missing Links keeps it there; the README says the record is not kept in My Atlas, names start.missinglinks.ai, and the closing line of the six plugins says what the feedback page counts",
   "0.3.13: the list of missing links is saved in the one folder My Atlas, and an older folder Missing Links is still used by a person who has only that one; a US estimated tax payment due today counts in the step that splits the rest into payments; founder-cash-runway 0.1.13 says when money not yet signed would make an account run short, and no longer rounds a small change to 0 or 100 percent; each plugin README ends with a link to say whether it helped",
   "0.3.12: founder-cash-runway 0.1.12 names the month when a move is itself what makes an account run short, and the day the count stops; a US estimated tax payment that is due today counts as still to pay; the start page and the setup check no longer speak of a folder for reports or of a yes at setup; the onboarding and the start page tell the Atlas app for the computer, which exists and has a price, apart from Atlas inside Claude, which is still to come; plugin-creator 0.1.10 agrees with itself on the missing step",
   "0.3.11: a report goes by email, by the first route in report.md that applies after the word check and the person's yes to the exact words, the route and the subject; the reports folder is retired with its receipts, Receipt-card answers and follow-up files, and reconcile offers to stop each share on the folder, its lanes and single files in it, each on a yes, keeping the person's files and never deciding that nobody else can read them; the start page's morning check drops its receipts step",
@@ -759,11 +762,11 @@
  },
  "files_sha256": {
   ".claude-plugin/icon.png": "7a609c4950838967420729b368952ba47e0435a7b3b067d9de63ba516b07ede6",
-  ".claude-plugin/plugin.json": "1e19dab1754bc195694fd07a2ed3fb853e4ce93c86a777b7dc2548833720fb5d",
+  ".claude-plugin/plugin.json": "30d231a0d98c87a09bbd9f9d951578848c6bd50a35dd12040b6de85b65d353da",
   ".mcp.json": "accf8da76cedbcde101688b7c01175d2a027d16487b29ac734bdf58da5cdcf4b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
   "NOTICES.md": "cd77fa087f58e497367d737b0c812a5ea365fceb9add2e3ded53f7bb0d1d26b3",
-  "README.md": "af0308773f76db25ed5acb75506fc83cb09a50fb515320bf1b39b94939c6aab9",
+  "README.md": "4778586e7cf43f730e67bb4b09dc56cc426b5765d06d50308ccd610a7801174f",
   "commands/onboarding.md": "06bf9e11a1dff973da950585299bc327432a3d1fc81843f855f74a7c90f61388",
   "commands/setup.md": "e172c8ab660cd774ce5774234038489150cb06c5d242b0674619f1bdefd0b039",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",
@@ -797,7 +800,7 @@
   "skills/atlas-gap-discovery/SKILL.md": "c18bf2eef1bfc080c76c442d310233fde859d250a82c57875c6933175b407996",
   "skills/atlas-gap-discovery/references/ATLAS-CORE.md": "5a551d2a2767d2191f4b11f6649c3b34f4a4896206e7d65ac4d77435a7a7d268",
   "skills/atlas-radar/SKILL.md": "cbd30e8bb0ca9fbcdaaeaec311d7f64bff64cc7dc1265d1e2d0d4e94c8bbec47",
-  "skills/brand-style/SKILL.md": "8d28856adc2773d28c85bf69ee2cfcfe3afe1721d22415028bcc3bda94390db0",
+  "skills/brand-style/SKILL.md": "4a47b3e096311468c24241e29b8268248f317b97e8826568ce6fb399857c6214",
   "skills/build-agent/SKILL.md": "6ae3475be62eed95fb9c9637017551b2fcdf819856e8aad14ec4499f24243e19",
   "skills/build-agent/reference/capture.md": "27e0463699151e1125d57ee2718fb67f90f26efeca64a2d7a60033cf877d3f5e",
   "skills/build-agent/reference/gotchas.md": "9805b382bd58011efa3ad964f832d80ce2aa44340083cda1fc4dbe205461a605",
@@ -966,7 +969,7 @@
   "skills/one-onboarding/SKILL.md": "04fbd5befa22a25f53b695f628d784d19eb74121f2bd97af17bf3fd15685639a",
   "skills/one-onboarding/references/hand-off.md": "85594028692efbff72f8902b1ba0308b58cc872fd189fbe584eafe0a63f4b75d",
   "skills/one-onboarding/references/question-map.md": "76afb97b3e38797e4ba47fce7f1147cd6e092190d9f39edfd28f36b13459d80c",
-  "skills/one-onboarding/references/seed-brand.md": "48a774f15a0fe3e3cf98eb6760ec3bffe359beded08c258e228802d1f1fa8346",
+  "skills/one-onboarding/references/seed-brand.md": "23ea0ad93941137effe664aa98aa756dec4084881e5daf5272d470fe4539af0d",
   "skills/one-onboarding/references/seed-lattice.md": "0e646b76e7267dc9a86ae08f0606ee578762ff35a37b335756fe6201e67f472f",
   "skills/one-onboarding/references/seed.md": "dd5a7ce12ad74b1e87facfebda8cb0786c3aef6e3d34a15ad629927b83eb4d64",
   "skills/pay-the-bills/SKILL.md": "5bc0a29cf40e876b1507b9379ee5d650d2f45a34a52a712298ebf735dcbb3b9a",
@@ -1012,7 +1015,7 @@
   "small-business/LICENSE": "a6946284993aeec75c7d75906064b66210c46051e562077efb30eb6dcfe72e26",
   "small-business/README.md": "284b9e617dd76389ef9af7f839c6f1f6293658626e4bfa2edffb29e4151bcfbe",
   "small-business/plugin.json": "b62fb6316a89b103d76655141d126947eec0f283c197873030c8e2e37f50a256",
-  "tests/bundled.json": "5c214a7ab46cedd05430a6e5cd62e19b371229653e6e8e9ce1754e92e3794572",
+  "tests/bundled.json": "f82a10cef5ea85490e30b50e9d55b4fac80bd9bcdd16a5176e89ea049f497414",
   "tests/regression.py": "1d8b84319eea46d9ff2a1887b58a0956b00846c8b1afaba68569413a6a3d1822",
   "tests/test_check_report.py": "8f1e704e0c4b849bd018762ba63cef57322fe5f4420060f312f65fe1b4fdd7aa",
   "tests/test_fix_a_gap.py": "ccd76532127295b81ed9d7329a4e4a46c6b1403a01a0d9068e748ef7a7dd25e4",
@@ -1021,7 +1024,7 @@
   "tests/test_one_plugin.py": "3478da03eab04ac6d600ead6ef2738969b8770b95287bb3728965c149c6f06e8",
   "tests/test_report_callers.py": "817283a5d60ee0b615b92918a6c2796bd94348a8598eae511c754e9706be3508",
   "tests/test_seed.py": "71158d03a61010f039bbdf656733c354c17a26997e9de8693aa5d7cf90a1857e",
-  "tests/test_seed_brand.py": "bf820c4f7bd6d7525af5c43a6db70a49364a669a0b7c55a3a49c4729a0dce962",
+  "tests/test_seed_brand.py": "4eab06bf592d45af303068d924c124d9a13fd36265e177ce69922885937f8cf5",
   "tests/test_seed_lattice.py": "5d9b4ffaaf1077b6bb1f6998d759f6dc1ee484a2cca57ee84f2f15ec54ed2b0f",
   "tests/test_waiting_and_setup.py": "b6c6a24ba76f154807142bf1d7a0ceb9acb3ce87b6e21f613a6dbf2d4179eb76"
  }

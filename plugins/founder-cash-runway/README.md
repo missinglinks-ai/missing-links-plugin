@@ -1,6 +1,6 @@
 # Founder Cash Runway
 
-Release: plugin 0.1.13
+Release: plugin 0.1.16
 
 Three questions a founder or a household asks, in this order over time:
 
@@ -101,6 +101,28 @@ only as good as the dated records behind them; every answer says which rows are 
 
 Licence: Functional Source License 1.1 (FSL-1.1-ALv2); see LICENSE.
 
+## What changed in 0.1.16
+
+- 0.1.16: the line under the page's chain now asks for the money before the day it names, not by that day, because bills go first on a day; when that day is the day the plan is read, the line is left out.
+- 0.1.16: for a cut without a lead time that would take effect after the first short day of the pot its line is in, the page says so under "Start by" and gives no start day.
+- 0.1.16: this page and the instructions for Claude now say less where they said more than the plugin does: about start days, the order of one day's moves and the missing link in the chain.
+
+## What changed in 0.1.15
+
+- 0.1.15: for a sale or other money coming in that takes time, the last day to start it is now one day earlier. Bills go first on a day, so money that came in on the first short day itself was too late for it, and the start day the page gave could bring the money in only on that day.
+- 0.1.15: for a cut that needs more notice than its lead time, the last day to start it now counts the notice.
+- 0.1.15: for money coming in with a lead time, or a cut with a lead time that names the pot its line is in, when there is still time to start it but the plan's own date is too late for the first short day, the page says what the start day is for and names the date the plan has.
+- 0.1.15: a date written another way, such as 20270615, no longer leaves you without a page.
+
+## What changed in 0.1.14
+
+- 0.1.14: for money that is not signed yet, the page now says when signing would make another account run short sooner, even within the same month. It could say "nothing in another pot" before.
+- 0.1.14: for a signed sale or other money coming in, a cut, or a changed transfer, the page now also says when it makes another account run short some days sooner within the same month. It did not say that before.
+- 0.1.14: when a signed move makes its own account run short sooner, the page says so in words and names the month, or the day if the month stays the same. It showed a number of days below zero before.
+- 0.1.14: for a sale that is not signed yet, the page names the income that would end once it is signed. It did not before.
+- 0.1.14: when such money comes in too late for the day an account first runs short, the page gives that day and the day the money comes in. It showed only "0 days until signed" before.
+- 0.1.14: the last line of this page now says what the feedback page says about your taps: it counts them, not who you are.
+
 ## What changed in 0.1.13
 
 - 0.1.13: for money that is not signed yet, such as a sale you are still talking about, the page says if signing it would make an account run short, or run short sooner, and names the month. It did not say this before. Where signing brought the date forward for the same account, it showed a number of days below zero.
@@ -166,4 +188,4 @@ Rules learned from corrections on real cash runs (`skills/cash-forecast/referenc
 - Every simulation is labelled NOT_BACKTESTED: scenario dates, not measured probabilities.
 - Guidance on notices and feeds, mixed transfers, buffer sizing and refill, cut order, a person's own account, and tying the engine to the user's own sum.
 
-Tell us with three taps whether it helped: https://start.missinglinks.ai/done#plugin
+Tell us with three taps whether it helped (that page says it counts the taps, not who you are): https://start.missinglinks.ai/done#plugin

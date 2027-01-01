@@ -38,9 +38,9 @@
      "from": "small-business/skills/brand-style/SKILL.md",
      "sha256": "b06134f27075d5c53200ac37fb2ef8035ada671cf72c3dcac62b9b7afe9ed5ff",
      "changed": {
-      "sha256": "8d28856adc2773d28c85bf69ee2cfcfe3afe1721d22415028bcc3bda94390db0",
+      "sha256": "4a47b3e096311468c24241e29b8268248f317b97e8826568ce6fb399857c6214",
       "removed": "",
-      "edited": "28, 30-31"
+      "edited": "29, 31-32"
      }
     },
     "skills/build-agent/SKILL.md": {

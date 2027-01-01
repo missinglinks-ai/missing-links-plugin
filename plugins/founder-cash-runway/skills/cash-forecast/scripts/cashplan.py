@@ -29,7 +29,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 SCHEMA = "cash-plan/1"
-VERSION = "0.1.13"
+VERSION = "0.1.16"
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
 SEED = 20270101
@@ -122,6 +122,31 @@ def day(value, where: str) -> dt.date:
         raise BadInput(f"{where}: not an ISO date: {value!r}") from None
 
 
+def iso(raw):
+    """A date in any spelling day() reads (20270615, 2027-W24-2) as 2027-06-15. What it cannot read stays as written,
+    and is refused by name where it is used."""
+    try:
+        return day(raw, "date").isoformat()
+    except BadInput:
+        return raw
+
+
+def iso_dates(doc) -> None:
+    """Every date of a plan as YYYY-MM-DD, in place, so that no later step, the page among them, meets another spelling.
+    Named place by place: "from" in a lever or a scenario change is a day, in a transfer it is an account."""
+    rows = lambda key: [r for r in doc.get(key, []) if isinstance(r, dict)]  # noqa: E731
+    changes = [c for s in rows("scenarios") for c in s.get("changes", []) if isinstance(c, dict)]
+    lines = [r for key in ("obligations", "recurring", "inflows") for r in rows(key)]
+    lines += [c["add"] for c in changes if isinstance(c.get("add"), dict)]
+    for found, keys in ((rows("accounts"), ("as_of", "reconciled_on", "stops_on")), (lines, ("date", "start", "end", "paid_through")),
+                        (rows("levers"), ("date", "from")), (changes, ("from",)), (rows("recent_transfers"), ("date",))):
+        for row in found:
+            row.update({k: iso(row[k]) for k in keys if row.get(k) is not None})
+    for row in lines:
+        if isinstance(row.get("window"), list):
+            row["window"] = [iso(x) for x in row["window"]]
+
+
 def rate_note_ok(note, as_of) -> bool:
     """True only when a text fx_as_of starts with a real ISO day equal to the balance's as-of day and carries a
     source after it. "unknown", junk, a different day or a bare date is not enough."""
@@ -206,6 +231,7 @@ class Plan:
     def __init__(self, doc: dict, today: dt.date):
         if doc.get("schema") != SCHEMA:
             raise BadInput(f"plan schema must be {SCHEMA!r}")
+        iso_dates(doc)
         self.doc = doc
         self.today = today
         self.currency = str(doc.get("currency", ""))
@@ -841,11 +867,11 @@ def rank_levers(plan: Plan):
                 {"target": lv["target"], "scale": lv.get("scale", 0), "from": eff.isoformat()}]
         elif lv.get("type") in ("inflow", "sell"):
             amt = money(lv["amount"], f"lever {lv['id']}.amount")
-            lands = lv["date"]
+            planned = day(lv["date"], f"lever {lv['id']}.date")
+            lands = planned.isoformat()
             if lv.get("lead_days") is not None:  # a slow lever: the money lands no earlier than its lead time
                 lead = lead_days_of(lv)
-                eff = max(day(lv["date"], f"lever {lv['id']}.date"),
-                          add_days(plan.today, lead, f"lever {lv['id']}.lead_days"))
+                eff = max(planned, add_days(plan.today, lead, f"lever {lv['id']}.lead_days"))
                 act_by = add_days(eff, -lead, f"lever {lv['id']}.lead_days")  # the decision date: lead time counted back
                 lands = eff.isoformat()
             add = {"section": "inflows", "id": f"lever-{lv['id']}", "pot": lv["pot"], "amount": amt,
@@ -863,23 +889,39 @@ def rank_levers(plan: Plan):
         pot = lv.get("pot", "all")
         b, a = base["first_cash"][pot], res["first_cash"][pot]
         bought = None if b is None else ((a - b).days if a else (plan.end - b).days)
-        hypo = if_signed = None
-        others_if_signed = {}
+        sooner = {q: res["first_cash"][q].isoformat() for q in plan.pots
+                  if q != pot and res["first_cash"][q] and (base["first_cash"][q] is None or res["first_cash"][q] < base["first_cash"][q])}
+        hypo = if_signed = late = None
+        others_if_signed, sooner_if_signed = {}, {}
         if if_signed_changes is not None:
             then = walk(plan, events_for(compile_scenario(plan, {"id": sc["id"], "changes": if_signed_changes}), plan))["first_cash"]
             ha = then[pot]
             others_if_signed = {q: [ym(base["first_cash"][q]), ym(then[q])] for q in plan.pots if q != pot and base["first_cash"][q] != then[q]}
+            sooner_if_signed = {q: then[q].isoformat() for q in plan.pots
+                                if q != pot and then[q] and (base["first_cash"][q] is None or then[q] < base["first_cash"][q])}
             hypo = None if b is None else ((ha - b).days if ha else (plan.end - b).days)
             if_signed = ym(ha)
+            if b is not None and day(lands, f"lever {lv['id']}.date") >= b:  # bills go first on a day, so that day is too late as well
+                late = [b.isoformat(), lands]
         lead = lead_days_of(lv) if lv.get("lead_days") is not None else None
-        decide_by = add_days(b, -lead, f"lever {lv['id']}.lead_days") if (lead is not None and b is not None) else None
+        # The last day to start. A cut covers the bills of the day it bites, and waits for its notice as well as its
+        # lead (`notice` is the longer of the two). Bills go first on a day, so money has to be in the day before.
+        cut = lv.get("type") == "cut"
+        decide_by = planned_late = None
+        if lead is not None and b is not None:
+            decide_by = add_days(b, -(notice if cut else lead + 1), f"lever {lv['id']}.lead_days")
+            if decide_by >= plan.today and (eff > b if cut else eff >= b):  # there is time, but not on the plan's date
+                planned_late = [b.isoformat(), eff.isoformat()]
         out.append({"lever": lv["id"], "name": lv.get("name", lv["id"]), "pot": pot,
                     "first_short_before": ym(b), "first_short_after": ym(a),
                     "lead_days": lead,
                     "decide_by": decide_by.isoformat() if decide_by else None,
-                    "too_late": bool(decide_by and decide_by < plan.today),
+                    "too_late": bool(decide_by and decide_by < plan.today), "plan_date_too_late": planned_late,
+                    "first_short_sooner_on": a.isoformat() if a and b and a < b else None, "other_pots_sooner": sooner,
                     "days_bought": bought, "signed": None if lv.get("type") == "cut" else signed,
-                    "days_bought_if_signed": hypo, "first_short_if_signed": if_signed, "other_pots_moved_if_signed": others_if_signed, "beyond_horizon": a is None and b is not None, "grade": "inferred",
+                    "days_bought_if_signed": hypo, "first_short_if_signed": if_signed, "other_pots_moved_if_signed": others_if_signed,
+                    "other_pots_sooner_if_signed": sooner_if_signed, "lands_after_short_if_signed": late,
+                    "income_lost_lines_if_signed": [] if if_signed_changes is None else list(lv.get("stops", [])), "beyond_horizon": a is None and b is not None, "grade": "inferred",
                     "notice_days": notice, "effective_from": eff and eff.isoformat(),
                     "act_by": act_by and act_by.isoformat(), "income_lost_lines": list(lv.get("stops", [])) if signed else [],
                     "other_pots_moved": {q: [ym(base["first_cash"][q]), ym(res["first_cash"][q])] for q in plan.pots

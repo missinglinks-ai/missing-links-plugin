@@ -95,7 +95,7 @@ class RunwayPage(unittest.TestCase):
         _, _, answer, html = self.page(plan)
         self.assertEqual(answer, "home cannot pay rent on 1 March 2027: USD 1,000 short.")
         self.assertEqual(re.findall("<li class=miss>(.*?)</li>", html), ["<span>rent, 1 March 2027</span><small>missing: USD 1,000</small>"])
-        self.assertIn("USD 1,000 more by 1 March 2027 would cover it.", self.words(html))
+        self.assertIn("USD 1,000 more before 1 March 2027 would cover that bill.", self.words(html))
         self.assertIn("in 1 account<", html)
         self.assertNotRegex(html, r"\b1 (accounts|days|lines|bills)\b")
         plan["pots"][0]["floor"], plan["accounts"][0]["balance"] = "4000", "6500"
@@ -343,10 +343,104 @@ class RunwayPage(unittest.TestCase):
         plan["accounts"][1]["balance"] = "100"
         self.assertIn("shop then runs short in February 2027", table("No more help", target="help", scale="0", pot="home"))
 
+    def test_money_not_signed_an_earlier_day_in_the_same_month_is_told(self):
+        plan = tiny_plan()
+        plan["pots"].append({"id": "shop", "floor": "0"})
+        plan["accounts"].append(dict(plan["accounts"][0], id="till", pot="shop", balance="500"))
+        plan["recurring"] += [dict(plan["recurring"][0], id="stall", pot="shop", amount="200", day=20),
+                              dict(plan["recurring"][0], id="fees", name="Fees", direction="in", pot="shop", amount="150", day=5)]
+        plan["levers"] = [{"id": "x", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "10", "date": "2027-02-01",
+                           "signed": False, "stops": ["fees"]}]
+        lever = lambda: run(["simulate", "--plan", str(self.d / "plan.json"), "--runs", "20", "--today", TODAY])[1]["result"]["levers_ranked"][0]
+        table = lambda: self.words(re.search("<h2>What buys time</h2>.*?</table>", self.page(plan)[3])[0])
+        said = table()
+        v = lever()
+        before, after = v["other_pots_moved_if_signed"]["shop"]
+        self.assertNotEqual(before, after)  # a month earlier: the month is named
+        self.assertIn(f"once signed, shop then runs short in {runway_page.month(after)}; once signed, ends Fees", said)
+        plan["accounts"][1]["balance"], plan["recurring"][-1]["amount"] = "100", "100"
+        plan["recurring"][-2].update(amount="300", day=25, start="2027-02-01")
+        plan["obligations"] = [{"id": "tax", "pot": "shop", "class": "rent", "amount": "150", "date": "2027-02-10", "grade": "confirmed", "source": "made-up bill"}]
+        said = table()
+        v = lever()
+        self.assertEqual(v["other_pots_moved_if_signed"]["shop"], ["2027-02", "2027-02"])  # the same month, days earlier
+        self.assertEqual(v["other_pots_sooner_if_signed"], {"shop": "2027-02-10"})
+        self.assertIn("once signed, shop then runs short sooner, on 10 February 2027; once signed, ends Fees", said)
+        self.assertNotIn("nothing in another pot", said)
+
+    def test_money_not_signed_the_income_it_would_end_is_named_when_nothing_runs_short(self):
+        plan = tiny_plan()
+        plan["accounts"][0]["balance"] = "1000000"
+        plan["recurring"].append(dict(plan["recurring"][0], id="fees", name="Fees", direction="in", amount="10"))
+        plan["levers"] = [{"id": "x", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "10", "date": "2027-02-01",
+                           "signed": False, "stops": ["fees"]}]
+        said = self.words(re.search("<h2>What buys time</h2>.*?</table>", self.page(plan)[3])[0])
+        self.assertIn("once signed, ends Fees", said)
+        self.assertNotIn("nothing in another pot", said)
+
+    def test_money_not_signed_that_comes_after_the_day_cash_runs_short_is_said_to_be_late(self):
+        plan = tiny_plan()  # its rent cannot be paid on 1 May 2027
+        sale = {"id": "van", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "30000", "signed": False}  # enough for every later month
+        for lands, late in (("2027-06-15", "15 June 2027"), ("2027-05-01", "1 May 2027"), ("2027-04-01", None)):
+            plan["levers"] = [dict(sale, date=lands)]
+            said = self.words(re.search("<h2>What buys time</h2>.*?</table>", self.page(plan)[3])[0])
+            self.assertIn("0 days until signed", said)
+            if late:
+                self.assertIn(f"too late for the first short day: home runs short on 1 May 2027, and this money comes in on {late}", said)
+            else:
+                self.assertNotIn("too late for the first short day", said)
+            self.assertNotIn("does not help", said)
+
+    def test_a_signed_move_an_earlier_day_in_another_pot_is_told_in_the_same_month(self):
+        plan = tiny_plan()
+        plan["pots"].append({"id": "shop", "floor": "0"})
+        plan["accounts"].append(dict(plan["accounts"][0], id="till", pot="shop", balance="100"))
+        plan["recurring"] += [dict(plan["recurring"][0], id="stall", pot="shop", amount="300", day=25, start="2027-02-01"),
+                              dict(plan["recurring"][0], id="fees", name="Fees", direction="in", pot="shop", amount="100", day=5)]
+        plan["obligations"] = [{"id": "tax", "pot": "shop", "class": "rent", "amount": "150", "date": "2027-02-10", "grade": "confirmed", "source": "made-up bill"}]
+        move = {"id": "x", "name": "Sell the van", "pot": "home", "amount": "10", "date": "2027-02-01", "signed": True, "stops": ["fees"]}
+
+        def told(lever, costs):
+            plan["levers"] = [lever]
+            said = self.words(re.search("<h2>What buys time</h2>.*?</table>", self.page(plan)[3])[0])
+            v = run(["simulate", "--plan", str(self.d / "plan.json"), "--runs", "20", "--today", TODAY])[1]["result"]["levers_ranked"][0]
+            self.assertEqual(v["other_pots_moved"]["shop"], ["2027-02", "2027-02"])  # the same month, days earlier
+            self.assertIn(costs, said)
+            self.assertEqual(v["other_pots_sooner"], {"shop": "2027-02-10"})
+            self.assertNotIn("once signed", said)
+            self.assertNotIn("nothing in another pot", said)
+
+        for kind in ("sell", "inflow"):
+            told(dict(move, type=kind), "shop then runs short sooner, on 10 February 2027; ends Fees")
+        # a cut of what one pot sends to the other
+        plan["recurring"][-1] = dict(plan["recurring"][0], id="send", name="Send", amount="100", day=5, to_pot="shop")
+        told({"id": "x", "name": "Send nothing", "type": "cut", "target": "send", "scale": "0", "pot": "home"},
+             "shop gets nothing more from Send; shop then runs short sooner, on 10 February 2027")
+
+    def test_a_signed_move_that_makes_its_own_pot_short_sooner_is_said_in_words(self):
+        plan = tiny_plan()
+        plan["recurring"].append(dict(plan["recurring"][0], id="fees", name="Fees", direction="in", amount="2000", day=5))
+        sale = {"id": "x", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "10", "date": "2027-02-01", "signed": True, "stops": ["fees"]}
+
+        def told(lever, says):
+            plan["levers"] = [lever]
+            said = self.words(re.search("<h2>What buys time</h2>.*?</table>", self.page(plan)[3])[0])
+            self.assertIn(says, said)
+            self.assertNotRegex(said, r"-\d+ days")
+
+        told(sale, "home runs short sooner, in May 2027")
+        plan["accounts"][0]["balance"] = "100"
+        plan["recurring"][0].update(amount="300", day=25, start="2027-02-01")
+        plan["recurring"][-1]["amount"] = "100"
+        plan["obligations"] = [{"id": "tax", "pot": "home", "class": "rent", "amount": "150", "date": "2027-02-10", "grade": "confirmed", "source": "made-up bill"}]
+        told(sale, "home runs short sooner, on 10 February 2027")  # the same month: the day is told
+        told({"id": "x", "name": "Stop the fees", "type": "cut", "target": "fees", "scale": "0", "pot": "home"},
+             "home runs short sooner, on 10 February 2027")
+
     def test_a_slow_move_shows_the_earlier_of_its_two_days(self):
         plan = tiny_plan()  # its rent cannot be paid from 1 May 2027 on
         sale = {"id": "van", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "3000", "signed": True, "lead_days": 60}
-        for lands, by in (("2027-06-15", "2 March 2027"),  # planned too late: the last day that still helps comes before the planned one, 16 April
+        for lands, by in (("2027-06-15", "1 March 2027"),  # planned too late: the last day that still helps comes before the planned one, 16 April
                           ("2027-04-01", "31 January 2027"),  # planned in good time: the day it was planned for
                           ("2027-01-20", "15 January 2027")):  # nothing lands before its sixty days are over, so it starts today
             plan["levers"] = [dict(sale, date=lands)]
@@ -385,7 +479,7 @@ class RunwayPage(unittest.TestCase):
         plan["accounts"][0]["balance"] = "5999.60"
         _, _, answer, html = self.page(plan)
         self.assertEqual(answer, "home cannot pay rent on 1 March 2027: USD 1 short.")
-        self.assertIn("USD 1 more by 1 March 2027 would cover it.", self.words(html))
+        self.assertIn("USD 1 more before 1 March 2027 would cover that bill.", self.words(html))
         self.assertEqual(re.findall("<td[^>]*>(-?[0-9,]+)</td></tr>", html)[:3], ["2,999", "-1", "-3,001"])  # the lowest of each week
 
     def test_interest_counts_as_it_does_in_the_engine(self):
@@ -452,6 +546,226 @@ class RunwayPage(unittest.TestCase):
         text = unescape(self.page(plan)[3])
         self.assertIn("current: confirmed, read 11 days ago (the limit is 7)", text)
         self.assertIn("covering 4 January 2027 to today", text)
+
+
+# The last day to start a slow move, and dates written in other spellings.
+def one_bill():
+    """1,000 in the pot and one bill of 3,000 on 1 May 2027: the first short day, whatever day the plan is read."""
+    plan = tiny_plan()
+    plan["accounts"][0]["balance"] = "1000"
+    plan["recurring"] = []
+    plan["obligations"] = [{"id": "bill", "name": "Rent", "pot": "home", "class": "rent", "amount": "3000",
+                            "date": "2027-05-01", "grade": "confirmed", "source": "made-up bill"}]
+    return plan
+
+
+SALE = {"id": "van", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "5000",
+        "date": "2027-01-20", "signed": True, "lead_days": 60}
+CUT = {"id": "skip", "name": "Cancel the order", "type": "cut", "pot": "home", "target": "bill", "scale": "0", "lead_days": 30}
+
+
+class MovesBase(unittest.TestCase):
+    setUp = RunwayPage.setUp
+    page = RunwayPage.page
+    words = RunwayPage.words
+
+    def lever(self, move, today=TODAY, plan=None):
+        plan = plan or one_bill()
+        plan["levers"] = [move]
+        src = self.d / "levers.json"
+        src.write_text(json.dumps(plan), encoding="utf-8")
+        code, doc = run(["simulate", "--plan", str(src), "--today", today, "--runs", "20"])
+        self.assertEqual(code, 0)
+        return doc["result"]["levers_ranked"][0]
+
+    def moves(self, html):
+        return self.words(re.search("<h2>What buys time</h2>.*?</table>", html)[0])
+
+
+class StartBy(MovesBase):
+    def test_a_60_day_sale_for_a_bill_on_1_may_starts_by_1_march(self):
+        for signed in (True, False):
+            plan = one_bill()
+            plan["levers"] = [dict(SALE, signed=signed, date="2027-06-15")]
+            said = self.moves(self.page(plan)[3])
+            self.assertIn("1 March 2027", said, signed)
+            self.assertNotIn("2 March 2027", said, signed)
+
+    def test_money_started_on_decide_by_is_in_before_the_first_short_day(self):
+        for kind in ("sell", "inflow"):
+            move = dict(SALE, type=kind)
+            self.assertEqual(self.lever(move)["decide_by"], "2027-03-01")
+            lv = self.lever(move, today="2027-03-01")
+            self.assertEqual((lv["too_late"], lv["effective_from"]), (False, "2027-04-30"))
+            self.assertGreater(lv["days_bought"], 0)
+            lv = self.lever(move, today="2027-03-02")  # one day later the money comes on the day of the bill
+            self.assertEqual((lv["too_late"], lv["effective_from"], lv["days_bought"]), (True, "2027-05-01", 0))
+
+    def test_money_with_no_lead_time_starts_the_day_before(self):
+        move = dict(SALE, lead_days=0)
+        self.assertEqual(self.lever(move)["decide_by"], "2027-04-30")
+        self.assertFalse(self.lever(move, today="2027-04-30")["too_late"])
+        self.assertTrue(self.lever(move, today="2027-05-01")["too_late"])
+
+    def test_a_cut_covers_the_bill_of_the_day_it_bites(self):
+        for lead, by, after in ((30, "2027-04-01", "2027-04-02"), (0, "2027-05-01", None)):
+            move = dict(CUT, lead_days=lead)
+            self.assertEqual(self.lever(move)["decide_by"], by)
+            lv = self.lever(move, today=by)
+            self.assertFalse(lv["too_late"])
+            self.assertGreater(lv["days_bought"], 0)
+            if after:
+                lv = self.lever(move, today=after)
+                self.assertEqual((lv["too_late"], lv["days_bought"]), (True, 0))
+
+    def test_a_cut_waits_for_its_notice_too(self):
+        move = dict(CUT, notice_days=60)  # longer than its thirty days of lead
+        self.assertEqual(self.lever(move)["decide_by"], "2027-03-02")
+        lv = self.lever(move, today="2027-03-02")
+        self.assertFalse(lv["too_late"])
+        self.assertGreater(lv["days_bought"], 0)
+        lv = self.lever(move, today="2027-03-03")
+        self.assertEqual((lv["too_late"], lv["days_bought"]), (True, 0))
+
+    def test_a_plan_date_past_the_short_day_says_what_the_start_day_is_for(self):
+        def said(move):
+            plan = one_bill()
+            plan["levers"] = [move]
+            return self.moves(self.page(plan)[3])
+
+        for signed in (True, False):
+            for date, shown in (("2027-06-15", "15 June 2027"), ("2027-05-01", "1 May 2027")):
+                text = said(dict(SALE, signed=signed, date=date))
+                self.assertIn(f"1 March 2027, to be in before 1 May 2027; the plan has it on {shown}", text)
+                self.assertEqual("as planned too late" in text, not signed)
+            self.assertNotIn("the plan has it", said(dict(SALE, signed=signed, date="2027-04-30")))
+        self.assertIn("1 April 2027, to take effect by 1 May 2027; the plan has it from 15 June 2027",
+                      said(dict(CUT, **{"from": "2027-06-15"})))
+        self.assertNotIn("the plan has it", said(dict(CUT, **{"from": "2027-05-01"})))
+
+
+class InTime(MovesBase):
+    def test_no_money_of_the_day_itself_is_said_to_cover_it(self):
+        _, _, answer, html = self.page(one_bill(), today="2027-05-01")
+        self.assertEqual(answer, "home cannot pay Rent on 1 May 2027: USD 2,000 short.")
+        self.assertNotIn("would cover that bill", html)
+        plan = tiny_plan()  # rent is 3,000 on the first of each month
+        plan["pots"][0]["floor"], plan["accounts"][0]["balance"] = "9000", "8000"  # short of what it keeps today
+        _, _, _, html = self.page(plan)
+        self.assertIn("What home always keeps, 15 January 2027", self.words(html))
+        self.assertNotIn("would cover that bill", html)
+
+    def test_a_cut_after_the_first_short_day_gets_no_start_day(self):
+        def said(**more):
+            plan = one_bill()
+            plan["levers"] = [dict({k: v for k, v in CUT.items() if k != "lead_days"}, notice_days=30, **more)]
+            return self.moves(self.page(plan)[3])
+
+        for date in ("2027-06-15", "2027-05-02"):
+            text = said(**{"from": date})
+            self.assertIn("it would take effect after the first short day", text)
+            self.assertNotIn("16 May 2027", text)
+            self.assertNotIn("2 April 2027", text)
+        text = said(**{"from": "2027-05-01"})  # a cut covers the bills of the day it takes effect
+        self.assertIn("1 April 2027", text)
+        self.assertNotIn("after the first short day", text)
+
+    def test_a_cut_that_names_no_pot_is_judged_by_the_pot_of_its_line(self):
+        plan = one_bill()
+        plan["pots"].append(dict(plan["pots"][0], id="biz", name="Business"))
+        plan["accounts"].append(dict(plan["accounts"][0], id="till", pot="biz", balance="100000"))
+        cut = {k: v for k, v in CUT.items() if k not in ("pot", "lead_days")}
+        for more in ({"notice_days": 30}, {"lead_days": 30}):
+            plan["levers"] = [dict(cut, **more, **{"from": "2027-06-15"})]
+            text = self.moves(self.page(plan)[3])
+            self.assertIn("it would take effect after the first short day", text)
+            self.assertNotIn("16 May 2027", text)
+
+    def test_a_plain_cut_beside_another_late_move_still_draws_the_page(self):
+        plain = {k: v for k, v in CUT.items() if k != "lead_days"}
+        plain.update(id="late", name="Stop it later", **{"from": "2027-06-15"})
+        for other in (dict({k: v for k, v in SALE.items() if k != "lead_days"}, date="2027-06-01"),  # lands too late
+                      dict(CUT, **{"from": "2027-06-01"})):  # a lead time, and the plan's date is too late
+            plan = one_bill()
+            plan["levers"] = [other, plain]
+            code, _, _, html = self.page(plan)
+            self.assertEqual(code, 0)
+            self.assertIn("it would take effect after the first short day", self.moves(html))
+
+
+def spelled(plan, how):
+    """The plan with every date in it written another way."""
+    if isinstance(plan, dict):
+        return {k: spelled(v, how) for k, v in plan.items()}
+    if isinstance(plan, list):
+        return [spelled(v, how) for v in plan]
+    found = isinstance(plan, str) and re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", plan)
+    return how(*found.groups()) if found else plan
+
+
+def every_date():
+    """A plan with a date in every place that takes one."""
+    plan = tiny_plan()
+    first = plan["accounts"][0]
+    first.update(grade="inferred", as_of="2027-01-14")
+    plan["accounts"].append(dict(first, id="card", balance="500", stops_on="2027-02-15", basis="ledger", reconciled_on="2027-01-14"))
+    plan["recurring"][0].update(start="2027-01-01", end="2027-12-31", paid_through="2027-01-01")
+    plan["recurring"].append(dict(plan["recurring"][0], id="app", name="App", amount="5", paid_from="card"))
+    plan["obligations"] = [{"id": "tax", "pot": "home", "class": "rent", "amount": "100", "date": "2027-03-10",
+                            "grade": "confirmed", "source": "made-up bill"}]
+    plan["inflows"] = [{"id": "fee", "name": "Fee", "pot": "home", "amount": "200", "likelihood": "0.5",
+                        "window": ["2027-02-01", "2027-03-01"], "grade": "inferred", "source": "made-up talk"}]
+    plan["recent_transfers"] = [{"id": "move", "from": "current", "to": "card", "date": "2027-01-14", "amount": "1"}]
+    plan["scenarios"].append({"id": "late", "name": "Late", "changes": [
+        {"target": "rent", "scale": "1.1", "from": "2027-04-01"},
+        {"add": {"section": "obligations", "id": "extra", "pot": "home", "class": "rent", "amount": "1", "date": "2027-05-05",
+                 "grade": "confirmed", "source": "made-up bill"}}]})
+    plan["levers"] = [dict(SALE, date="2027-06-15", signed=False, lead_days=None),
+                      {"id": "less", "name": "Less rent", "type": "cut", "pot": "home", "target": "rent", "scale": "0.5", "from": "2027-03-01"}]
+    del plan["levers"][0]["lead_days"]
+    return plan
+
+
+class Spellings(MovesBase):
+    def test_a_lever_date_without_dashes_still_gives_a_page(self):
+        for date in ("20270615", "2027-W24-2", 20270615):
+            plan = one_bill()
+            plan["levers"] = [{"id": "van", "name": "Sell the van", "type": "sell", "pot": "home", "amount": "5000",
+                               "date": date, "signed": False}]
+            code, stopped, _, html = self.page(plan)
+            self.assertEqual((code, stopped), (0, None), date)
+            self.assertIn("this money comes in on 15 June 2027", self.moves(html), date)
+            self.assertEqual(self.lever(plan["levers"][0])["lands_after_short_if_signed"], ["2027-05-01", "2027-06-15"])
+
+    def test_every_date_in_the_plan_reaches_the_page_as_the_same_day(self):
+        def seen(plan):
+            code, stopped, _, html = self.page(plan)
+            self.assertEqual((code, stopped), (0, None))
+            return unescape(re.sub(r"cp-[0-9a-f]{12}", "", html))
+
+        plain = seen(every_date())
+        for how in (lambda y, m, d: y + m + d,):
+            other = spelled(every_date(), how)
+            self.assertEqual(seen(other), plain)
+            src = self.d / "other.json"
+            src.write_text(json.dumps(other), encoding="utf-8")
+            code, doc = run(["position", "--plan", str(src), "--today", TODAY])
+            self.assertEqual(code, 0)
+            self.assertEqual({a["as_of"] for a in doc["result"]["accounts"]}, {"2027-01-14"})
+
+    def test_a_spelling_that_is_not_a_date_is_refused_by_name(self):
+        plan = one_bill()
+        plan["levers"] = [dict(SALE, date="15/06/2027")]
+        del plan["levers"][0]["lead_days"]
+        src = self.d / "bad.json"
+        src.write_text(json.dumps(plan), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            code = cashplan.main(["simulate", "--plan", str(src), "--today", TODAY, "--runs", "20"])
+        self.assertEqual(code, 2)
+        self.assertIn("lever van.date", err.getvalue())
+        code, stopped, _, _ = self.page(plan)
+        self.assertEqual(code, 2)
+        self.assertIn("something in the plan does not fit", stopped["error"])
 
 
 if __name__ == "__main__":

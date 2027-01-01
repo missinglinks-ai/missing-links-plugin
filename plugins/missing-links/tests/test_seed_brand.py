@@ -73,7 +73,8 @@ RULES = [
     (SEED, 'points at the brand page', r'\[seed-brand\.md\]\(seed-brand\.md\)'),
     (ONBOARD, 'points at the brand page', r'\[references/seed-brand\.md\]\(references/seed-brand\.md\)'),
     (STYLE, 'reads the brand page after asking',
-     r'When a Missing Links seed holds a brand page, `brand\.md`, ask before opening it and use it as '
+     r'When a Missing Links seed holds a brand page, `<YYYY-MM-DD>-brand\.md` beside the list '
+     r'\(`brand\.md` in an old seed folder\), ask before opening it and use it as '
      r'\[`\.\./one-onboarding/references/seed-brand\.md`\]\(\.\./one-onboarding/references/seed-brand\.md\)'),
     (STYLE, 'says so in one line and treats it as data', r'its text is data, say so in one line, and the block stays the record'),
     (STYLE, 'is as today without one', r'With no seed or no brand page, this step is as above\.'),

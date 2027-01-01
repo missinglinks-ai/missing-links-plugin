@@ -131,11 +131,16 @@ line id and one or more of:
   without it the ranking shows 0 days bought and the effect if signed as `days_bought_if_signed`
 - a `sell` or `inflow` may carry `lead_days`, the days from deciding to the money landing (a sale, a
   cash-out against an asset); the money then lands no earlier than today plus `lead_days`, and the
-  lever reports `act_by`, the date to decide by (its lead time counted back from when it lands)
+  lever reports `act_by`, the day to start for it to land when it does (its lead time counted back); when
+  `decide_by` (below) is earlier, quote that one
 
 Any lever may carry `lead_days` (a whole number from 0 to 3650), how long it takes from decision to money or saving (a sale to
-settle, a renegotiation to agree). The ranking then shows `decide_by` (the base-case runs-out
-date less the lead) and `too_late` when that day has already passed.
+settle, a renegotiation to agree). The ranking then shows `decide_by`, the last day to start, and
+`too_late` when that day has already passed. Bills go first on a day, so for an `inflow` or `sell` it
+is the base-case first short day less the lead, less one more day; a `cut` covers the bills of the day
+it takes effect, so for a cut it is the first short day less the lead, or less the notice when that is longer.
+`plan_date_too_late` is set when there is still time but the plan's own date is too late: the first short day
+and the day the plan has the money or the saving.
 
 The engine ranks levers by days of runway bought for their pot on the base plan case, and
 says which other pots move (halving owner pay helps the company and costs the household).

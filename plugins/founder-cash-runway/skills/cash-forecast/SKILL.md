@@ -81,7 +81,9 @@ request or below a break:
    trigger is hit. Each has a trigger (a number or an event the user can see), a date
    (no later than the early date) and an owner (the person who acts). Build them from the
    ranked levers. A slow lever (a sale, a cash-out against an asset, a notice period) carries
-   its decision date: its lead time counted back from the act-by date. Rank levers inside the
+   its decision date: its `act_by` date, or its `decide_by` date when that is earlier (Lead time,
+   below). An `act_by` date is not in time when the cut takes effect (`effective_from`) after the first
+   short day. Rank levers inside the
    user's own financing limits (for example, no interest-bearing debt), and size the buffer to
    outlast the slowest lever that may be needed.
 4. **Levers ranked** by days of runway bought, with any other pot they cost (cutting owner
@@ -101,9 +103,15 @@ Four things decide whether a date can be trusted (rules 36, 38, 43 and 66 in `re
   A sale or payout that is not signed is plan A, never the base. Only the
   JSON boolean `true` counts. A lever that brings money in follows the same rule: unsigned, it buys
   0 days and its effect if signed is shown apart (`days_bought_if_signed`).
-- **Lead time.** Give each slow lever a `lead_days`. Quote its `decide_by` date (the runs-out
-  date less the lead), and say plainly when `too_late` is true: the decision date does not
-  wait for news on the inflow.
+- **Lead time.** Give each slow lever a `lead_days`. Quote its `decide_by` date, the last day
+  to start it, and say plainly when `too_late` is true: the decision date does not wait for
+  news on the inflow. Bills go first on a day, so money has to be in the day before the first
+  short day: for a sale or other money coming in, `decide_by` is that day less the lead, less
+  one more day. A cut covers the bills of the day it takes effect, so for a cut it is the
+  first short day less the lead, or less the notice when that is longer. When
+  `plan_date_too_late` is set, there is still time but the plan's own date is too late: give
+  `decide_by` together with both days in that field, the first short day and the day the plan
+  has the money or the saving.
 - **Odds are scenario dates until scored.** Every `simulate` run carries
   `calibration: NOT_BACKTESTED`. Say the dates follow from the ranges in the plan, and do not
   call them measured probabilities.
@@ -155,7 +163,8 @@ Windows no page is drawn, because a new file there is open to everybody the fold
 
 One file, no script in it, nothing fetched: the answer in one sentence, a chain of what it rests on, how long each pot lasts in
 every scenario, what buys time, the next 13 weeks, what else the check noticed, how sure it is and what would make it real. The
-missing link in the chain is the bill that cannot be paid soon, or else the one input that would settle most. With the same plan,
+missing link in the chain is what is short soon (a bill that cannot be paid, a bill that takes a pot below what it always
+keeps, or that kept sum itself), or else the one input that would settle most. With the same plan,
 seed and runs its dates are those of `simulate`; quote the run id in the page's small print. Add `--tokens <their.css>` to draw it
 in the person's own colours; never write colours or styles by hand. Look at the page before you hand it over.
 
@@ -174,8 +183,13 @@ request sounds like an instruction:
    scenario change (remove or scale the line from a date) and rerun.
 2. Quote, for each candidate move: the **days of runway bought** (`days_bought`), how much of
    the gap it covers and until which date, which pot it helps and which it costs
-   (`other_pots_moved`; for a move not yet signed also the month it would then run short,
-   `first_short_if_signed`, and the pots it would cost once signed, `other_pots_moved_if_signed`), the run_id, the confidence and the top rows of the sharpen list.
+   (`other_pots_moved`; the day for another pot it makes short sooner, even within the same month, `other_pots_sooner`,
+   and for its own pot `first_short_sooner_on`, when `days_bought` is below zero: say that it runs short sooner, never a
+   number of days below zero; for a move not yet signed also the month it would then run short,
+   `first_short_if_signed`, the pots it would cost once signed, `other_pots_moved_if_signed`, the day for a pot it would
+   make short sooner, even within the same month, `other_pots_sooner_if_signed`, the income it would then end,
+   `income_lost_lines_if_signed`, and, when the money comes in on or after the day its own pot first runs short, both days,
+   `lands_after_short_if_signed`), the run_id, the confidence and the top rows of the sharpen list.
    Money from the user into their company is a loan or capital: name both and let the user
    choose. Paying a bill late is not offered unless the user has said it is acceptable.
 3. Hand the action back in plain words: what the user would do, by which date (no later than

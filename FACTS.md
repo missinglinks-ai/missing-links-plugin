@@ -53,7 +53,7 @@ This page is the source of truth for what the Missing Links plugin and connector
 
 - Contact for help and privacy: support@missinglinks.ai.
 - Terms: governed by the laws of Singapore. For people aged 18 and over.
-- Operator line (bottom of privacy and terms only): "Missing Links is operated by Spark Fund Pte. Ltd., Singapore."
+- Operator line (bottom of privacy and terms only): "Missing Links is operated by Spark Fund Family Office Pte. Ltd., Singapore."
 - Plugin licence: FSL-1.1-ALv2, for all six plugins.
 
 ## Anthropic's rules to check the pages against

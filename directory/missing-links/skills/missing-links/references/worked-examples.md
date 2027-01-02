@@ -1,6 +1,6 @@
 # Worked examples
 
-These are invented people and invented decisions. They show the order of the steps; never copy their words to a real person, except to show how a check works, as `check.md` says.
+These are invented people and invented decisions. They show the order of the steps; never copy their words to a real person, except to show how a check works, as `references/check.md` says.
 
 ## Example 1: a goal, its missing link and the card
 

@@ -12,6 +12,11 @@ It also carries no code block. The directory does not accept by itself a new ver
 plugin with code blocks (its finding "Text changed in a plugin with commands", read on 2 Jan 2027: every version
 from 0.3.10 to 0.3.17 was refused for the four files that had one). A card's shape is written as a quoted block.
 
+And it names no web address that the version the directory serves does not have (its finding "Names a new web
+address", read on 2 Jan 2027 for 0.3.18). A file name written without its folder reads as one, because .md is a
+country ending: 0.3.18 had two such names new. KNOWN_ADDRESSES is what the served 0.3.9 holds; a name goes into
+it only after the directory serves a version that carries it.
+
 An optional save can be built in by level, from directory-src/optional/save. The default build carries none of it.
   1  a card, saved on the person's ask as a file in a folder they name
   2  level 1, and a checklist of which plugins they have set up, with no business content
@@ -54,7 +59,7 @@ KEEP_CHECK = 'This skill keeps nothing of the check after the chat.'
 SAVED_SENDS_README = ('- It connects to nothing of its own, and sends nothing anywhere except a file you said yes to, '
                       'to the folder you named.')
 SAVED_CHECK = ('This skill keeps nothing of the check after the chat, unless the person asks to save the card: then '
-               'follow `save-card.md`.')
+               'follow `references/save-card.md`.')
 
 # Levels up to the one asked for are built in: each level's files, and the sentences of the highest level.
 SAVE_LEVELS = {
@@ -137,6 +142,20 @@ def build(dest, save_level=0):
     shutil.copyfile(ICON, dest / ICON_REL)
 
 
+ADDRESS = re.compile(r'(?<![\w./@-])(?:[A-Za-z][\w+.-]*://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])')
+KNOWN_ADDRESSES = {'SKILL.md', 'http://www.apache.org', 'https://github.com', 'https://missinglinks.ai',
+                   'method.md', 'not-covered.md'}
+# The optional save at level 2 tells the person the name of the file it writes for them. No listed version
+# carries it: a build with that level would be held by the directory for this name until an appeal.
+SAVE_ADDRESSES = {'plugins-checklist.md'}
+
+
+def addresses(text):
+    """What reads as a web address: a name with a dot and letters after it that no folder, dot or @ stands
+    before, with its scheme when it has one. `references/check.md` is a path; `check.md` alone reads as a host."""
+    return {m.group(0) for m in ADDRESS.finditer(text)}
+
+
 def code_blocks(text):
     """The 1-based line numbers where a code block starts in Markdown: a fence, or a line indented by four
     spaces or a tab after an empty line, outside a list."""
@@ -156,6 +175,7 @@ def code_blocks(text):
 def rules(dest):
     fails = []
     total = 0
+    known = KNOWN_ADDRESSES | (SAVE_ADDRESSES if any(dest.rglob('save-tour.md')) else set())
     for q in sorted(dest.rglob('*')):
         if not q.is_file():
             continue
@@ -175,6 +195,8 @@ def rules(dest):
         if q.suffix.lower() == '.md' and rel != 'LICENSE.md':
             for number in code_blocks(data.decode('utf-8', 'replace')):
                 fails.append(f'code block, which makes the directory refuse every later text change: {rel}:{number}')
+        for found in sorted(addresses(data.decode('utf-8', 'replace')) - known):
+            fails.append(f'new web address, which makes the directory refuse the version: {rel}: {found}')
     if total > LIMIT:
         fails.append(f'non-image files total {total // 1024} KiB, over {LIMIT // 1024} KiB')
     for s in dest.rglob('SKILL.md'):

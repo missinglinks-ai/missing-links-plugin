@@ -1,7 +1,7 @@
 {
  "schema": "missing-links/declared@1",
  "plugin": "missing-links",
- "version": "0.3.17",
+ "version": "0.3.18",
  "made": "2027-01-02",
  "what": "The declared state of a founder's Missing Links setup: the part that is the same for everyone. The person's own data is never here; it lives where they chose (their hosted space on the Missing Links connector, or their own storage), recorded in their manifest.json.",
  "abilities": [
@@ -719,6 +719,7 @@
  ],
  "retired_note": "What an earlier version set up on the person's side and this version no longer wants (a schedule, a skill copy, a file in their Missing Links folder). Each line: {name, was, why, since, probe}. Reconcile marks each GONE or STILL THERE, or UNKNOWN where the probe says it cannot tell, and removes it only on their yes. Files inside the plugin itself need no line: the plugin's own update replaces them. 0.2.10 retired the 0.2.8 wording of two schedules. 0.3.11 retires the reports folder and the start page's morning-check step that read its receipts.",
  "changes": [
+  "0.3.18: the small edition in Claude's plugin directory shows the shape of a card, of a check result and of a link as quoted lines, no longer as a code block, because the directory does not take a new version by itself when a plugin with a code block changes its text; what that edition does is unchanged, and nothing changes in this plugin",
   "0.3.17: the descriptions of the plugin's skills are shorter, about 10,000 characters in all in place of about 22,000, so that a person's other skills keep more of theirs in the list Claude reads at the start of a chat; what each skill does, and its instructions, are unchanged",
   "0.3.16: founder-cash-runway 0.1.16 asks for the money before the day of a shortfall, not by it, and leaves that line out on the day itself; for a cut without a lead time that would take effect after the first short day of the pot its line is in, the page gives no start day and says so; its notes and instructions say less where they said more than the plugin does",
   "0.3.15: founder-cash-runway 0.1.15 gives the last day to start a sale or other money coming in as one day earlier, so that the money is in before the first short day, counts the notice of a cut in its last day, says, for money coming in with a lead time, or a cut with a lead time that names the pot its line is in, that can still be started in time, what the start day is for when the date in the plan is too late, and draws the page also when a date in the plan is written another way",
@@ -763,11 +764,11 @@
  },
  "files_sha256": {
   ".claude-plugin/icon.png": "7a609c4950838967420729b368952ba47e0435a7b3b067d9de63ba516b07ede6",
-  ".claude-plugin/plugin.json": "89558570de263208778235ac1bc14b41a3efd75a69c446575604643a27d528da",
+  ".claude-plugin/plugin.json": "cf2b38fa95a30db43655dc7c26884161fd7124273d701a845335293b62f67ea1",
   ".mcp.json": "accf8da76cedbcde101688b7c01175d2a027d16487b29ac734bdf58da5cdcf4b",
   "LICENSE": "4c889fcc1e4b53e4a0c5c03f1055d06ab768203af3f06c49581adaf97ddd0d25",
   "NOTICES.md": "61c6c7a6d842e20505216ec9d6fb3135321efcb38405599ebbe52d4fb47841ce",
-  "README.md": "870d748fb4ae169ce18fab28a9fc6554fc1d866e808abf0f2c3e4e9e353552e1",
+  "README.md": "68642c1ec269eab0e656084ab2bb5e342636684c59e77c0eab6fc92161fb80e3",
   "commands/onboarding.md": "06bf9e11a1dff973da950585299bc327432a3d1fc81843f855f74a7c90f61388",
   "commands/setup.md": "e172c8ab660cd774ce5774234038489150cb06c5d242b0674619f1bdefd0b039",
   "hooks/hooks.json": "2f51effeec6122cbf570ad40574ac0d3825827fbf6a40942cf5399b4f3937207",

@@ -26,12 +26,10 @@ Two areas of a person's work often each know something the other could use, and 
 
 At most five links, and fewer is fine. Each in four lines:
 
-```
-<area one> ↔ <area two>, through <what carries it>
-Claim: what would be true if the link is real, in one sentence
-Prove it wrong: the observation that would kill it. If none can be named, drop the link.
-Next step: one small thing the person can do to look, and who does it
-```
+> <area one> ↔ <area two>, through <what carries it>  
+> Claim: what would be true if the link is real, in one sentence  
+> Prove it wrong: the observation that would kill it. If none can be named, drop the link.  
+> Next step: one small thing the person can do to look, and who does it  
 
 - A link is a guess until its "prove it wrong" has been looked at. Say so, and never call it a fact.
 - Give each dropped candidate one line with the test it failed. Dropping most of them is a good result.

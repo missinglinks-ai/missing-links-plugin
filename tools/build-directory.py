@@ -8,6 +8,10 @@ the result. Claude's plugin directory takes, from organizations that are not Ver
 YAML and images, 500 KiB of non-image files in all, no hooks, and front matter of name and description only. This
 edition holds itself to less: Markdown, JSON and the icon, no .mcp.json, commands, hooks or code.
 
+It also carries no code block. The directory does not accept by itself a new version that changes the text of a
+plugin with code blocks (its finding "Text changed in a plugin with commands", read on 2 Jan 2027: every version
+from 0.3.10 to 0.3.17 was refused for the four files that had one). A card's shape is written as a quoted block.
+
 An optional save can be built in by level, from directory-src/optional/save. The default build carries none of it.
   1  a card, saved on the person's ask as a file in a folder they name
   2  level 1, and a checklist of which plugins they have set up, with no business content
@@ -133,6 +137,22 @@ def build(dest, save_level=0):
     shutil.copyfile(ICON, dest / ICON_REL)
 
 
+def code_blocks(text):
+    """The 1-based line numbers where a code block starts in Markdown: a fence, or a line indented by four
+    spaces or a tab after an empty line, outside a list."""
+    found, blank, in_list = [], True, False
+    for number, line in enumerate(text.split('\n'), 1):
+        bare = line.lstrip(' >')
+        if bare.startswith(('```', '~~~')):
+            found.append(number)
+        elif blank and not in_list and re.match(r'(?: {4}|\t)\S', line):
+            found.append(number)
+        if line.strip():
+            in_list = bool(re.match(r'\s*(?:[-*+]|\d+[.)])\s', line)) or (in_list and line.startswith((' ', '\t')))
+        blank = not line.strip()
+    return found
+
+
 def rules(dest):
     fails = []
     total = 0
@@ -152,6 +172,9 @@ def rules(dest):
         total += len(data)
         if data.startswith(b'#!') or b'\x00' in data:
             fails.append(f'starts with #! or holds a NUL byte: {rel}')
+        if q.suffix.lower() == '.md' and rel != 'LICENSE.md':
+            for number in code_blocks(data.decode('utf-8', 'replace')):
+                fails.append(f'code block, which makes the directory refuse every later text change: {rel}:{number}')
     if total > LIMIT:
         fails.append(f'non-image files total {total // 1024} KiB, over {LIMIT // 1024} KiB')
     for s in dest.rglob('SKILL.md'):

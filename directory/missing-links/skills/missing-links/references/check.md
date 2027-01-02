@@ -31,9 +31,7 @@ Never show the made-up card as theirs, and never make up a card or a result for 
 7. **Keep, change or stop.** Ask which. For change, write a new card with the method in `method.md`.
 8. **Give the card back** with two lines added at the foot, for the person to copy if they want it:
 
-```
-Result: <held, did not hold, not yet or another way>, "<their words>" (<date>)
-Score: <the score, or "not scored" and why>
-```
+> Result: <held, did not hold, not yet or another way>, "<their words>" (<date>)  
+> Score: <the score, or "not scored" and why>  
 
 This skill keeps nothing of the check after the chat.

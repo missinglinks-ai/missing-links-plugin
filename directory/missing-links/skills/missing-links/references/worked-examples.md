@@ -15,29 +15,27 @@ Claude asks two questions: how many lavender bars she makes now (about 40), and 
 - Options: A, make a double batch each time; B, count what sold each Saturday and make that many, plus a few.
 - Claude shows the options and their costs and asks which way she leans. She leans to B. Then the odds.
 
-```
-MISSING LINKS · DECISION CARD
-Call: lavender bars
-Goal: "I keep running out of the lavender bars on Saturdays and I never know how many to make."
-Missing link: "I never know how many to make" (awareness)
-Written: 3 March
-
-Options
-  A. Make a double batch each time. Costs: money sitting in soap that may not sell.
-  B. Count what sold each Saturday and make that many, plus a few. Costs: ten minutes of counting after each market.
-
-Odds, in plain words: leaning to B, about 7 in 10 that it works by the check date; A about 5 in 10, because a double batch may still run short on a busy day. Early, easily moved: only a few reasons are in.
-Your pick: "B. I can count while I pack up."
-
-Steps
-  1. Count the lavender bars left at closing, and write the number down (you)
-  2. Work out next week's batch from the count, when you paste it here (Claude, in this chat)
-  3. Make that batch, plus five (you)
-
-Done when: lavender bars are still on the table at closing on two Saturdays running
-Check on: 24 March
-Forecast: B meets the done-when by the check date: 7 in 10
-```
+> MISSING LINKS · DECISION CARD  
+> Call: lavender bars  
+> Goal: "I keep running out of the lavender bars on Saturdays and I never know how many to make."  
+> Missing link: "I never know how many to make" (awareness)  
+> Written: 3 March  
+>
+> Options  
+>   A. Make a double batch each time. Costs: money sitting in soap that may not sell.  
+>   B. Count what sold each Saturday and make that many, plus a few. Costs: ten minutes of counting after each market.  
+>
+> Odds, in plain words: leaning to B, about 7 in 10 that it works by the check date; A about 5 in 10, because a double batch may still run short on a busy day. Early, easily moved: only a few reasons are in.  
+> Your pick: "B. I can count while I pack up."  
+>
+> Steps  
+>   1. Count the lavender bars left at closing, and write the number down (you)  
+>   2. Work out next week's batch from the count, when you paste it here (Claude, in this chat)  
+>   3. Make that batch, plus five (you)  
+>
+> Done when: lavender bars are still on the table at closing on two Saturdays running  
+> Check on: 24 March  
+> Forecast: B meets the done-when by the check date: 7 in 10  
 
 Claude tells her to bring the card back on 24 March and say what happened.
 
@@ -52,10 +50,8 @@ Fictional example. On 24 March, Ines pastes the card above and writes: "Two Satu
 - Claude asks: keep, change or stop? Ines: "Keep."
 - Claude gives the card back with two lines added:
 
-```
-Result: held, "Two Saturdays in a row with bars left over. It worked." (24 March)
-Score: 0.09
-```
+> Result: held, "Two Saturdays in a row with bars left over. It worked." (24 March)  
+> Score: 0.09  
 
 ## Example 3: not yet, and a third way
 
@@ -66,7 +62,5 @@ Fictional example. Tobin, an invented person, runs a made-up moving business wit
 - His own way is a new call. Claude writes a new card for it, with its own done-when ("no job broken off by a call for two weeks"), a new check date and a new forecast, and says the first card is replaced.
 - The first card goes back with:
 
-```
-Result: another way, "my brother takes the calls two afternoons a week" (12 May)
-Score: not scored: the pick was not the one carried out
-```
+> Result: another way, "my brother takes the calls two afternoons a week" (12 May)  
+> Score: not scored: the pick was not the one carried out  

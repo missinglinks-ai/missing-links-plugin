@@ -35,30 +35,28 @@ First see whether `SKILL.md` asks for a review of this card. If it does, the rev
 
 Write the card as plain text in the chat, in this shape, so the person can copy it and paste it back on the check date:
 
-```
-MISSING LINKS · DECISION CARD
-Call: <a short name for the decision>
-Goal: "<the person's words>"
-Missing link: <the one thing, in their words> (<kind>)
-Written: <today's date>
-
-Options
-  A. <option>. Costs: <money, time, what it gives up>
-  B. <option>. Costs: <...>
-  C. Your own way: <only if the person gave one>
-
-Odds, in plain words: <one or two sentences>
-Your pick: "<the person's words>"
-
-Steps
-  1. <step> (you)
-  2. <step> (Claude, in this chat)
-  3. <step> (you)
-
-Done when: <the outcome, with a number and a date>
-Check on: <date>
-Forecast: <the pick> meets the done-when by the check date: <n> in 10
-```
+> MISSING LINKS · DECISION CARD  
+> Call: <a short name for the decision>  
+> Goal: "<the person's words>"  
+> Missing link: <the one thing, in their words> (<kind>)  
+> Written: <today's date>  
+>
+> Options  
+>   A. <option>. Costs: <money, time, what it gives up>  
+>   B. <option>. Costs: <...>  
+>   C. Your own way: <only if the person gave one>  
+>
+> Odds, in plain words: <one or two sentences>  
+> Your pick: "<the person's words>"  
+>
+> Steps  
+>   1. <step> (you)  
+>   2. <step> (Claude, in this chat)  
+>   3. <step> (you)  
+>
+> Done when: <the outcome, with a number and a date>  
+> Check on: <date>  
+> Forecast: <the pick> meets the done-when by the check date: <n> in 10  
 
 What goes in each part:
 

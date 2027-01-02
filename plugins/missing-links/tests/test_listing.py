@@ -426,9 +426,12 @@ class ReleaseBoundaries(unittest.TestCase):
         self.assertEqual(facts["version"], version)
         for path, expected in facts["files_sha256"].items():
             self.assertEqual(hashlib.sha256((PLUGIN / path).read_bytes()).hexdigest(), expected, path)
-        # The Directory edition carries no declared state of its own, and the full edition's version.
+        # The Directory edition carries no declared state of its own. Its version is its own, written by hand in
+        # its source and never above the full plugin's: a release of the full plugin does not move it.
         self.assertFalse((DIRECTORY / DECLARED.relative_to(PLUGIN)).exists(), "the directory edition ships declared.json")
-        self.assertEqual(json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())["version"], version)
+        own = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())["version"]
+        self.assertRegex(own, r"^\d+\.\d+\.\d+$")
+        self.assertLessEqual(tuple(map(int, own.split("."))), tuple(map(int, version.split("."))))
 
     def test_the_publish_capability_set_is_the_same_wherever_it_is_written(self):
         """START-PACK step 3 and SEND.md step 3 carry one capability set, so voice (tts) and

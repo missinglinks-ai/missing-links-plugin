@@ -3,8 +3,7 @@
 
 The Directory edition is a small plugin that stands by itself. It reads only what the person types or pastes in the
 chat, stores nothing and sends nothing anywhere. Its files are hand-written in directory-src/missing-links; the build
-copies them, stamps the full edition's version into the manifest and adds the icon (directory/icon.png), then checks
-the result. Claude's plugin directory takes, from organizations that are not Verified, only Markdown, text, JSON,
+copies them and adds the icon (directory/icon.png), then checks the result. Claude's plugin directory takes, from organizations that are not Verified, only Markdown, text, JSON,
 YAML and images, 500 KiB of non-image files in all, no hooks, and front matter of name and description only. This
 edition holds itself to less: Markdown, JSON and the icon, no .mcp.json, commands, hooks or code.
 
@@ -17,6 +16,13 @@ address", read on 2 Jan 2027 for 0.3.18). A file name written without its folder
 country ending: 0.3.18 had two such names new. KNOWN_ADDRESSES is what the served 0.3.9 holds; a name goes into
 it only after the directory serves a version that carries it.
 
+The edition has its own version, written by hand in directory-src/missing-links/.claude-plugin/plugin.json. Raise
+it only when the edition's own text changes. The directory takes each changed version of the folder as a new
+submission, so while the build stamped the full plugin's number into it, every release of the full plugin was
+one: eight refused versions between 31 Dec 2026 and 2 Jan 2027 for one and the same difference.
+
+POLICY holds the rest of what that first finding lists. --profile reports all of it for any plugin folder.
+
 An optional save can be built in by level, from directory-src/optional/save. The default build carries none of it.
   1  a card, saved on the person's ask as a file in a folder they name
   2  level 1, and a checklist of which plugins they have set up, with no business content
@@ -26,10 +32,15 @@ Level 3, the Library seed, is in the full edition only: its placeholder in direc
   python3 tools/build-directory.py --save-level N   rebuild it with the optional save up to level N (0, 1 or 2)
   python3 tools/build-directory.py --check          exit 1 if the committed edition is stale or breaks a rule;
                                                     with --save-level N, stale against the build at level N
+  python3 tools/build-directory.py --profile DIR    report what would make the directory refuse a change of
+                                                    text in the plugin folder DIR; exit 1 if anything is found
+  python3 tools/build-directory.py --claude-check   run Claude Code's own check of the edition, strictly
+                                                    (claude plugin validate --profile directory --strict);
+                                                    exit 2 if Claude Code is not on this machine
 
 Run from the repository root.
 """
-import json, re, shutil, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +49,6 @@ SAVE_SRC = ROOT / 'directory-src' / 'optional' / 'save'
 OUT = ROOT / 'directory' / 'missing-links'
 ICON = ROOT / 'directory' / 'icon.png'
 ICON_REL = '.claude-plugin/icon.png'
-FULL_MANIFEST = ROOT / 'plugins' / 'missing-links' / '.claude-plugin' / 'plugin.json'
 MANIFEST = '.claude-plugin/plugin.json'
 README = 'README.md'
 SKILL = 'skills/missing-links/SKILL.md'
@@ -125,8 +135,11 @@ def build(dest, save_level=0):
         target.parent.mkdir(parents=True, exist_ok=True)
         if rel == MANIFEST:
             source = json.loads(path.read_text(encoding='utf-8'))
-            # The Directory edition carries the full edition's version: one release number for both.
-            version = json.loads(FULL_MANIFEST.read_text(encoding='utf-8'))['version']
+            # The edition's own version, written by hand in its source: a release of the full plugin does not move it.
+            version = source.get('version')
+            if not isinstance(version, str) or not VERSION.fullmatch(version):
+                raise SystemExit(f'build-directory: {MANIFEST} in directory-src needs its own version, three '
+                                 f'numbers with dots, got {version!r}')
             manifest = {'name': source['name'], 'displayName': source['displayName'], 'version': version,
                         **{k: v for k, v in source.items() if k not in ('name', 'displayName', 'version')}}
             manifest['description'] = swap(manifest['description'], swaps.get('description', []), 'the description')
@@ -154,6 +167,74 @@ def addresses(text):
     """What reads as a web address: a name with a dot and letters after it that no folder, dot or @ stands
     before, with its scheme when it has one. `references/check.md` is a path; `check.md` alone reads as a host."""
     return {m.group(0) for m in ADDRESS.finditer(text)}
+
+
+# What the directory's finding "Text changed in a plugin with commands" lists, read on 2 Jan 2027, beside code blocks
+# and web addresses, which have their own rules above. A version whose text holds one of these makes the directory
+# refuse every later change of text by itself. Like the directory's own check these match words, so they can flag
+# harmless text: reword it, do not loosen the rule. Each is (what the directory calls it, what is looked for).
+POLICY = (
+    ('shell, install or download command',
+     r'(?<![\w/.-])(?:curl|wget|sudo|chmod|npx|uvx|pipx|pip3?|brew|apt-get|apt install|yum|dnf|docker|bash|zsh'
+     r'|powershell|git clone|claude plugin|/plugin install)(?![\w-])'),
+    ('package manager name',
+     r'(?i)(?<![\w/.-])(?:npm|pnpm|yarn|pypi|conda|nuget|homebrew|rubygems|crates\.io)(?![\w-])'),
+    ('name of a settings or credentials file',
+     r'(?i)(?<![\w-])(?:settings(?:\.local)?\.json|\.env\b|credentials\.json|\.aws/credentials|\.npmrc|\.netrc|id_rsa'
+     r'|\.mcp\.json|\.claude\.json|config\.toml|secrets?\.(?:json|ya?ml|toml))'),
+    ('variable such as $TOKEN', r'\$(?:[A-Z_][A-Z0-9_]{2,}\b|\{)'),
+    ('hook name',
+     r'\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|PostToolUseFailure|UserPromptSubmit|SubagentStart'
+     r'|SubagentStop|PreCompact|PostCompact)\b'),
+    ('agent file name',
+     r'(?<![\w-])(?:CLAUDE(?:\.local)?\.md|AGENTS(?:\.override)?\.md|GEMINI\.md|\.cursorrules'
+     r'|copilot-instructions\.md)(?![\w-])'),
+    ('command-line option', r'(?<![\w-])--[A-Za-z][\w-]+'),
+    ('step that starts another AI agent',
+     r'(?i)\bsub-?agents?\b|\b(?:spawn|launch|start|run)s? (?:a|an|another|a new|new) (?:AI )?(?:agent|claude|session)\b'
+     r'|\bTask tool\b|\bclaude -p\b'),
+    ('option such as ${user_config.name}', r'\$\{\s*user_config\b'),
+    ('character code', r'&#[xX]?[0-9A-Fa-f]+;|&(?:amp|lt|gt|quot|apos|nbsp);'),
+    ('code that looks like an address', r'\b(?:window|document|location|globalThis|navigator)\.[A-Za-z_]\w*'),
+    ('link that is not plain [text](target)',
+     r'\]\(\s*\)|\]\([^)\n]*\s[^)\n]*\)|\]\[[^\]\n]*\]|<https?://[^>\s]+>|<a\s+href'),
+)
+POLICY_RULES = tuple((name, re.compile(pattern)) for name, pattern in POLICY)
+PROFILE_TEXT = {'.md', '.json', '.txt', '.yml', '.yaml'}
+VERSION = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
+
+
+def policy(text):
+    """(what the directory calls it, 1-based line, what was found) for each POLICY item in the text, in line order."""
+    found = []
+    for number, line in enumerate(text.split('\n'), 1):
+        for name, rule in POLICY_RULES:
+            hit = rule.search(line)
+            if hit:
+                found.append((name, number, hit.group(0)))
+    return found
+
+
+def profile(folder):
+    """What would make the directory refuse a change of text in any plugin folder: counts by kind, and the places.
+    A report for a folder this tool does not build; nothing is changed."""
+    base = Path(folder)
+    places = {}
+    for q in sorted(base.rglob('*')):
+        if not q.is_file() or '.git' in q.relative_to(base).parts:
+            continue
+        rel = q.relative_to(base).as_posix()
+        if q.suffix.lower() not in PROFILE_TEXT:
+            if q.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.svg', '.gif', '.webp'):
+                places.setdefault('file that is neither text nor an image', []).append(rel)
+            continue
+        text = q.read_text(encoding='utf-8', errors='replace')
+        if q.suffix.lower() == '.md' and q.name not in ('LICENSE.md', 'LICENSE'):
+            places.setdefault('code block', []).extend(f'{rel}:{number}' for number in code_blocks(text))
+        places.setdefault('web address', []).extend(f'{rel}: {found}' for found in sorted(addresses(text)))
+        for name, number, found in policy(text):
+            places.setdefault(name, []).append(f'{rel}:{number}: {found}')
+    return {name: rows for name, rows in places.items() if rows}
 
 
 def code_blocks(text):
@@ -197,6 +278,8 @@ def rules(dest):
                 fails.append(f'code block, which makes the directory refuse every later text change: {rel}:{number}')
         for found in sorted(addresses(data.decode('utf-8', 'replace')) - known):
             fails.append(f'new web address, which makes the directory refuse the version: {rel}: {found}')
+        for name, number, found in policy(data.decode('utf-8', 'replace')):
+            fails.append(f'{name}, on the directory finding list: {rel}:{number}: {found}')
     if total > LIMIT:
         fails.append(f'non-image files total {total // 1024} KiB, over {LIMIT // 1024} KiB')
     for s in dest.rglob('SKILL.md'):
@@ -208,23 +291,43 @@ def rules(dest):
 
 
 def parse(argv):
-    """(check, save level) from the arguments, or exit 2 naming the one it cannot read."""
-    check, level, rest = False, 0, list(argv)
+    """(check, save level, folder to profile, run Claude Code's check) from the arguments, or exit 2 naming the
+    one it cannot read."""
+    check, level, folder, claude, rest = False, 0, None, False, list(argv)
     while rest:
         arg = rest.pop(0)
         if arg == '--check':
             check = True
         elif arg == '--save-level' and rest and rest[0] in ('0', '1', '2'):
             level = int(rest.pop(0))
+        elif arg == '--profile' and rest:
+            folder = rest.pop(0)
+        elif arg == '--claude-check':
+            claude = True
         else:
             got = f'--save-level {rest[0]!r}' if arg == '--save-level' and rest else repr(arg)
             print(f'build-directory: cannot read {got}; --save-level takes 0, 1 or 2\n{__doc__}', file=sys.stderr)
             sys.exit(2)
-    return check, level
+    return check, level, folder, claude
 
 
 def main(argv=None):
-    check, level = parse(sys.argv[1:] if argv is None else argv)
+    check, level, folder, claude = parse(sys.argv[1:] if argv is None else argv)
+    if folder is not None:
+        if not Path(folder).is_dir():
+            print(f'build-directory: --profile needs a folder, got {folder!r}', file=sys.stderr)
+            return 2
+        found = profile(folder)
+        print(f'directory profile of {folder}: {sum(map(len, found.values()))} place(s) in {len(found)} kind(s)')
+        for name, rows in found.items():
+            print(f'{len(rows):5d}  {name}: ' + '; '.join(rows[:3]) + (' ...' if len(rows) > 3 else ''))
+        return 1 if found else 0
+    if claude:
+        tool = shutil.which('claude') or os.path.expanduser('~/.local/bin/claude')
+        if not os.path.isfile(tool):
+            print('build-directory: Claude Code is not on this machine, its check was not run', file=sys.stderr)
+            return 2
+        return subprocess.run([tool, 'plugin', 'validate', str(OUT), '--profile', 'directory', '--strict']).returncode
     if check:
         with tempfile.TemporaryDirectory() as t:
             fresh = Path(t) / 'missing-links'

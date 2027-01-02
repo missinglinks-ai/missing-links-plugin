@@ -138,6 +138,10 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.20 (2 Jan 2027)
+
+- The small edition in Claude's plugin directory now has a version of its own, which moves only when its own text changes. Until now each release of this plugin gave that edition a new number, and Claude's directory took each as a new submission. Its build also knows the rest of what the directory names as a reason to refuse a change of text. Nothing changes in this plugin.
+
 ## What changed in 0.3.19 (2 Jan 2027)
 
 - The small edition in Claude's plugin directory writes two file names with their folder again. Written alone, a name that ends in .md reads as a web address, and Claude's directory does not take a version by itself that names an address the served version does not have. What the edition does is unchanged, and nothing changes in this plugin.
@@ -380,6 +384,6 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.19, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.20, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
 
 Tell us with three taps whether it helped (that page says it counts the taps, not who you are): https://start.missinglinks.ai/done#plugin

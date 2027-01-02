@@ -1,7 +1,8 @@
 ---
 name: find-skills
-description: Helps users discover and install agent skills. Use when the user asks to find or install a skill, or asks whether one exists for a task. Skip ordinary how-to questions that need no new capability.
+description: Finds published agent skills and installs one on your yes. Use when the person wants Claude to gain an ability it lacks, wonders if someone already made a skill for their task, or wants to extend what their agent can do. Like find me a skill for X, is there a skill that does this. Not for ordinary how-to questions.
 ---
+<!-- Changed by Missing Links: the description (upstream line 3) is rewritten; see NOTICES.md. -->
 
 # Find Skills
 

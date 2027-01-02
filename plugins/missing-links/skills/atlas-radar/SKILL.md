@@ -1,6 +1,6 @@
 ---
 name: atlas-radar
-description: 'Use when the person says "run radar" or asks what is new for an open missing link, or when a daily radar check they scheduled is due. Searches the web for what closes each open missing link, scores every find with Exa Decisions, and shows at most three that clear the bar.'
+description: Searches the web for what could close your open missing links, at most three good finds. Use when the person wonders if something new has turned up for a gap still open, wants a fresh look since last time, or has a radar check scheduled that is due. Like run radar, anything new on my missing link. Fixing one is fix-a-gap.
 ---
 
 # Atlas radar: find what closes an open missing link

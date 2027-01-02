@@ -1,6 +1,6 @@
 ---
 name: missing-links
-description: 'Use when the person says "set up Missing Links" (or start or install it), for any decision, choice or stuck goal they bring, for any card or board shown to them, when something in Missing Links breaks or they want to send feedback, and at the start of a chat when they keep a Missing Links record. Carries the setup, the method, the record format, the cards, incident reports and plain-word odds.'
+description: Finds the one thing standing between you and a goal, helps you decide and checks later if it held. Use when the person is stuck on a goal, torn over a decision, or returns to a saved Missing Links record, even without naming it. Like set up Missing Links, I am stuck, show my board, this card is broken, send feedback.
 ---
 
 # Missing Links

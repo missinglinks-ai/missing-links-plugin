@@ -1,6 +1,6 @@
 ---
 name: missing-links-reconcile
-description: Use when Missing Links is set up or updated, when the morning check finds a newer plugin version, when the person asks "is my Missing Links up to date" or "check my setup", and when anything Missing Links needs seems missing. Compares what this person has with what the plugin declares, and fixes each difference on their yes.
+description: Checks your Missing Links setup against the plugin and fixes each difference on its own yes. Use for is it up to date, check my setup, after an update or when a newer version is found, or when a part seems missing.
 ---
 
 # Keep Missing Links in step

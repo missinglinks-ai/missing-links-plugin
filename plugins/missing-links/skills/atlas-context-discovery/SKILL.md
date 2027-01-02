@@ -1,6 +1,6 @@
 ---
 name: atlas-context-discovery
-description: 'Use when a goal the person is working on is blocked by one missing fact or capability, or they ask "where would that information be". Teaches which of their sources could hold it, reads only the items they approve, and keeps a small sourced extract only on their yes. Never runs a broad import.'
+description: Finds one missing fact or ability in the places you already keep things. Use when work stops because a number, date, name or file is not at hand, or the person knows they have it somewhere but not where. Like where would that be, I wrote it down somewhere. Reads only what you approve, keeps nothing without a yes.
 ---
 
 # Just-in-time context discovery

@@ -1,7 +1,8 @@
 ---
 name: report-pack
-description: Delivers the owner's custom recurring report pack on a set cadence — runs the saved report definition from report-builder, wraps it in a business-pulse snapshot so the numbers have context, and hands over one chat summary plus the workbook. Defined once, then delivered on schedule without being asked again. Runs on any single connected data source, or entirely from an uploaded CSV or XLSX. Use it when the owner asks for their report pack, their weekly or monthly numbers, "send me the usual report," "run my report pack," "set this up to come every Monday," or "I want these numbers on a schedule."
+description: Delivers your recurring report pack with a business snapshot, once or on a schedule. Use for send me the usual report, run my report pack, send these numbers every week. A new report is report-builder.
 ---
+<!-- Changed by Missing Links: the description (upstream line 3) is rewritten; see NOTICES.md. -->
 
 # Report Pack
 

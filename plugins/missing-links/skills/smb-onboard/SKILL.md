@@ -1,15 +1,8 @@
 ---
 name: smb-onboard
-description: >
-  Claude as the trainer. Walks an SMB owner through connecting their first two
-  tools, runs one recipe to prove immediate value, interviews them about their
-  business (industry, size, top three headaches), stores that context
-  persistently so every other skill benefits, and sets a weekly check-in
-  cadence. Use when the owner is getting started or says any of: "set me up,"
-  "setup," "help me get set up," "get started," "help me get started," "get me
-  started," "what can you do," "I'm new to this," or is in their first session.
+description: Helps you connect your first two tools, shows a first result and saves your business profile. Use when the business has changed and the saved profile is out of date, the person wants their first tools hooked up, or wants a weekly rhythm. Like weekly check-in, redo my profile. First plugin setup is one-onboarding.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 50, 52, 54); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 50, 52, 54); the description (upstream lines 3-10) is rewritten; see NOTICES.md. -->
 
 # SMB Onboard
 

@@ -138,6 +138,10 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - **A scheduled check did not run.** A plugin cannot create a schedule by itself. Say "check my setup" and Claude offers each schedule again for you to press Schedule.
 - **Your setup seems out of step with a new version.** Say "is my Missing Links up to date".
 
+## What changed in 0.3.17 (2 Jan 2027)
+
+- Shorter descriptions of the plugin's skills, about 10,000 characters in all in place of about 22,000, so that your other skills keep more of theirs in the list Claude reads at the start of a chat. What each skill does, and its instructions, are unchanged.
+
 ## What changed in 0.3.16 (2 Jan 2027)
 
 - Cash Runway 0.1.16: the line under the page's chain now asks for the money before the day it names, not by that day, because bills go first on a day; when that day is the day the plan is read, the line is left out.
@@ -368,6 +372,6 @@ Our own files are under `LICENSE` (FSL-1.1-ALv2). Bundled files keep their own l
 - A session-start hook (Cowork and Claude Code only) reminds Claude to read your Missing Links first.
 - The build cache folder is no longer in the zip.
 
-Release: plugin 0.3.16, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
+Release: plugin 0.3.17, carrying boot pack r5 (9 Dec 2026) with the 12 Dec change to section 14 (free). Public, source-available under FSL-1.1-ALv2.
 
 Tell us with three taps whether it helped (that page says it counts the taps, not who you are): https://start.missinglinks.ai/done#plugin

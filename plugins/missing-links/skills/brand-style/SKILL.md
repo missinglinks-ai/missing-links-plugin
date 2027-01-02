@@ -1,19 +1,8 @@
 ---
 name: brand-style
-description: >
-  Sets and updates the owner's brand look and output preferences, which every
-  page and document the plugin produces then follows automatically. Captures
-  the brand from a pasted website link or a plain-words description — never a
-  hex code, color picker, or upload — previews it on a sample page, asks how
-  they want their outputs delivered (visual artifacts, Word docs, markdown, Notion pages,
-  Canva Docs, or best-for-the-skill), and saves both to the business profile. Runs inside
-  smb-onboard on first setup and stands alone forever after. Use when the
-  owner says "update my brand," "we rebranded," "change my colors," "make the
-  reports match our new look," "change how you give me reports," "I want Word
-  docs instead," or anything about the look or format of what the plugin
-  hands them.
+description: Sets how your pages and documents look and in what format you get them, from a website link or plain words, with a preview and your choice first. Use when the person has a new logo or name, finds the reports do not look like their company, or would rather get another file type. Like we rebranded, change my colors, I want Word docs instead.
 ---
-<!-- Changed by Missing Links: three lines are edited to add where to read the brand page of a Missing Links seed and to look for it before capture (lines 29, 31-32); see NOTICES.md. -->
+<!-- Changed by Missing Links: three lines are edited to add where to read the brand page of a Missing Links seed and to look for it before capture (lines 29, 31-32); the description (upstream lines 3-14) is rewritten; see NOTICES.md. -->
 
 # Brand Style
 

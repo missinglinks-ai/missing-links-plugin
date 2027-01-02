@@ -1,15 +1,8 @@
 ---
 name: smb-router
-description: >
-  The front door to the Small Business plugin. Listens to what the owner needs
-  right now — vague or specific — and routes them to the best skill or slash
-  command for the moment. Also serves as a guide: explains what's available,
-  suggests what to try next, and adapts recommendations based on stored business
-  context. Trigger whenever the owner asks "what can you do," "help me with my
-  business," "what should I focus on," "I don't know where to start," or any
-  open-ended business request that doesn't clearly match a single skill.
+description: The front door for business requests. Listens to what the owner needs now, vague or specific, and sends them to the right skill. Use when the owner asks what can you do, help me with my business, what should I focus on, I do not know where to start, or makes any open business request that no single skill clearly fits.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 48, 59-63, 65-69, 73-75, 77-84, 91-94, 121, 129-130, 144) or edited to read without them (lines 22-26, 42, 113, 115, 140, 142-143, 150); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 48, 59-63, 65-69, 73-75, 77-84, 91-94, 121, 129-130, 144) or edited to read without them (lines 22-26, 42, 113, 115, 140, 142-143, 150); the description (upstream lines 3-10) is rewritten; see NOTICES.md. -->
 
 # SMB Router
 

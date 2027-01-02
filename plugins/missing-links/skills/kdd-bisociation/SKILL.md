@@ -1,6 +1,6 @@
 ---
 name: kdd-bisociation
-description: 'Required BEFORE you brainstorm links yourself: use when the person asks "what connections are we missing", wants non-obvious or hidden links between two areas of their record, or asks whether an earlier link held up ("run the falsifiers", "was the bisociation useful"). Generates testable hypotheses that join two areas nobody has connected, then runs the test for each one and keeps or drops it on the result. Not for code or pull-request synthesis.'
+description: Finds hidden links between two areas of your work and tests each one. Use before brainstorming links yourself, when the person suspects two parts of their work affect each other, wants a non-obvious angle, or asks if an earlier link held up. Like what connections are we missing, run the falsifiers. Not for code or pull requests.
 ---
 
 # KDD Bisociation

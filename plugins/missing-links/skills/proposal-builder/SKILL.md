@@ -1,19 +1,8 @@
 ---
 name: proposal-builder
-description: >
-  Turns whatever came out of a discovery conversation — a call transcript, a
-  voice memo, jobsite photos, an RFP document, a set of drawings, or scrappy
-  notes — into a branded, costed proposal, estimate, or statement of work built
-  on the owner's own templates and historical pricing. Routes it for signature
-  and triggers the deposit invoice once it's accepted. Works entirely from
-  uploaded files when no connector is available, producing DOCX and PDF the
-  owner can send themselves. Use this whenever a quote, bid, estimate, proposal,
-  or SOW is the deliverable — including phrasings like "write this up for them,"
-  "put together a quote," "I need to bid this job," "turn my notes into a
-  proposal," "respond to this RFP," or "price this out." Reach for it when the
-  owner describes a job they just looked at, even without saying the word quote.
+description: Turns call notes, photos or an RFP into a priced proposal, then signature and deposit invoice. Use when a job was just looked at or a customer wants a price, like bid this job, write up a quote. Nothing goes out without a yes.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 55, 137), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 145); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 55, 137), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 145); the description (upstream lines 3-14) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Proposal Builder
 

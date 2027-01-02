@@ -12,6 +12,11 @@
    "files": {
     "skills/ap-processor/SKILL.md": {
      "from": "small-business/skills/ap-processor/SKILL.md",
+     "changed": {
+      "sha256": "f078e7fe3eff235a20be02b9f555d63b6dc4cafb02e2dd7ef01dfe50550e720f",
+      "removed": "",
+      "edited": "3-16"
+     },
      "sha256": "cb26197c14c841b3be8926c3040aa1c6bdddbda9515a33b2ec5d76e4b4d7acfe"
     },
     "skills/ap-processor/reference/coding_rules.md": {
@@ -38,13 +43,18 @@
      "from": "small-business/skills/brand-style/SKILL.md",
      "sha256": "b06134f27075d5c53200ac37fb2ef8035ada671cf72c3dcac62b9b7afe9ed5ff",
      "changed": {
-      "sha256": "4a47b3e096311468c24241e29b8268248f317b97e8826568ce6fb399857c6214",
+      "sha256": "28599e7ceb264013fb8ab9adb7546d6ede87b119210db65e445319eeb6414468",
       "removed": "",
-      "edited": "29, 31-32"
+      "edited": "3-14, 29, 31-32"
      }
     },
     "skills/build-agent/SKILL.md": {
      "from": "small-business/skills/build-agent/SKILL.md",
+     "changed": {
+      "sha256": "3eff8a46c34341f2b5cce1b018461d426232f5160d062afb09b355eaf5c0a9e7",
+      "removed": "",
+      "edited": "3-14"
+     },
      "sha256": "6ae3475be62eed95fb9c9637017551b2fcdf819856e8aad14ec4499f24243e19"
     },
     "skills/build-agent/reference/capture.md": {
@@ -61,6 +71,11 @@
     },
     "skills/build-connector/SKILL.md": {
      "from": "small-business/skills/build-connector/SKILL.md",
+     "changed": {
+      "sha256": "3eb824125bbed90fc515d9038d7c926214c37206a3e52676afc41cafad42430e",
+      "removed": "",
+      "edited": "3-14"
+     },
      "sha256": "e503e7186905fe7338e71d4600be0546794f5f9871942ed88af7bb725fc1613f"
     },
     "skills/build-connector/reference/discovery.md": {
@@ -88,9 +103,9 @@
      "from": "small-business/skills/business-pulse/SKILL.md",
      "sha256": "57c0302da0f521ee85b2ff1d4bfcb284abaf34c62efd2a4c796d2473e9c33b6b",
      "changed": {
-      "sha256": "9c3bab722fbba6c1bd605e05bead29f6aeb82cd6b525c08ead84b4babb2b2880",
+      "sha256": "25d11e518f3ade749ced85994050d39e41ceca02e176f331d5ca27a4939b073b",
       "removed": "31, 127",
-      "edited": "6, 30, 67, 78"
+      "edited": "3-14, 30, 67, 78"
      }
     },
     "skills/business-pulse/reference/data_sources.md": {
@@ -127,9 +142,9 @@
      "from": "small-business/skills/canva-creator/SKILL.md",
      "sha256": "90ff209c84b4a9e196d107165e2ac25ab0f1937ee4a6ba13a36e235646e1c21c",
      "changed": {
-      "sha256": "b4dab58382628a67a948c4d30b22a80970f3236c0529c009514dc5e6cb465985",
+      "sha256": "00c7932eed58f304a11457c55b701b4ee95ecdac4776411b55cf26713a16288d",
       "removed": "402",
-      "edited": "53-55, 85-86, 92, 129, 133-135, 141-142, 144, 170, 194, 211, 213-215, 219, 221-222, 224, 401, 403-404, 426"
+      "edited": "3-15, 53-55, 85-86, 92, 129, 133-135, 141-142, 144, 170, 194, 211, 213-215, 219, 221-222, 224, 401, 403-404, 426"
      }
     },
     "skills/canva-creator/reference/canva-api.md": {
@@ -167,9 +182,9 @@
      "from": "small-business/skills/cash-flow-snapshot/SKILL.md",
      "sha256": "647a4c34965acef520d4d9b5c826013cef083820d4069b317c5c4b6a3ba63582",
      "changed": {
-      "sha256": "635fd8ef5b103511d05ceddcde5d9e8f25df7bc83f2beca86173e89c8b0ea764",
+      "sha256": "3d40d08a8d266fc162451a3b5a959b1d7fda57669d9d81e5ff0381a1870d3019",
       "removed": "40, 197",
-      "edited": "5, 11, 38, 41-42, 51-52, 59, 69, 72, 82, 99-100, 107-108, 111, 162, 168"
+      "edited": "3-11, 38, 41-42, 51-52, 59, 69, 72, 82, 99-100, 107-108, 111, 162, 168"
      }
     },
     "skills/cash-flow-snapshot/reference/examples/worked-example.md": {
@@ -203,7 +218,7 @@
      "from": "small-business/skills/close-month/SKILL.md",
      "sha256": "cc913bd10e59b1307a8dc835a62429eaa2dd4ad8102f5e8501d00ebb8b7a6d0b",
      "changed": {
-      "sha256": "4f13216085d31f02d06e59b262c13b203b0e4add66b4629a9a35fb82328b1573",
+      "sha256": "5498a7a82e89b71abb23478850dc18b32e51f452766eaba14f4c7b4d2c3f9aff",
       "removed": "77",
       "edited": "3"
      }
@@ -212,9 +227,9 @@
      "from": "small-business/skills/content-strategy/SKILL.md",
      "sha256": "0a1675e8f241decd4897a574448a57175c043a4dc5fc1f514ae02a6511e482e5",
      "changed": {
-      "sha256": "f77f6e2a11c0610bf58634c9e06af3eb545e55d49ca3f033e2e436664eb7ec7a",
+      "sha256": "fe54f96dddd50656079050fa9f253601b2471881edaf05747b7b7a50e15561d0",
       "removed": "",
-      "edited": "4, 17, 40, 58, 66, 72, 119, 147"
+      "edited": "3-8, 17, 40, 58, 66, 72, 119, 147"
      }
     },
     "skills/content-strategy/reference/examples/retail-boutique-example.md": {
@@ -241,6 +256,11 @@
     },
     "skills/contract-review/SKILL.md": {
      "from": "small-business/skills/contract-review/SKILL.md",
+     "changed": {
+      "sha256": "8410bfef4ffe3d0dd09c049c9ee57cc70d7bb2733b11e3d279959352496145e8",
+      "removed": "",
+      "edited": "3-10"
+     },
      "sha256": "36f2bfc43804eb3ed7d1c0a1758975d44a34861dfdd25db1cba6626750a57d2a"
     },
     "skills/contract-review/reference/docusign-fetch.md": {
@@ -265,6 +285,11 @@
     },
     "skills/grant-rfp-writer/SKILL.md": {
      "from": "small-business/skills/grant-rfp-writer/SKILL.md",
+     "changed": {
+      "sha256": "55994627c4bb55fdca2bf1174df51175a7626a68f2b57dcea777650d8e955c19",
+      "removed": "",
+      "edited": "3-15"
+     },
      "sha256": "31226fb3d13b76a774a352b82c409af3b05fe28a0920a420841597fd5ced568c"
     },
     "skills/grant-rfp-writer/reference/drafting.md": {
@@ -291,9 +316,9 @@
      "from": "small-business/skills/inbox-manager/SKILL.md",
      "sha256": "829e4e33ba150beb0559f252cf3ad7112039ccd1190539a28d7024f4cced265d",
      "changed": {
-      "sha256": "60f4d458d189bf53509f34b5e62c8f23f7f652e8e738e2da2c6e168d513ec4d9",
+      "sha256": "d598cdf36999eec75a6c6706282690e63c50423c38f2564d5035ab0265f54d24",
       "removed": "75",
-      "edited": "117"
+      "edited": "3-14, 117"
      }
     },
     "skills/inbox-manager/reference/digest_format.md": {
@@ -335,9 +360,9 @@
      "from": "small-business/skills/invoice-chase/SKILL.md",
      "sha256": "3bd50daadcd7229df5423cd9ad76406fa137c524e4e36ff8ef70c76aee3c6819",
      "changed": {
-      "sha256": "e29740ff01c2d9625cc9a5bc359a23dd307b75ad1ea51fcc329a60b6952310a6",
+      "sha256": "63551f274c415cadb74ffec35408f67291231844b2f682fbb184f0d6673f072f",
       "removed": "43-44, 47-52, 73, 96",
-      "edited": "6, 8-9, 24, 34, 36, 40, 42, 46, 54, 56, 66, 74, 85, 90, 119"
+      "edited": "4-12, 24, 34, 36, 40, 42, 46, 54, 56, 66, 74, 85, 90, 119"
      }
     },
     "skills/invoice-chase/reference/examples/firm-reminder.md": {
@@ -374,7 +399,7 @@
      "from": "small-business/skills/monday-brief/SKILL.md",
      "sha256": "246289f1cdd66f7e067d9d0cf41e340be400bc64b211b1ba0003c66548ccdbda",
      "changed": {
-      "sha256": "eb21c155f4b3ddd5875331279bf066db448dcc761b6705ecc671ea8305cf9727",
+      "sha256": "b19285391e966b9c11d4fe2cb56c5f97990223e6366966e57a31f0b0fdc69154",
       "removed": "76",
       "edited": "3, 17"
      }
@@ -383,9 +408,9 @@
      "from": "small-business/skills/month-end-prep/SKILL.md",
      "sha256": "ad05fab4ebdce779b68cd81815a9282424dfbb1a32da54c0ec4f944e67ffc1cd",
      "changed": {
-      "sha256": "f90fa2906929f2bc1a84a09738297c9cb7df4a7158d2859e768bbcc8853af797",
+      "sha256": "21a059de920f1fc0390f90d0258520070651f9db231de5591875b946dedfbca0",
       "removed": "103-104, 319-320",
-      "edited": "5, 79, 94, 98-99, 105, 171-173, 177, 232"
+      "edited": "3-15, 79, 94, 98-99, 105, 171-173, 177, 232"
      }
     },
     "skills/month-end-prep/reference/close-packet-format.md": {
@@ -448,15 +473,20 @@
     },
     "skills/pay-the-bills/SKILL.md": {
      "from": "small-business/skills/pay-the-bills/SKILL.md",
+     "changed": {
+      "sha256": "5bba49366035d3c658f3b017123aa3d4679d860404b2f710914035e71031987b",
+      "removed": "",
+      "edited": "3"
+     },
      "sha256": "5bc0a29cf40e876b1507b9379ee5d650d2f45a34a52a712298ebf735dcbb3b9a"
     },
     "skills/proposal-builder/SKILL.md": {
      "from": "small-business/skills/proposal-builder/SKILL.md",
      "sha256": "df1f781bcb80243e65fdd613b70769375d25924fb93449fb19ac8c0f67ecf032",
      "changed": {
-      "sha256": "4eff3d4acd0555d7f045f813da1f3d9d54ce19e2dc82776e52dbf283cec43941",
+      "sha256": "e7f3fd2319face5799072f3cb1bfca8047b56c25fff2a4574ba6cf3c31c4ed0d",
       "removed": "",
-      "edited": "55, 137, 145"
+      "edited": "3-14, 55, 137, 145"
      }
     },
     "skills/proposal-builder/reference/discovery_extraction.md": {
@@ -488,9 +518,9 @@
      "from": "small-business/skills/report-builder/SKILL.md",
      "sha256": "5981de1bba216445c5b5c3c316fe4b7d7b1b2ce690f89936b18a4e024195262a",
      "changed": {
-      "sha256": "4247fd283ca0a58db62923ed595b5e877fb8dc00cfd14d559b988f0b68735c34",
+      "sha256": "cfc89fd25fedc394ae18efaea398e9ba14bcb004a9b5e82303bda7594ddeaaf5",
       "removed": "",
-      "edited": "63, 65, 80"
+      "edited": "3-15, 63, 65, 80"
      }
     },
     "skills/report-builder/reference/data_sources.md": {
@@ -525,15 +555,20 @@
     },
     "skills/report-pack/SKILL.md": {
      "from": "small-business/skills/report-pack/SKILL.md",
+     "changed": {
+      "sha256": "cb1ac1dbe71b61b3aeba7fbf0c4618d331dabe78b31c340f641767206c54ab8c",
+      "removed": "",
+      "edited": "3"
+     },
      "sha256": "351b46585748f15ea4ee849e48b09bb6461fe640785fd0616662b3533e766bff"
     },
     "skills/smb-onboard/SKILL.md": {
      "from": "small-business/skills/smb-onboard/SKILL.md",
      "sha256": "701b636cbc74556786cda7358f3a5e7bc5d399a62a02975a04ad5e60b16fb3dc",
      "changed": {
-      "sha256": "b787f82f65d3c54f53bed73d99f29845046b59dc1dd3e331959ed4f52c3f1977",
+      "sha256": "75baff37217ff035fed85b75a23379ec0238e49faceaca285312b3ed116290f2",
       "removed": "",
-      "edited": "50, 52, 54"
+      "edited": "3-10, 50, 52, 54"
      }
     },
     "skills/smb-onboard/reference/examples/happy-path.md": {
@@ -561,9 +596,9 @@
      "from": "small-business/skills/smb-router/SKILL.md",
      "sha256": "575371fa0e6962bdfb9c1c95ada2b4e79af1293f06aeeb0e88adef8a356e21df",
      "changed": {
-      "sha256": "d899a67ad41a01fcc9dbfa7d914c2ac7f99d70da170884e051161d6239e2a3d4",
+      "sha256": "237512d7c73d83be322dc62fc2edec4574295e4b860cc2a61c1b3a88a5b3afe3",
       "removed": "48, 59-63, 65-69, 73-75, 77-84, 91-94, 121, 129-130, 144",
-      "edited": "22-26, 42, 113, 115, 140, 142-143, 150"
+      "edited": "3-10, 22-26, 42, 113, 115, 140, 142-143, 150"
      }
     },
     "skills/smb-router/reference/connector-map.md": {
@@ -579,9 +614,9 @@
      "from": "small-business/skills/social-content-engine/SKILL.md",
      "sha256": "72528d7e90ad11879c7e40841a022322df0bbea7a91b149760b960e812031674",
      "changed": {
-      "sha256": "c52fa304633c68c7c28b5438431d8ab7a60044a947ff413eb581362f46e0bf17",
+      "sha256": "7617a6a2a9531336c11b991a8061b5c5cef8999a452aaacbe13d7fa36132b2c4",
       "removed": "",
-      "edited": "50, 61-62, 66, 69, 71, 77, 91, 135, 147"
+      "edited": "3-17, 50, 61-62, 66, 69, 71, 77, 91, 135, 147"
      }
     },
     "skills/social-content-engine/reference/calendar.md": {
@@ -632,7 +667,7 @@
      "from": "small-business/skills/tax-prep/SKILL.md",
      "sha256": "74705600744db8811bc0251fb07dcb0c36524b26cb8887501a138a72cf1cce6e",
      "changed": {
-      "sha256": "5faebeebc06ed4b81f5a49cfefac8b15c6d4f14f377acfd0319ef04a7160ba38",
+      "sha256": "bceea1287dc661f4532623086ec32469a0497c7237a305d046ae2631f601364b",
       "removed": "",
       "edited": "3, 14, 29"
      }
@@ -641,9 +676,9 @@
      "from": "small-business/skills/tax-season-organizer/SKILL.md",
      "sha256": "9a16148b0c14c22dec11c1746628099f18df1af43f2e1189a3bc1af935f35fc9",
      "changed": {
-      "sha256": "2690069f7da3fee7869143beb70c77d914289e48a561034fbd8032d53c7bb9a5",
+      "sha256": "549252503aa59bd0ccef2add06e15f7f398532eeea7ea801d8f5d5181e8f1054",
       "removed": "",
-      "edited": "8, 34, 37-38, 40, 50, 68, 77, 93, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 167-169, 180, 182, 200, 202"
+      "edited": "3-15, 34, 37-38, 40, 50, 68, 77, 93, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 167-169, 180, 182, 200, 202"
      }
     },
     "skills/tax-season-organizer/reference/calculation-assumptions.md": {
@@ -1312,9 +1347,9 @@
      "from": "plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md",
      "sha256": "38cf9bb33049aaaf543dc996851e5c3f0b4e7f3e297a88dad3501b180bbde57f",
      "changed": {
-      "sha256": "9ced26b7a67ed04329f8a46fe636e158a709ebba09303f4373e3f9c6eb27ae6b",
+      "sha256": "6782cb8d432d82f18307bcd1a4fc05ee69b2656010ace3d01fb172eb84a1fa02",
       "removed": "59",
-      "edited": "42"
+      "edited": "3, 42"
      }
     },
     "skills/claude-automation-recommender/references/hooks-patterns.md": {
@@ -1359,6 +1394,11 @@
    "files": {
     "skills/workflow-pattern-analyzer-web/SKILL.md": {
      "from": "plugins/claude-skills-analyzer/skills/workflow-pattern-analyzer-web/SKILL.md",
+     "changed": {
+      "sha256": "5f049695d1d4cadb2142e3eaa2fc51107805b4d8e314d1cb896dcf7bb5a4eff1",
+      "removed": "",
+      "edited": "3"
+     },
      "sha256": "164808cd98d658c4b2fabcc69ba77f1a0a28015586e885a6ab321e69af7a5cdb"
     },
     "skills/workflow-pattern-analyzer-web/README.md": {
@@ -1386,6 +1426,11 @@
    "files": {
     "skills/find-skills/SKILL.md": {
      "from": "skills/find-skills/SKILL.md",
+     "changed": {
+      "sha256": "0256a93e4a3b2dd71055271f1c659e10ef5daa99521e286a17031a8e0281b7a4",
+      "removed": "",
+      "edited": "3"
+     },
      "sha256": "602c4d6e1598330ed4bb24324d9b3cbadc022bbf4accdb24bd3f6cfcc5d59bf0"
     },
     "skills/find-skills/LICENSE.txt": {

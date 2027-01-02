@@ -1,14 +1,8 @@
 ---
 name: contract-review
-description: >
-  Lightweight NDA, MSA, and vendor contract review for SMBs without legal on
-  staff. Reads contracts from local files, mail attachments (Gmail or
-  M365), a connected file store (Google Drive or M365), or DocuSign
-  envelopes; flags non-standard terms; explains risks in plain English; and
-  outputs a marked-up redline as a separate DOCX. Use when the user says
-  "review this contract," "what am I signing," "red flags," "flag any concerns,"
-  "check the payment terms," or uploads/forwards a contract or legal agreement.
+description: Explains the risks in an NDA, MSA, lease or vendor contract in plain words and marks up changes in a separate copy. Use when the person got papers to sign and is unsure, a customer or supplier sent their own terms, or they fear being locked in, even without saying review. Like what am I signing, any red flags.
 ---
+<!-- Changed by Missing Links: the description (upstream lines 3-10) is rewritten; see NOTICES.md. -->
 
 # Contract Review
 

@@ -1,6 +1,6 @@
 ---
 name: atlas-gap-discovery
-description: 'Use when a goal needs a capability the person does not have yet and they ask "is there a template for this" or "does something like this already exist". Looks for an existing template before anything is built, checks its publisher, version and what it can really do here, and presents the options as a decision. Never upgrades or installs silently.'
+description: Looks for a ready template or tool before you build one. Use for is there a template for this, does something like this already exist. Checks publisher and fit. No silent install or upgrade.
 ---
 
 # Gap discovery

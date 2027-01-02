@@ -1,6 +1,6 @@
 ---
 name: missing-links-pages
-description: Use when a Missing Links page or card needs to be shown to the person (their board "Your missing links, in one place", a decide card, a storyboard, a review), or when they ask how their pages should look. Builds the page in their own Claude from the kit and the Missing Links design system carried here.
+description: Builds Missing Links pages in the house design. Use when showing your missing links board, a decide card, storyboard or review page, or when asking how these pages should look.
 ---
 
 # Missing Links pages

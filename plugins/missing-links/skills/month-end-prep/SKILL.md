@@ -1,20 +1,8 @@
 ---
 name: month-end-prep
-description: >
-  Reconciles the accounting ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho
-  Books) against Shopify and Square settlements, flags
-  transactions that need attention, suspicious duplicates, and missing
-  receipts, then writes a plain-English P&L narrative and exports a close
-  packet (xlsx + one-page PDF). This is the first link of the /close-month
-  command; a request to close the month or the books routes there, and the
-  command runs this skill before refreshing the forecast and distributing
-  the packet. Use this skill directly only when the owner wants the
-  reconciliation alone, with no forecast refresh and no distribution: "just
-  reconcile, no packet," "what's missing from the books," "flag the
-  duplicates and missing receipts," or "write the P&L narrative for this
-  month."
+description: Reconciles the books against sales payouts, flags duplicates and missing receipts, and explains the P&L. Use when the person sees books and payouts disagree, suspects something was entered twice, or lacks receipts. Like just reconcile, what is missing from the books. No forecast or sending, full close is close-month.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-104, 319-320) or edited to read without them (lines 5, 79, 105), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177), and the line on a net payout is edited to take off refunds as well (lines 94), and the lines on a difference are edited to count it up or down (lines 98-99, 172), and the payroll check is edited to add up gross pay and not net pay (lines 171-173), and the line that saves the workbook is edited to write over no file of that name and to add a check of its stored results (lines 232); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 103-104, 319-320) or edited to read without them (lines 5, 79, 105), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 177), and the line on a net payout is edited to take off refunds as well (lines 94), and the lines on a difference are edited to count it up or down (lines 98-99, 172), and the payroll check is edited to add up gross pay and not net pay (lines 171-173), and the line that saves the workbook is edited to write over no file of that name and to add a check of its stored results (lines 232); the description (upstream lines 3-15) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Month End Prep
 

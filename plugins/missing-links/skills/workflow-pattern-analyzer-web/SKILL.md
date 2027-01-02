@@ -1,7 +1,8 @@
 ---
 name: workflow-pattern-analyzer-web
-description: Analyzes recent conversation history using chat tools to identify recurring workflow patterns and generate Custom Skills recommendations with statistical rigor. Use when users request workflow analysis, pattern identification, skill generation suggestions, or automation opportunities based on their AI usage patterns without requiring conversation exports.
+description: Mines your past chats for repeated work and suggests custom skills, with counts. Use for analyze my usage patterns, what do I keep asking you, which skills should I make from my history.
 ---
+<!-- Changed by Missing Links: the description (upstream line 3) is rewritten; see NOTICES.md. -->
 
 # Workflow Pattern Analyzer (Web Compatible)
 

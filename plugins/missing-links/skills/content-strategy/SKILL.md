@@ -1,13 +1,8 @@
 ---
 name: content-strategy
-description: >
-  Analyzes sales data from QuickBooks to find top performers and
-  slow movers, layers in seasonality, and produces a prioritized 30-day
-  content brief: what to push, what offers to run, what to hold. Strategic
-  output only — no calendars or assets. Use when the user asks what to post,
-  wants a content plan, asks what's selling, or what to promote this month.
+description: Finds from sales data what sells and what is slow, and writes a 30-day brief of what to push, which offers to run and what to hold. Use when the owner asks what to post or promote this month, what is selling, or sits on stock that will not move. Advice only, no calendar or designs.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 4, 17, 40, 58, 66, 72, 119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 147); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 4, 17, 40, 58, 66, 72, 119), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 147); the description (upstream lines 3-8) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Content Strategy
 

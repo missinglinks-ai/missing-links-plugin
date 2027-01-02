@@ -1,6 +1,6 @@
 ---
 name: fix-a-gap
-description: Takes one technological missing link the onboarding named and sorts it into the kind of fix it needs (a tool they never use, one that exists elsewhere, a missing connector, a task they repeat, a Claude Code rule, a document, a field of work, a code change or a chart), then takes that kind's route with the parts in this plugin. Use when the person says "fix that missing link", "fix missing link 2", "fill that gap" or "how do I close this gap" after one-onboarding named their missing links.
+description: Works on one missing link that onboarding named, by picking the right kind of fix and taking that route. Use when the person points at an item on their missing links list, wants to get going on one, or asks what to do about a gap they were shown. Like fix missing link 2, do the first one. Installs nothing without a yes.
 ---
 
 # Fix a gap

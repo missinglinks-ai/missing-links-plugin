@@ -1,6 +1,6 @@
 ---
 name: one-onboarding
-description: The one onboarding for this plugin. Sets up a person's business and Claude setup in one conversation through Small Business's own interview, then names up to five technological missing links in their setup with evidence from their own context, and closes with the phrase to say to each bundled plugin. Use first, ahead of smb-onboard, when the person runs /missing-links:onboarding or says "set me up", "get started", "onboard me" or "what can you do" in their first session.
+description: Sets up your business and Claude in one conversation and names up to five missing links in your setup. Use first when the person is new here, has just installed the plugin, or does not know where to begin in a first session, before smb-onboard. Like set me up, get started, what can you do, /missing-links:onboarding.
 ---
 
 # One onboarding

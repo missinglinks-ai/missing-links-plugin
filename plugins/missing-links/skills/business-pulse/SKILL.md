@@ -1,19 +1,8 @@
 ---
 name: business-pulse
-description: >
-  Produces a one-page cross-functional business snapshot for SMB owners —
-  cash position (the ledger: MYOB, NetSuite, QuickBooks, Xero, or Zoho Books), sales trend
-  (Square), pipeline movement (HubSpot), this week's commitments
-  (Calendar), urgent watch-list items (Gmail or M365, Slack), and the single most
-  important thing needing attention today.
-  Proactively tries every available connector and gracefully scopes to
-  whatever is connected — one connector gives a partial pulse; the full stack
-  gives the full picture. Trigger when the user asks how the business is
-  doing, wants a snapshot, a daily brief, a Friday recap, or says anything
-  like "what am I missing" or "catch me up on the business." A start-of-week
-  briefing routes to /monday-brief, which runs this skill as its first link.
+description: Shows on one page how cash, sales and pipeline stand and the top thing to act on today. Use when the person was away and wants to catch up, feels they are losing the overview, or worries something is slipping. Like how is the business doing, what am I missing, Friday recap. Week start is monday-brief.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 31) or edited to read without them (lines 6, 30, 67, 78), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 127); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 31) or edited to read without them (lines 6, 30, 67, 78), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 127); the description (upstream lines 3-14) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Business Pulse
 

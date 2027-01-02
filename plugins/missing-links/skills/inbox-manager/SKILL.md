@@ -1,19 +1,8 @@
 ---
 name: inbox-manager
-description: >
-  Turns a full inbox into a short, ranked list of what actually needs the owner.
-  Reads the mail, sorts it into needs-you, drafted-and-waiting, and handled,
-  writes replies in the owner's own voice, pulls out the action items and
-  deadlines buried in long threads, files what is finished, and hands bills,
-  leads, and scheduling requests to the skills that own them. Works from pasted
-  or forwarded email text when no mailbox is connected. Use this whenever the
-  owner mentions email at all — including "drowning in email," "I have 300
-  unread," "what emails need me," "go through my inbox," "clean up my email,"
-  "did I miss anything," "who am I supposed to get back to," "draft a reply to
-  this," or "catch me up on my mail." Reach for it for one forwarded message as
-  readily as for a whole morning's backlog.
+description: Sorts your mail into what needs you, drafts replies in your voice and pulls out deadlines. Use when the person has hundreds of unread mails, fears they forgot to answer someone, or pastes a message and wonders what to reply, even without saying inbox. Like drowning in email, did I miss anything. Sends only on your yes.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 75) or edited to read without them (lines 117); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 75) or edited to read without them (lines 117); the description (upstream lines 3-14) is rewritten; see NOTICES.md. -->
 
 # Inbox Manager
 

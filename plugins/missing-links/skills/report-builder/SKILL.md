@@ -1,20 +1,8 @@
 ---
 name: report-builder
-description: >
-  Turns a plain-English description of a recurring report into a real, repeatable
-  report — defines the metrics, pulls them from whatever data sources are
-  connected, delivers a chat summary plus an XLSX workbook, and saves the
-  definition so the same report reruns on demand or on a schedule. Handles
-  anything from "sales by location versus last year" to AR aging to labor as a
-  percentage of revenue. Works fully from an uploaded CSV or XLSX when no
-  connector is available. Use this whenever the owner asks for a report,
-  dashboard, KPI pack, metrics summary, or recurring numbers — including
-  phrasings like "can you track this every week," "I need to see these numbers
-  monthly," "build me a report on," "same report as last time," or "put together
-  a KPI dashboard." Reach for it even when the owner names the metrics without
-  using the word report.
+description: Turns a plain description into a report or KPI dashboard that runs again, from connected tools or an uploaded CSV or spreadsheet. Use when the owner asks for a report, dashboard, metrics or recurring numbers, says can you track this every week or I need these numbers monthly, or copies figures together by hand, even without the word report. Sending a saved pack is report-pack.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 65), and the rule for a sale in two sources is edited so that a sale only one of them has still counts (lines 80), and lines on how far back MYOB reports are edited (upstream lines 63); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 65), and the rule for a sale in two sources is edited so that a sale only one of them has still counts (lines 80), and lines on how far back MYOB reports are edited (upstream lines 63); the description (upstream lines 3-15) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Report Builder
 

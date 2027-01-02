@@ -1,20 +1,8 @@
 ---
 name: ap-processor
-description: >
-  Works the bill pile end to end: reads bills and vendor statements out of the
-  AP inbox or from uploaded PDFs and phone photos, pulls out vendor, amount,
-  due date, and line detail, codes each one to the right account and job,
-  matches it against the purchase order and the receiving ticket, then stages
-  the entries and a proposed payment run in QuickBooks, Xero, or NetSuite for
-  the owner to approve in one pass. Nothing is entered and nothing is paid
-  without an explicit yes. Reach for this whenever bills, vendor invoices, or
-  paying people comes up — including "what do I owe," "the bills are piling
-  up," "pull the invoices out of my email and into QuickBooks," "code these
-  for me," "who needs to get paid this week," "did we get billed twice," or
-  when the owner forwards a supplier invoice with no message at all. Use it
-  before cash-flow-snapshot or month-end-prep so those run on real payables
-  instead of a guess.
+description: Reads and codes supplier bills, matches orders, stages entries and proposes payments. Use for code these invoices, billed twice, a forwarded invoice. Nothing entered or paid without a yes. With cash check is pay-the-bills.
 ---
+<!-- Changed by Missing Links: the description (upstream lines 3-16) is rewritten; see NOTICES.md. -->
 
 # AP Processor
 

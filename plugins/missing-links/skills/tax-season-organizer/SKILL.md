@@ -1,20 +1,8 @@
 ---
 name: tax-season-organizer
-description: >
-  Prepares tax-season materials for the owner's accountant, not tax advice.
-  US federal tax; a non-US business gets its closed-books packet instead. Two
-  modes: (1) quarterly estimated tax from YTD net income in the ledger (MYOB,
-  NetSuite, QuickBooks, Xero, or Zoho Books); (2) year-end 1099 prep, scanning
-  the ledger for contractors paid over USD 600 into a
-  1099-NEC list with missing W-9 flags.
-
-  Any tax request routes first to /tax-prep, which confirms the books are
-  closed and reconciled before running this skill. Use this skill directly
-  only when the owner says the period's books are already closed: "books are
-  closed, now do the 1099s," "run the quarterly estimate off the closed
-  numbers," or "just the contractor W-9 list."
+description: Prepares a US tax estimate, 1099 list or accountant packet, only when you say the books are already closed, as in now do the 1099s. Any other tax ask is tax-prep. For your accountant, never tax advice.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 8, 37, 124, 126, 157-158, 202), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 38, 40, 50, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 180), and a name alone no longer makes two entries one payee (lines 134), and lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 34, 68, 77, 93, 167-169, 182, 200); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 8, 37, 124, 126, 157-158, 202), and lines on Forms 1099-NEC and 1099-MISC are edited to the IRS rules of December 2026 (lines 38, 40, 50, 115, 124, 126, 130, 134, 136, 138-140, 142, 146-148, 156-159, 180), and a name alone no longer makes two entries one payee (lines 134), and lines on the tax years, their figures and how far back MYOB reports are edited (upstream lines 34, 68, 77, 93, 167-169, 182, 200); the description (upstream lines 3-15) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Tax Season Organizer
 

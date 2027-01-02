@@ -1,18 +1,8 @@
 ---
 name: build-agent
-description: >
-  Turns a task the owner keeps doing by hand into a named, reusable skill they
-  can trigger by name or put on a schedule. Watches them do it once or listens
-  to them describe it, works out what varies and what stays fixed, writes the
-  skill with approval checkpoints in the right places, registers it with the
-  router, and shares it with the team. This is how a business gets a workflow
-  nobody shipped for them. Use this whenever the owner describes something
-  repetitive they wish were automatic — including phrasings like "I do this
-  every week," "can you remember how to do this," "make this a thing I can just
-  ask for," "build me an agent," "automate this for me," "turn this into a
-  workflow," or "I want this to happen every Monday." Reach for it when they
-  describe a routine, even without asking for automation.
+description: Turns a task you keep doing by hand into a named skill of your own, with approval steps. Use when the person describes a chore that returns every week, is tired of repeating the same steps, or wants Claude to remember how they do it, even without asking to automate. Like I do this every Monday, automate this for me.
 ---
+<!-- Changed by Missing Links: the description (upstream lines 3-14) is rewritten; see NOTICES.md. -->
 
 # Build Agent
 

@@ -1,22 +1,8 @@
 ---
 name: social-content-engine
-description: >
-  Runs the owner's content operation as a standing thing rather than a
-  one-off: keeps a rolling posting calendar, learns the owner's voice,
-  generates on-brand Canva graphics, writes captions that sound like them,
-  repurposes one asset into every channel format, and stages posts for
-  approval instead of publishing on its own. Pulls
-  product photos and prices from Shopify when connected; with no connectors,
-  drafts the calendar and asset briefs for manual posting. Use this whenever
-  the owner talks about
-  posting, content, or social — including "I need to post more," "we've gone
-  quiet on Instagram," "what should we post this month," "make the content,"
-  "give me a month of posts," "write this in my voice," "repurpose this," or
-  "set up our content calendar." Reach for it for a single post as readily as
-  for a full quarter. One handoff: a finished, approved campaign brief goes
-  to canva-creator; this skill owns the standing operation.
+description: Keeps you posting with a calendar, captions in your voice and graphics, staged for your yes, never published on its own. Use when the person has gone quiet online, has no idea what to post, or wants one photo or text reused, even for a single post. Like I need to post more, a month of posts. Approved brief is canva-creator.
 ---
-<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135), and lines on Canva plans, limits and image size are edited (upstream lines 50, 61-62, 66, 69, 71, 77, 91, 147); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 135), and lines on Canva plans, limits and image size are edited (upstream lines 50, 61-62, 66, 69, 71, 77, 91, 147); the description (upstream lines 3-17) is rewritten; see NOTICES.md. -->
 
 # Social Content Engine
 

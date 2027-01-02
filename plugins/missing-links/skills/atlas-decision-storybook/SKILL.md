@@ -1,6 +1,6 @@
 ---
 name: atlas-decision-storybook
-description: 'Use when the person faces a choice with real consequences and says "walk through this decision" or "which option is best", or when another skill has options that need their approval. Teaches first, shows the real options with costs and a way to drop it, waits for an explicit yes, then carries out and keeps only what was approved.'
+description: Use when the person faces a choice with real consequences and says walk through this decision or which option is best, or when another skill has options that need their approval. Teaches first, shows the real options with costs and a way to drop it, waits for an explicit yes, then carries out and keeps only what was approved.
 ---
 
 # Decision storybook

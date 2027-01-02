@@ -1,18 +1,8 @@
 ---
 name: build-connector
-description: >
-  Gets Claude talking to a tool nobody built an official connector for. Works
-  out what the system is, checks the Claude connector directory for an
-  existing connector first, and when there isn't one connects the tool through
-  Zapier — never by hand-building against a raw API — with credentials
-  handled safely and approval gates on anything that writes. This is what
-  turns "my ERP isn't supported" into an afternoon. Use this whenever
-  the owner names a tool that isn't connected — including phrasings like "can
-  you connect to my," "make my tools talk to each other," "there's no API for
-  this," "pull data out of my field service software," "I use ServiceTrade and
-  it's not on the list," or "is there any way to get at this data." Reach for
-  it whenever an unsupported system is blocking something else.
+description: Gets Claude talking to a tool that has no official connector. Looks in the connector directory first, and only if it has none goes through Zapier, never raw API code, with approval before anything is written. Use when the owner names a tool that is not connected, asks can you connect to my system, wants two tools to talk, or copies data by hand because Claude cannot reach it.
 ---
+<!-- Changed by Missing Links: the description (upstream lines 3-14) is rewritten; see NOTICES.md. -->
 
 # Build Connector
 

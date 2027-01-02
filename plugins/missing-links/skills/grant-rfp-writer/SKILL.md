@@ -1,19 +1,8 @@
 ---
 name: grant-rfp-writer
-description: >
-  Finds grant and solicitation opportunities the organization actually
-  qualifies for, runs a hard go/no-go before anyone starts writing, drafts the
-  application or response from past submissions and real program data, and
-  tracks every deadline and reporting obligation that follows an award. Built
-  for nonprofits, government contractors, and education, and it filters daily
-  feeds like SAM.gov or DIBBS down to the handful worth bidding. Runs on
-  Google Drive or M365 with DocuSign and Calendar deepening it, and works from
-  uploaded past submissions plus web research when nothing is connected. Use
-  this whenever a funding or bidding opportunity is in play — including "find
-  grants we qualify for," "should we bid this," "draft the response to this
-  RFP," "we've got 50 solicitations to filter," "what's due on the federal
-  grant," or "help me write the proposal narrative."
+description: Finds grants and government bids you qualify for, says go or no-go, drafts the application and tracks deadlines. Use when the person needs outside funding for a program, faces a pile of solicitations, or has award reports due. Like find grants for us, should we bid on this. Commercial bids fit proposal-builder.
 ---
+<!-- Changed by Missing Links: the description (upstream lines 3-15) is rewritten; see NOTICES.md. -->
 
 # Grant and RFP Writer
 

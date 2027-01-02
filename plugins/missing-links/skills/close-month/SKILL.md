@@ -1,8 +1,8 @@
 ---
 name: close-month
-description: Closes the books and turns them into a decision as a three-link chain — month-end-prep reconciles the ledger against every connected payment processor and writes the P&L narrative, cash-flow-snapshot then refreshes the 30/60/90-day forecast off the newly closed numbers rather than raw ones, and report-builder publishes and distributes the close packet. Requires a ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books) and uses Gusto, Ramp, Shopify, and Square when connected, falling back to statement or CSV uploads. Trigger on "close the month," "month-end," "close the books," "reconcile," "send the close packet to my accountant," or when the owner asks why revenue or margin moved last month. An owner who wants only the reconciliation and its flags, with no forecast refresh and no packet distribution, routes to month-end-prep directly.
+description: Closes the books, refreshes the cash forecast and sends the packet only on your yes. Use for close the month, month-end, accountant packet, why margin moved. Just reconciling is month-end-prep.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 3), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 77); see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are edited to read without them (lines 3), and lines that named skills this plugin leaves out, or that counted or numbered them, are removed (upstream lines 77); the description (upstream line 3) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 Run the month-end chain. Close, then forecast off the closed books, then publish. The ordering is the product.
 

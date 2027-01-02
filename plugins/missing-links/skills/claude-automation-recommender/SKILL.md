@@ -1,9 +1,9 @@
 ---
 name: claude-automation-recommender
-description: Analyze a codebase and recommend Claude Code automations (hooks, subagents, skills, plugins, MCP servers). Use when user asks for automation recommendations, wants to optimize their Claude Code setup, mentions improving Claude Code workflows, asks how to first set up Claude Code for a project, or wants to know what Claude Code features they should use.
+description: Reads your codebase and recommends Claude Code hooks, subagents, skills, plugins and MCP servers. Use for setting up Claude Code on a project or which features to use. Changes no files.
 tools: Read, Glob, Grep, Bash
 ---
-<!-- Changed by Missing Links: lines that named services this plugin leaves out are removed (upstream lines 59) or edited to read without them (lines 42); see NOTICES.md. -->
+<!-- Changed by Missing Links: lines that named services this plugin leaves out are removed (upstream lines 59) or edited to read without them (lines 42); the description (upstream line 3) is rewritten; see NOTICES.md. -->
 
 # Claude Automation Recommender
 

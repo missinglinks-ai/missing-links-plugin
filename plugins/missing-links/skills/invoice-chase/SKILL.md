@@ -1,17 +1,9 @@
 ---
 name: invoice-chase
 version: 0.3.0
-description: >
-  Drafts overdue-invoice reminder emails from the ledger (MYOB, NetSuite,
-  QuickBooks, Xero, or Zoho Books) plus Airwallex data,
-  matched to each customer's payment history and tone (gentle for good
-  customers, firm for repeat late payers).
-  Everything queues as a mail draft, with the Airwallex
-  hosted pay link included where one exists. Use when the user asks "who
-  owes me money," mentions overdue invoices, or wants to follow up on
-  unpaid invoices.
+description: Drafts reminders for overdue customer invoices, gentle or firm by payment history. Use for who owes me money, chase late payers, unpaid invoices. Nothing sends without your say.
 ---
-<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 43-44, 47-52, 73, 96) or edited to read without them (lines 6, 8-9, 24, 34, 36, 40, 42, 46, 66, 74, 85), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 119), and the line on not asking again is edited to be about that one question, so that a changed mailbox is still confirmed (lines 36), and lines are edited so that the check for recent payments covers 14 days in every source and the owner is asked who has paid before anything is drafted (lines 24, 40, 42, 46, 54, 56, 90), and a gate on the amount of a pay link is added; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
+<!-- Changed by Missing Links: lines that named two payment services this plugin leaves out are removed (upstream lines 43-44, 47-52, 73, 96) or edited to read without them (lines 6, 8-9, 24, 34, 36, 40, 42, 46, 66, 74, 85), and lines that named skills this plugin leaves out, or that counted or numbered them, are edited to read without them (lines 119), and the line on not asking again is edited to be about that one question, so that a changed mailbox is still confirmed (lines 36), and lines are edited so that the check for recent payments covers 14 days in every source and the owner is asked who has paid before anything is drafted (lines 24, 40, 42, 46, 54, 56, 90), and a gate on the amount of a pay link is added; the description (upstream lines 4-12) is rewritten; see NOTICES.md. Where a remaining step names payment sources, apply it to every connected payment connector. -->
 
 # Invoice Chase
 
